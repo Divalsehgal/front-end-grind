@@ -1,9 +1,10 @@
 {
   "title": "Node.js",
-  "blurb": "O event loop do Node e suas fases, nextTick vs promises, o pool de threads (thread pool) da libuv, o cache de módulos, o que bloqueia um servidor e Fastify: schemas, plugins e hooks.",
+  "blurb": "O event loop do Node e suas fases, nextTick vs promises, o pool de threads (thread pool) da libuv, o cache de módulos, o que bloqueia um servidor, além do Fastify: schemas, plugins e hooks.",
   "topics": {
     "event-loop": "Event loop e libuv",
-    "modules-runtime": "Módulos e runtime"
+    "modules-runtime": "Módulos e runtime",
+    "fastify": "Fastify"
   },
   "questions": {
     "nd-o1": {
@@ -84,6 +85,83 @@
       "title": "Node em frameworks de SSR",
       "front": "Por que o event loop do Node importa quando você escreve Server Components do Next.js ou SSR?",
       "back": "Todas as requisições de uma instância do servidor compartilham uma única thread de JS. Trabalho síncrono pesado durante o render (transformações grandes de JSON, ordenar arrays enormes, processamento de imagem) bloqueia a requisição de **todos** os usuários até terminar.\n\nI/O assíncrono (DB, fetch) não é problema: enquanto uma requisição espera, o loop atende outras, e o React faz streaming de chunks de HTML conforme os limites do Suspense são resolvidos. Regra: use o Node para **orquestração**; mova o trabalho pesado de CPU para jobs em segundo plano, workers ou outro serviço."
+    },
+    "nd-f3": {
+      "title": "Fastify vs Express: por que o Fastify é mais rápido?",
+      "front": "Um entrevistador pergunta: \"Por que o Fastify é mais rápido que o Express?\" Dê os motivos concretos.",
+      "back": "- **Serialização compilada:** o schema de resposta de uma rota é compilado pelo `fast-json-stringify` em um serializador dedicado, bem mais rápido que o `JSON.stringify` genérico.\n- **Validação compilada:** os schemas de requisição são compilados uma única vez pelo Ajv na inicialização, em vez de interpretados a cada requisição.\n- **Roteador de árvore radix** (`find-my-way`): o custo da busca depende do tamanho da URL, não de quantas rotas você registrou.\n- **Hooks em vez de uma cadeia de middlewares:** cada etapa do ciclo de vida executa só os hooks registrados para ela, sem uma pilha de `next()` para percorrer.\n- **Logger Pino:** log estruturado em JSON com overhead muito baixo, já embutido.\n\nO Express não é \"lento\" para a maioria dos apps; a diferença importa em APIs JSON de alto tráfego. O outro ponto forte do Fastify é a estrutura: plugins encapsulados e schemas que também servem como documentação."
+    },
+    "nd-o2": {
+      "title": "Hooks do ciclo de vida de uma requisição no Fastify",
+      "prompt": "Ordene os hooks do ciclo de vida do Fastify por que uma requisição passa, da chegada até depois do envio da resposta.",
+      "items": ["onRequest", "preParsing", "preValidation", "preHandler", "handler (sua rota)", "preSerialization", "onSend", "onResponse"],
+      "why": "O onRequest roda antes de o corpo ser parseado (bom para auth que só precisa dos headers); o preParsing pode transformar o stream bruto; em seguida o corpo é parseado, o preValidation roda, depois a validação do schema e então o preHandler (o lugar usual para auth que precisa do corpo). Depois do seu handler, o preSerialization vê o objeto do payload, o onSend vê a string ou o buffer já serializado, e o onResponse roda quando a resposta já foi enviada (métricas, logs). O onError roda no lugar quando algo lança uma exceção."
+    },
+    "nd-q7": {
+      "title": "Schema de resposta no Fastify",
+      "prompt": "Uma rota do Fastify declara `response: { 200: schema }`, e o schema lista apenas `id` e `name`. O handler retorna um objeto de usuário que também tem `passwordHash`. O que o cliente recebe?",
+      "options": [
+        "Apenas id e name: o serializador compilado descarta o passwordHash",
+        "Os três campos: schemas de resposta servem só como documentação",
+        "Um erro 500, porque o payload não corresponde ao schema",
+        "Os três campos, mais um aviso no log do servidor"
+      ],
+      "why": "O Fastify compila o schema de resposta em um serializador com `fast-json-stringify`, e esse serializador escreve apenas as propriedades declaradas no schema. Isso o torna mais rápido e impede que campos internos vazem. **Não é só documentação:** o schema conduz a serialização. **Não é um 500:** propriedades extras são ignoradas, não rejeitadas. **Não é um aviso:** nada é registrado no log; o campo simplesmente nunca chega à rede."
+    },
+    "nd-q8": {
+      "title": "Falha na validação do corpo no Fastify",
+      "prompt": "Uma rota POST tem um JSON schema de `body` com `required: ['email']`. Um cliente envia `{}`. O que acontece por padrão?",
+      "options": [
+        "O Fastify responde 400 e o handler nunca executa",
+        "O handler executa e request.body é {}",
+        "O Fastify responde 422 e o handler nunca executa",
+        "O handler executa com request.validationError definido"
+      ],
+      "why": "A validação acontece depois do preValidation e antes do preHandler; em caso de falha, o Fastify responde 400 Bad Request com a mensagem de erro do Ajv e pula o handler. **Não é o handler com {}:** isso é o que acontece quando não há nenhum schema. **Não é 422:** o Fastify usa 400 por padrão (você pode mudar isso em um error handler personalizado). **Não é request.validationError:** ele só existe se a rota definir `attachValidation: true`."
+    },
+    "nd-q9": {
+      "title": "Encapsulamento de plugins no Fastify",
+      "prompt": "Você chama `fastify.register(async (app) => { app.decorate('db', pool) })`. Uma rota registrada na instância raiz, fora desse plugin, pode usar `fastify.db`?",
+      "options": [
+        "Não: ele fica dentro do plugin, a menos que seja envolvido com fastify-plugin",
+        "Sim: decorators são sempre globais para a instância do Fastify",
+        "Sim, mas só depois que o servidor começa a escutar",
+        "Não: decorators só podem ser lidos de dentro de hooks"
+      ],
+      "why": "Cada `register` cria um contexto filho; decorators, hooks e rotas adicionados dentro dele são visíveis para esse plugin e seus filhos, nunca para o pai nem para os irmãos. Envolver o plugin com `fastify-plugin` (fp) pula esse encapsulamento, e é assim que recursos compartilhados, como um pool de DB, são expostos. **Não é sempre global:** esse é justamente o objetivo do encapsulamento. **Não é só depois do listen:** o momento não muda o escopo. **Não é só em hooks:** rotas e hooks dentro do plugin o leem da mesma forma."
+    },
+    "nd-q10": {
+      "title": "Handler async do Fastify com reply.send",
+      "prompt": "Um handler `async` do Fastify chama `reply.send(data)` dentro de um callback (por exemplo, um evento de stream) em vez de retornar um valor. O que o handler deve fazer?",
+      "options": [
+        "Retornar reply, para o Fastify esperar o envio em vez do resultado da promise",
+        "Retornar undefined, para o Fastify saber que o handler terminou",
+        "Retornar data também, para que os dois caminhos enviem o mesmo corpo",
+        "Chamar reply.end() assim que o callback for registrado"
+      ],
+      "why": "Em um handler async, o Fastify envia o que a promise resolver. Se você envia depois por `reply.send`, `return reply` (ou `await reply`) avisa o Fastify de que a resposta é tratada ali. **Não é undefined:** o Fastify trata um undefined resolvido como um erro, registra um log de erro, e a requisição pode acabar com a resposta errada. **Não é retornar data também:** enviar duas vezes causa o erro 'Reply was already sent'. **Não é reply.end():** isso não faz parte da API de reply do Fastify."
+    },
+    "nd-q11": {
+      "title": "Testando uma rota do Fastify",
+      "prompt": "Qual é a forma usual de testar uma rota do Fastify em um teste unitário ou de integração?",
+      "options": [
+        "app.inject(): uma requisição simulada pelo ciclo de vida completo, sem socket",
+        "Subir o servidor em uma porta aleatória e chamá-lo com fetch",
+        "Chamar a função handler da rota diretamente com uma requisição mock",
+        "Fazer mock do roteador para o teste alcançar o handler pelo nome"
+      ],
+      "why": "O `app.inject()` (construído sobre o light-my-request) passa a requisição pelo roteamento, hooks, validação, handler e serialização, sem rede, então os testes são rápidos e não precisam de porta. **Não é uma porta real:** funciona, mas é mais lento e pode dar conflito em execuções paralelas. **Não é chamar o handler diretamente:** isso pula hooks, validação e serialização, onde muitos bugs moram. **Não é fazer mock do roteador:** aí você deixa de testar a rota real."
+    },
+    "nd-q12": {
+      "title": "Decorators de requisição no Fastify",
+      "prompt": "Você quer que toda requisição carregue um objeto `user` definido por um hook de auth. Qual configuração está certa?",
+      "options": [
+        "decorateRequest('user', null) e depois definir request.user em um hook onRequest",
+        "decorateRequest('user', {}) e depois preencher seus campos em um hook onRequest",
+        "Definir request.user no hook, sem nenhuma chamada a decorateRequest",
+        "decorate('user', null) na instância e depois atribuir em cada hook"
+      ],
+      "why": "Declarar a propriedade com `decorateRequest` e um valor inicial primitivo mantém todo objeto de requisição com o mesmo formato (rápido para o V8), e o hook dá a cada requisição o seu próprio valor. **Não é `{}`:** um único objeto seria compartilhado por todas as requisições, vazando os dados de um usuário para outro; versões recentes do Fastify rejeitam tipos por referência aqui. **Não é pular o decorateRequest:** adicionar uma propriedade depois da criação muda o formato do objeto e deixa tudo mais lento. **Não é o decorator da instância:** esse é um único valor para o servidor inteiro, não por requisição."
     }
   }
 }
