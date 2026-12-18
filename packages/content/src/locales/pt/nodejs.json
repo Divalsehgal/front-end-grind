@@ -1,6 +1,6 @@
 {
   "title": "Node.js",
-  "blurb": "O event loop do Node e suas fases, nextTick vs promises, o pool de threads (thread pool) da libuv, o cache de módulos e o que bloqueia um servidor.",
+  "blurb": "O event loop do Node e suas fases, nextTick vs promises, o pool de threads (thread pool) da libuv, o cache de módulos, o que bloqueia um servidor e Fastify: schemas, plugins e hooks.",
   "topics": {
     "event-loop": "Event loop e libuv",
     "modules-runtime": "Módulos e runtime"

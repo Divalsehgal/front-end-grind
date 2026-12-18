@@ -23,7 +23,7 @@ DFS uses recursion or a stack (O(h) space); BFS uses a queue (O(width)).`,
     {
       kind: 'flashcard',
       id: 'tg-f2',
-      title: 'What makes a heap',
+      title: 'What is a heap? Binary heap properties',
       front: 'What are the two properties of a binary heap, and how is it stored?',
       back: `1. **Shape**: a *complete* binary tree (every level full, last level filled left to right), so height is O(log n).
 2. **Order**: every parent ≤ its children (min-heap) or ≥ (max-heap). Siblings are unordered.

@@ -1,9 +1,11 @@
+import { fastifyTopic } from './fastify';
 import type { Subject } from '../../types';
 
 export const nodejs: Subject = {
   slug: 'nodejs',
   title: 'Node.js',
-  blurb: "The Node event loop and its phases, nextTick vs promises, libuv's thread pool, module caching, and what blocks a server.",
+  blurb:
+    "The Node event loop and its phases, nextTick vs promises, libuv's thread pool, module caching, what blocks a server, and Fastify: schemas, plugins and hooks.",
   icon: 'server',
   topics: [
     {
@@ -133,5 +135,6 @@ Async I/O (DB, fetch) is fine: while one request awaits, the loop serves others,
         },
       ],
     },
+    fastifyTopic,
   ],
 };

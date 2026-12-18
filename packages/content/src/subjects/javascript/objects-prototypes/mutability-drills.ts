@@ -94,7 +94,7 @@ Follow-up: what does \`structuredClone\` do differently (functions, class instan
   {
     kind: 'code',
     id: 'deep-freeze',
-    title: 'deepFreeze',
+    title: 'deepFreeze: deep freeze a JS object',
     difficulty: 'easy',
     prompt:
       '`Object.freeze` is shallow. Write `deepFreeze(obj)` that freezes every nested object and array, returns the same object, and does not loop forever on cycles.',

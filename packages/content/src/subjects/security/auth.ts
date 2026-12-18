@@ -7,7 +7,7 @@ export const authTopic: Topic = {
     {
       kind: 'quiz',
       id: 'sec-q4',
-      title: 'Where to keep tokens',
+      title: 'Where to store access tokens',
       prompt: 'Which setup is the recommended one for a single-page app?',
       options: [
         'Access token in memory, refresh token in an `HttpOnly` cookie',

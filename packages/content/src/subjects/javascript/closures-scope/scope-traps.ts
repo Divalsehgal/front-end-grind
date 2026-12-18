@@ -151,7 +151,7 @@ Fixes:
   {
     kind: 'code',
     id: 'once',
-    title: 'once()',
+    title: 'once(): run a JS function only once',
     difficulty: 'easy',
     prompt: `Return a function that calls \`fn\` only the **first** time. Every later call returns the first result.
 

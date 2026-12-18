@@ -147,7 +147,7 @@ React 19's \`useOptimistic\` and React Query's \`onMutate\`/\`onError\` encode t
         {
           kind: 'flashcard',
           id: 'sd-c1',
-          title: 'Design an autocomplete',
+          title: 'Design an autocomplete (typeahead search)',
           front: 'Design a search autocomplete/typeahead component. Hit the key points.',
           back: `- **Requirements**: suggestions after N chars, keyboard navigation, highlight matches, works on slow networks, a11y, configurable result rendering.
 - **Architecture**: Input → debounced query → cache lookup → fetch (with \`AbortController\` for stale requests) → results list (virtualised if long).
