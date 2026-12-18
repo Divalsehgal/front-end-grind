@@ -18,7 +18,7 @@ console.log(typeof d);`,
     {
       kind: 'output',
       id: 'ho-2',
-      title: 'Same as ho-1 without the let',
+      title: 'typeof before the declaration: var, function and undeclared',
       code: `console.log(typeof a, typeof c, typeof d);
 var a = 1;
 function c() {}`,

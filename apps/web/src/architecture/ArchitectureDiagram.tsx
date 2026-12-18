@@ -9,7 +9,7 @@ import { NodeDetails } from './NodeDetails';
 import type { Architecture } from './schema';
 
 const nodeTypes: NodeTypes = { architecture: ArchitectureNode };
-const ARROW_FALLBACK = '#71717a';
+const ARROW_FALLBACK = '#5a5a56'; // light --text-muted
 
 function subscribeToThemeClass(onChange: () => void) {
   const observer = new MutationObserver(onChange);

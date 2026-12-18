@@ -80,7 +80,7 @@ export const arraysStrings: Topic = {
       title: 'Subarray with a given sum (negatives allowed)',
       difficulty: 'medium',
       prompt:
-        'Return the first contiguous subarray summing to `target`. Numbers can be negative, so a sliding window breaks. Trying every start is O(n²) and fine; bonus: prefix sums + a hash map make it O(n).',
+        'Return the first contiguous subarray summing to `target` (the one that ends earliest). Numbers can be negative, so a sliding window breaks. Checking every end with every start is O(n²) and fine; bonus: prefix sums + a hash map make it O(n).',
       ...code('subarray-sum'),
     },
     {

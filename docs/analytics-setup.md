@@ -1,7 +1,8 @@
-# Analytics: GTM → GA4
+# Analytics: GTM → GA4, plus PostHog
 
 The app pushes events to `window.dataLayer` (see `apps/web/src/analytics.ts`). GTM forwards them to GA4. GTM is loaded
-only when `NEXT_PUBLIC_GTM_ID` is set at build time.
+only when `NEXT_PUBLIC_GTM_ID` is set at build time. The same `track()` call also sends each event to PostHog when
+`NEXT_PUBLIC_POSTHOG_KEY` is set; PostHog adds drop-off funnels, session replay and heatmaps (see [PostHog](#posthog)).
 
 ## Status (Nov 13, 2026)
 
@@ -18,22 +19,24 @@ only when `NEXT_PUBLIC_GTM_ID` is set at build time.
 
 ## Events
 
-| Event               | Params                                                  | Fired from                         |
-| ------------------- | ------------------------------------------------------- | ---------------------------------- |
-| `page_view`         | sent by GA4 enhanced measurement, not by the app        | —                                  |
-| `question_answered` | `question_key`, `subject`, `correct`, `first_attempt`   | `state/progress.ts` `record()`     |
-| `code_run`          | `question_id`, `passed`                                 | `questions/CodeView/useCodeRun.ts` |
-| `search`            | `search_term`, `question_key`                           | `shell/Layout/Search.tsx`          |
-| `session_start`     | `session_type`, `question_count`                        | `state/session.ts` `startSession`  |
-| `session_end`       | `session_type`, `question_count`, `answered`, `correct` | `state/session.ts` `endSession`    |
+| Event               | Params                                                  | Fired from                                                                                   |
+| ------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `page_view`         | sent by GA4 enhanced measurement, not by the app        | —                                                                                            |
+| `question_answered` | `question_key`, `subject`, `correct`, `first_attempt`   | `state/progress.ts` `record()`                                                               |
+| `code_run`          | `question_id`, `passed`                                 | `questions/CodeView/useCodeRun.ts`                                                           |
+| `search`            | `search_term`, `question_key`                           | `shell/Layout/Search.tsx`                                                                    |
+| `session_start`     | `session_type`, `question_count`                        | `state/session.ts` `startSession`                                                            |
+| `session_end`       | `session_type`, `question_count`, `answered`, `correct` | `state/session.ts` `endSession`                                                              |
+| `question_viewed`   | `question_key`, `subject`, `kind`                       | `screens/QuestionPage` (once per question shown)                                             |
+| `answer_revealed`   | `question_key`, `subject`, `kind`                       | `questions/shared/verdict.ts` `useConfirmReveal` (confirmed give-up on an unsolved question) |
 
 `correct` is a boolean on `question_answered` and a count on `session_end`. That works in GA4, but the `correct`
 dimension will show both kinds of value.
 
 ## How the code works
 
-- `analytics.ts` holds `GTM_ID`, a typed `Events` map, `track(event, params)` and `GTM_SCRIPT`. `track` is a no-op on
-  the server and when `GTM_ID` is empty.
+- `analytics.ts` holds `GTM_ID`, a typed `Events` map, `track(event, params)`, `initPosthog()` and `GTM_SCRIPT`.
+  `track` is a no-op on the server; each destination is skipped when its env var is empty.
 - `app/layout.tsx` renders `GTM_SCRIPT` in `<head>` when `GTM_ID` is set.
 - **No `page_view` from the app.** Enhanced measurement's history-change option records client-side route changes.
   Pushing one too would double-count.
@@ -52,6 +55,43 @@ dimension will show both kinds of value.
   3. Add a `dlv - <param>` variable and a param row on the GA4 tag for any new param.
   4. Add a custom dimension or metric in GA4.
   5. Publish GTM.
+
+## PostHog
+
+Used for what GA4 does badly: where people drop off, and watching what they did (Hotjar-style replay and heatmaps).
+
+- **Env vars (Vercel, Production and Preview, then redeploy):** `NEXT_PUBLIC_POSTHOG_KEY` = the project API key
+  (`phc_…`, public by design); `NEXT_PUBLIC_POSTHOG_HOST` = `https://eu.i.posthog.com` for an EU project, otherwise
+  leave unset (defaults to `https://us.i.posthog.com`). Both are in `turbo.json` `env`.
+- **Code.** `initPosthog()` in `analytics.ts` starts it in the browser only, once, never in owner mode. The Shell calls
+  it on load and `track()` calls it too (child effects run before the Shell's, so the first `question_viewed` would
+  otherwise be lost). Config: `capture_pageview: 'history_change'` (SPA route changes), autocapture on,
+  `enable_heatmaps: true`, `disable_session_recording: false`, `session_recording: { maskAllInputs: true }`,
+  `person_profiles: 'identified_only'` (no person profiles; nobody is identified). PostHog gets the plain params;
+  the stale-key clearing is GTM-only.
+- **Owner mode** also skips PostHog. Caveat: the `?owner=1` / `?owner=0` URL switch lives in `GTM_SCRIPT`, which only
+  renders when `NEXT_PUBLIC_GTM_ID` is set. Without GTM, set `localStorage['fe-grind-owner'] = '1'` by hand.
+- **Turn replay on in PostHog too:** Project settings → Session replay → "Record user sessions" must be enabled; the
+  code flag alone does nothing while the project setting is off. Same for heatmaps: Project settings → Heatmaps on.
+  Also add the production domain under Project settings → Authorized URLs (needed for the toolbar).
+- **Where to look:**
+  - Replays: Session replay → Recordings. Filter by event (e.g. sessions with `answer_revealed`, or with
+    `question_viewed` but no `question_answered`) to watch the drop-offs.
+  - Heatmaps / scroll maps: Toolbar → open the site from PostHog (Toolbar → Launch) → Heatmap. Or Web analytics →
+    Heatmaps.
+- **Suggested funnel** (Product analytics → New insight → Funnel, conversion window 1 day):
+  1. `$pageview` where URL contains `/s/` (subject opened; no custom event needed)
+  2. `question_viewed`
+  3. `question_answered`
+  4. `session_end`
+
+  Break down by `subject` or `kind` to see which kinds lose people. A second funnel `question_viewed` →
+  `answer_revealed` shows give-up rate per question.
+
+- **Privacy:** no PII is sent; inputs are masked in replays. Code typed in the Monaco editor is not an `<input>` and
+  is visible in replays. Add `ph-no-capture` to an element's class to hide it.
+- **CSP:** none is set (no `Content-Security-Policy` in `next.config.ts`, `vercel.json` or `proxy.ts`). If one is
+  added, allow `https://*.posthog.com` in `script-src` and `connect-src`.
 
 ## Setup from scratch
 

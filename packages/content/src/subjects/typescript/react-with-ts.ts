@@ -16,7 +16,7 @@ export const reactTsQuestions: Question[] = [
       'No: function components can never receive children in TypeScript',
     ],
     answer: 0,
-    why: "Since `@types/react` 18, `FC<P>` is just `(props: P) => ReactNode`, so passing children to a component whose props don't declare them is an error; add `children: React.ReactNode` (or wrap with `PropsWithChildren<P>`) when the component really renders them. **Not 'FC always includes children implicitly':** that was the React 17 typing, removed because it let components silently accept children they ignored. **Not typed as any:** there is no implicit `children` at all. **Not 'never receive children':** they can, once `children` is in the props type.",
+    why: "Since `@types/react` 18, `FC<P>` no longer wraps `P` in `PropsWithChildren`, so passing children to a component whose props don't declare them is an error; add `children: React.ReactNode` (or wrap with `PropsWithChildren<P>`) when the component really renders them. **Not 'FC always includes children implicitly':** that was the React 17 typing, removed because it let components silently accept children they ignored. **Not typed as any:** there is no implicit `children` at all. **Not 'never receive children':** they can, once `children` is in the props type.",
   },
   {
     kind: 'quiz',

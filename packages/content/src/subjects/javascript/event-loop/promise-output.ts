@@ -4,7 +4,7 @@ export const promiseOutputQuestions: Question[] = [
   {
     kind: 'output',
     id: 'el-1',
-    title: 'Sync vs microtask vs macrotask',
+    title: 'Predict the order: sync logs, microtasks and timers',
     code: `console.log(1);
 setTimeout(() => console.log(2), 0);
 Promise.resolve()
@@ -20,7 +20,7 @@ queueMicrotask(() => console.log(6));
   console.log(8);
 })();
 console.log(9);`,
-    why: "All sync logs first (1 7 9). Microtasks run in queue order: 3, 6, 8; 5 is queued only when 3's callback returns. Then timers: 2, then 4 (queued during a microtask, so after 2).",
+    why: "Sync code first, then the whole microtask queue, then one timer at a time.\n\n- **Sync:** 1, 7 (an async function runs synchronously until its first `await`), 9.\n- **Microtasks, in queue order:** 3, 6, 8. The `.then` that logs 5 is only queued when 3's callback returns, so it runs after 8.\n- **Timers:** 2, then 4, which was scheduled later (during a microtask).",
   },
   {
     kind: 'output',
@@ -42,7 +42,7 @@ console.log(5);`,
   {
     kind: 'output',
     id: 'el-3',
-    title: 'Promise executor runs sync; settles once',
+    title: 'A promise calls resolve, then reject, then resolve again',
     code: `const p = new Promise((resolve, reject) => {
   console.log('a');
   resolve(1);
@@ -74,7 +74,7 @@ console.log('c');`,
   {
     kind: 'output',
     id: 'el-5',
-    title: 'catch, rethrow, recover',
+    title: 'Which logs survive a catch that rethrows?',
     code: `Promise.reject(new Error('x'))
   .then(() => console.log('t1'))
   .catch((e) => {
@@ -89,7 +89,7 @@ console.log('c');`,
   {
     kind: 'output',
     id: 'el-6',
-    title: 'Two chains interleave',
+    title: 'Two promise chains: one after another, or interleaved?',
     code: `Promise.resolve()
   .then(() => console.log('a1'))
   .then(() => console.log('a2'));

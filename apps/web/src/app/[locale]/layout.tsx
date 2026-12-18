@@ -47,7 +47,13 @@ export const metadata: Metadata = {
   }),
 };
 
-export const viewport: Viewport = { themeColor: '#1b1b1a' };
+// Browser chrome follows the canvas: cream in light, ink in dark (--canvas in packages/ui/src/styles.css).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffe3' },
+    { media: '(prefers-color-scheme: dark)', color: '#1b1b1a' },
+  ],
+};
 
 // Apply the saved / system theme before first paint, so prerendered pages don't flash light.
 const THEME_SCRIPT = `try {

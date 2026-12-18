@@ -1,7 +1,11 @@
-// Analytics: every event goes to GTM's dataLayer; GTM forwards it to GA4. Set NEXT_PUBLIC_GTM_ID to turn it on.
-// Page views are not pushed here: GA4's enhanced measurement records them on every client-side route change.
+// Analytics: every event goes to GTM's dataLayer (GTM forwards it to GA4) and, when configured, to PostHog
+// (funnels, session replay, heatmaps). Set NEXT_PUBLIC_GTM_ID and/or NEXT_PUBLIC_POSTHOG_KEY to turn them on.
+// Page views are not pushed here: GA4's enhanced measurement and PostHog's history_change pageviews record them.
+import posthog from 'posthog-js';
 
 export const GTM_ID = (process.env.NEXT_PUBLIC_GTM_ID ?? '').trim();
+const POSTHOG_KEY = (process.env.NEXT_PUBLIC_POSTHOG_KEY ?? '').trim();
+const POSTHOG_HOST = (process.env.NEXT_PUBLIC_POSTHOG_HOST ?? '').trim() || 'https://us.i.posthog.com';
 
 type Events = {
   question_answered: { question_key: string; subject: string; correct: boolean; first_attempt: boolean };
@@ -9,6 +13,8 @@ type Events = {
   search: { search_term: string; question_key: string };
   session_start: { session_type: 'review' | 'mock'; question_count: number };
   session_end: { session_type: 'review' | 'mock'; question_count: number; answered: number; correct: number };
+  question_viewed: { question_key: string; subject: string; kind: string };
+  answer_revealed: { question_key: string; subject: string; kind: string };
 };
 
 declare global {
@@ -33,8 +39,30 @@ function isOwner() {
   }
 }
 
-/** Pushes one event to the dataLayer. A no-op on the server, when GTM is not configured, and in owner mode. */
+/**
+ * Starts PostHog once (browser only, key set, not owner) and says whether it is running. Called by the Shell on
+ * load and by track(), so an event fired from a child's effect (which runs before the Shell's) is not lost.
+ */
+export function initPosthog() {
+  if (typeof window === 'undefined' || !POSTHOG_KEY || isOwner()) return false;
+  if (!posthog.__loaded) {
+    posthog.init(POSTHOG_KEY, {
+      api_host: POSTHOG_HOST,
+      capture_pageview: 'history_change',
+      person_profiles: 'identified_only',
+      autocapture: true,
+      enable_heatmaps: true,
+      disable_session_recording: false,
+      // Inputs (answer fields, search) are masked in replays; editor contents are not inputs and stay visible.
+      session_recording: { maskAllInputs: true },
+    });
+  }
+  return true;
+}
+
+/** Sends one event to the dataLayer and PostHog. A no-op on the server, for unconfigured tools, and in owner mode. */
 export function track<E extends keyof Events>(event: E, params: Events[E]) {
+  if (initPosthog()) posthog.capture(event, params);
   if (typeof window === 'undefined' || !GTM_ID || isOwner()) return;
   const stale = Object.fromEntries([...pushedKeys].filter((k) => !(k in params)).map((k) => [k, undefined]));
   Object.keys(params).forEach((k) => pushedKeys.add(k));

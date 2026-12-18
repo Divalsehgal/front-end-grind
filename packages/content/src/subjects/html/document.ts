@@ -11,12 +11,12 @@ export const documentTopic: Topic = {
       prompt: 'Which statements about the HTML skeleton are true?',
       options: [
         '`<!DOCTYPE html>` puts the browser in standards mode (no quirks mode)',
-        '`<html lang="en">` lets screen readers pick the right pronunciation and helps search engines',
+        '`<html lang="en">` lets screen readers pick the right pronunciation and helps browser translation and hyphenation',
         '`<meta name="viewport" content="width=device-width, initial-scale=1">` is required for responsive layouts on mobile',
         '`<meta charset="UTF-8">` should go at the end of the head',
       ],
       answer: [0, 1, 2],
-      why: 'The doctype switches on standards mode, `lang` tells screen readers which pronunciation rules to use (and helps search and translation), and the viewport meta stops mobile browsers from rendering a ~980px desktop page zoomed out. **Not charset at the end:** it must appear within the first 1024 bytes, before any text the browser has to decode, so it goes first in the head.',
+      why: 'The doctype switches on standards mode, `lang` tells screen readers which pronunciation rules to use (and drives translation prompts and hyphenation; Google ignores it for language detection), and the viewport meta stops mobile browsers from rendering a ~980px desktop page zoomed out. **Not charset at the end:** it must appear within the first 1024 bytes, before any text the browser has to decode, so it goes first in the head.',
     },
     {
       kind: 'quiz',

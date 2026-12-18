@@ -700,7 +700,7 @@
     "img-f1": {
       "title": "Descritores w vs x do srcset, e <picture>",
       "front": "Quando usar `srcset` com descritores x, com descritores w, e `<picture>`?",
-      "back": "- **Descritores x** (`img.jpg 1x, img@2x.jpg 2x`): imagens de tamanho fixo (ícones, logotipos). O navegador casa com o device pixel ratio; `sizes` não é necessário.\n- **Descritores w** (`small.jpg 480w, large.jpg 1200w`) + **sizes**: imagens fluidas. O navegador calcula a largura do layout a partir de `sizes`, multiplica pelo DPR e escolhe o arquivo mais próximo. `sizes` é obrigatório, senão o navegador assume 100vw.\n- **`<picture>` + `<source media>`**: **direção de arte** (um recorte diferente por breakpoint). A primeira source que casa vence; `<img>` é o fallback."
+      "back": "- **Descritores x** (`img.jpg 1x, img@2x.jpg 2x`): imagens de tamanho fixo (ícones, logotipos). O navegador casa com o device pixel ratio; `sizes` não é necessário.\n- **Descritores w** (`small.jpg 480w, large.jpg 1200w`) + **sizes**: imagens fluidas. O navegador calcula a largura do layout a partir de `sizes`, multiplica pelo DPR e escolhe o arquivo mais próximo. Sempre defina `sizes`: sem ele o navegador assume 100vw e baixa demais (imagens lazy podem usar `sizes=\"auto\"` nos navegadores que suportam).\n- **`<picture>` + `<source media>`**: **direção de arte** (um recorte diferente por breakpoint). A primeira source que casa vence; `<img>` é o fallback."
     },
     "img-o1": {
       "title": "Como o navegador carrega uma imagem responsiva",

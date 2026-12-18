@@ -11,10 +11,10 @@
     "doc-q1": {
       "title": "Qué hacen las etiquetas del esqueleto",
       "prompt": "¿Qué afirmaciones sobre el esqueleto HTML son verdaderas?",
-      "why": "El doctype activa el modo estándar, `lang` indica a los lectores de pantalla qué reglas de pronunciación usar (y ayuda a la búsqueda y a la traducción), y el meta viewport evita que los navegadores móviles rendericen una página de escritorio de ~980px con el zoom alejado. **No charset al final:** debe aparecer dentro de los primeros 1024 bytes, antes de cualquier texto que el navegador tenga que decodificar, así que va el primero en el head.",
+      "why": "El doctype activa el modo estándar, `lang` indica a los lectores de pantalla qué reglas de pronunciación usar (y activa la oferta de traducción y la división de palabras; Google lo ignora para detectar el idioma), y el meta viewport evita que los navegadores móviles rendericen una página de escritorio de ~980px con el zoom alejado. **No charset al final:** debe aparecer dentro de los primeros 1024 bytes, antes de cualquier texto que el navegador tenga que decodificar, así que va el primero en el head.",
       "options": [
         "`<!DOCTYPE html>` pone al navegador en modo estándar (sin quirks mode)",
-        "`<html lang=\"en\">` permite a los lectores de pantalla elegir la pronunciación correcta y ayuda a los buscadores",
+        "`<html lang=\"en\">` permite a los lectores de pantalla elegir la pronunciación correcta y ayuda a la traducción del navegador y a la división de palabras",
         "`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` es necesario para los diseños adaptables (responsive) en móvil",
         "`<meta charset=\"UTF-8\">` debería ir al final del head"
       ]
@@ -133,7 +133,7 @@
       "prompt": "¿Qué afirmaciones sobre landmarks y botones que abren popups son verdaderas?",
       "why": "Los nativos `<main>`, `<nav>`, `<header>` se convierten automáticamente en landmarks, con los roles como alternativa; una `<section>` es un landmark de región solo cuando tiene nombre accesible; y `aria-haspopup` + `aria-expanded` indican a los usuarios que un botón abre un menú o listbox y si está abierto. **No un rol en cada div:** los contenedores simples no tienen significado que transmitir, y los roles de más añaden ruido que empeora la navegación por landmarks.",
       "options": [
-        "Prefiere `<main>`, `<nav>`, `<header>`; `role=\"main\"/\"navigation\"/\"banner\"/\"search\"` son alternativas cuando no puedes usarlos",
+        "Prefiere `<main>`, `<nav>`, `<header>`, `<search>`; `role=\"main\"/\"navigation\"/\"banner\"/\"search\"` son alternativas cuando no puedes usarlos",
         "Una `<section>` (o `role=\"region\"`) se convierte en landmark solo cuando tiene nombre accesible, p. ej. con `aria-labelledby` apuntando a su encabezado",
         "Un botón que abre un menú o listbox puede indicarlo con `aria-haspopup=\"menu\"` / `\"listbox\"` y `aria-expanded`",
         "Cada `<div>` debería recibir un rol"
@@ -350,7 +350,7 @@
     "sw-o1": {
       "title": "Ciclo de vida de un service worker",
       "prompt": "Ordena el ciclo de vida de un service worker en una primera visita.",
-      "why": "Un worker nuevo espera hasta que ninguna pestaña use el anterior (o llama a `skipWaiting()` / `clients.claim()`). Los service workers necesitan HTTPS (localhost está exento) y solo controlan las páginas dentro de su scope.",
+      "why": "Un worker actualizado espera hasta que ninguna pestaña use el anterior, salvo que llame a `skipWaiting()`; en la primera visita, la página que lo registró no queda controlada hasta recargar o llamar a `clients.claim()`. Los service workers necesitan HTTPS (localhost está exento) y solo controlan las páginas dentro de su scope.",
       "items": [
         "`navigator.serviceWorker.register('/sw.js')` desde la página",
         "`install`: abrir una caché y precachear el app shell (`caches.open`, `cache.addAll`)",

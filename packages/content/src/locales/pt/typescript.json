@@ -50,7 +50,7 @@
     "q-ts-10": {
       "title": "Enums vs uniões",
       "prompt": "Por que muitos times preferem `type Status = \"idle\" | \"loading\"` (ou um objeto `as const`) a `enum Status`?",
-      "why": "Uma união de string literals é apagada em tempo de compilação (zero código em runtime) e aceita strings simples, enquanto um `enum` emite um objeto em runtime, não funciona com a remoção de tipos que só apaga sintaxe (o type stripping nativo do Node, `--erasableSyntaxOnly`), e enums numéricos aceitam qualquer `number`. **Não 'está obsoleto':** enums continuam suportados. **Não 'é mais rápido em runtime':** ambos comparam strings ou números; a diferença é o código emitido. **Não 'não dá para usar em switch':** enums funcionam bem em switch. Um objeto const mais `typeof obj[keyof typeof obj]` entrega um valor e um tipo.",
+      "why": "Uma união de string literals é apagada em tempo de compilação (zero código em runtime) e aceita strings simples, enquanto um `enum` emite um objeto em runtime, não funciona com a remoção de tipos que só apaga sintaxe (o type stripping nativo do Node, `--erasableSyntaxOnly`), e enums numéricos aceitam qualquer valor do tipo `number` (desde o TS 5.0 só literais fora do intervalo, como `99`, são rejeitados). **Não 'está obsoleto':** enums continuam suportados. **Não 'é mais rápido em runtime':** ambos comparam strings ou números; a diferença é o código emitido. **Não 'não dá para usar em switch':** enums funcionam bem em switch. Um objeto const mais `typeof obj[keyof typeof obj]` entrega um valor e um tipo.",
       "options": [
         "Uniões são apagadas em tempo de compilação (zero código em runtime) e funcionam com strings simples; enums emitem objetos em runtime, e enums numéricos ainda aceitam qualquer valor do tipo `number`",
         "Enums estão obsoletos no TypeScript 5",
@@ -263,7 +263,7 @@
     "tsr-q1": {
       "title": "React.FC e children",
       "prompt": "Com os tipos do React 18+, `<Card title=\"x\">hi</Card>` compila?",
-      "why": "Desde o `@types/react` 18, `FC<P>` é apenas `(props: P) => ReactNode`, então passar children para um componente cujas props não os declaram é erro; adicione `children: React.ReactNode` (ou envolva com `PropsWithChildren<P>`) quando o componente realmente os renderiza. **Não 'FC sempre inclui children implicitamente':** essa era a tipagem do React 17, removida porque deixava componentes aceitarem em silêncio children que ignoravam. **Não tipado como any:** não existe `children` implícito nenhum. **Não 'nunca recebem children':** podem receber, assim que `children` estiver no tipo das props.",
+      "why": "Desde o `@types/react` 18, `FC<P>` não envolve mais `P` em `PropsWithChildren`, então passar children para um componente cujas props não os declaram é erro; adicione `children: React.ReactNode` (ou envolva com `PropsWithChildren<P>`) quando o componente realmente os renderiza. **Não 'FC sempre inclui children implicitamente':** essa era a tipagem do React 17, removida porque deixava componentes aceitarem em silêncio children que ignoravam. **Não tipado como any:** não existe `children` implícito nenhum. **Não 'nunca recebem children':** podem receber, assim que `children` estiver no tipo das props.",
       "options": [
         "Não: `FC` não adiciona mais `children`; declare `children: React.ReactNode` (ou use `PropsWithChildren<P>`)",
         "Sim: `FC` sempre inclui `children` implicitamente",

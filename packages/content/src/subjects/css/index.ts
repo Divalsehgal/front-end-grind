@@ -17,7 +17,7 @@ export const css: Subject = {
         {
           kind: 'quiz',
           id: 'css-q1',
-          title: 'Specificity',
+          title: 'Specificity: which selector wins?',
           prompt: 'Which selector wins for the same property (no `!important`)?',
           code: `#nav .item a { color: red; }      /* A */
 .nav .item:hover a { color: blue; } /* B */
@@ -30,7 +30,7 @@ a.link.active { color: purple; }    /* D */`,
         {
           kind: 'quiz',
           id: 'css-q2',
-          title: 'box-sizing',
+          title: 'box-sizing: how wide is the box?',
           prompt: 'With `width: 200px; padding: 20px; border: 5px solid`, how wide is the box under `content-box` vs `border-box`?',
           options: ['250px vs 200px', '200px vs 250px', '200px vs 200px', '240px vs 200px'],
           answer: 0,
@@ -39,7 +39,7 @@ a.link.active { color: purple; }    /* D */`,
         {
           kind: 'quiz',
           id: 'css-q3',
-          title: 'rem vs em',
+          title: 'rem vs em: when em compounds',
           prompt:
             'Root font-size is 16px. A `.parent { font-size: 1.5em }` sits inside a `24px` container. What is `.child { font-size: 1.5em }` inside `.parent`, and what would `1.5rem` be?',
           options: ['54px vs 24px', '36px vs 24px', '24px vs 24px', '54px vs 36px'],
@@ -49,16 +49,16 @@ a.link.active { color: purple; }    /* D */`,
         {
           kind: 'quiz',
           id: 'css-q4',
-          title: 'Stacking contexts',
+          title: 'Stacking contexts: why does z-index: 9999 lose?',
           prompt: 'A modal has `z-index: 9999` but appears UNDER a header with `z-index: 10`. What is the likely cause?',
           options: [
             'The modal is inside a parent that creates its own stacking context (e.g. `transform`, `opacity < 1`, or `position` + `z-index`), and that parent sits below the header',
             'z-index only works on flex items',
-            'z-index max is 1000',
+            'The header comes later in the DOM, and later elements always paint on top',
             'The header uses `position: sticky`',
           ],
           answer: 0,
-          why: "`z-index` only competes within the same stacking context; an ancestor with `transform`, `opacity < 1`, `filter`, or positioned + `z-index` traps its children at the ancestor's own level, so 9999 inside a low context still loses to 10 outside. **Not flex items only:** z-index works on positioned elements and on flex/grid items. **Not a max of 1000:** there is no such cap (it is a 32-bit integer). **Not sticky:** sticky is just another positioned value and doesn't beat a higher z-index on its own. Fix: portal the modal to `<body>` or use the `<dialog>` top layer.",
+          why: "`z-index` only competes within the same stacking context; an ancestor with `transform`, `opacity < 1`, `filter`, or positioned + `z-index` traps its children at the ancestor's own level, so 9999 inside a low context still loses to 10 outside. **Not flex items only:** z-index works on positioned elements and on flex/grid items. **Not DOM order:** source order only breaks ties between equal z-index values in the same stacking context; it never beats a higher one. **Not sticky:** sticky is just another positioned value and doesn't beat a higher z-index on its own. Fix: portal the modal to `<body>`, or use the top layer (`<dialog>.showModal()` or the `popover` attribute), which renders above every z-index.",
         },
         {
           kind: 'quiz',
@@ -83,7 +83,7 @@ a.link.active { color: purple; }    /* D */`,
 - **relative**: normal flow, then nudged by top/left; becomes the **containing block** for absolute children.
 - **absolute**: removed from flow; positioned against the nearest positioned ancestor.
 - **fixed**: removed from flow; positioned against the viewport (unless an ancestor has transform/filter, which traps it).
-- **sticky**: flows normally until it hits its top/left threshold within its scroll container, then sticks. Needs a threshold and an overflow-free ancestor.`,
+- **sticky**: flows normally until it hits its top/left threshold within its scroll container, then sticks. Needs a threshold (e.g. \`top: 0\`), and it sticks inside the nearest ancestor with \`overflow: hidden/auto/scroll\`, the usual reason it "doesn't work" (\`overflow: clip\` doesn't trap it).`,
         },
         {
           kind: 'flashcard',
@@ -92,7 +92,7 @@ a.link.active { color: purple; }    /* D */`,
           front: 'When do you reach for flexbox and when for grid?',
           back: `**Flexbox** is one-dimensional and **content-out**: items size themselves and you distribute leftover space along one axis. Good for navbars, toolbars, centering, and pushing something to the end (\`margin-left: auto\`).
 
-**Grid** is two-dimensional and **layout-in**: you define rows/columns and place items. Good for page layouts (\`grid-template-areas\`), card galleries (\`repeat(auto-fill, minmax(...))\`), and anything that must align across rows. They compose: grid for the page, flex inside the cards.`,
+**Grid** is two-dimensional and **layout-in**: you define rows/columns and place items. Good for page layouts (\`grid-template-areas\`), card galleries (\`repeat(auto-fill, minmax(...))\`), and anything that must align across rows. They compose: grid for the page, flex inside the cards. When parts inside sibling cards must line up (titles, footers), \`subgrid\` lets each card reuse the parent grid's rows.`,
         },
       ],
     },
@@ -155,7 +155,7 @@ Components only use semantic tokens (as CSS variables). Dark mode then becomes o
         {
           kind: 'quiz',
           id: 'fx-q1',
-          title: 'Why animate transform',
+          title: 'Animating transform vs left',
           prompt: 'Why animate `transform: translateX()` instead of `left`?',
           options: [
             'transform can be handled by the compositor on the GPU (no layout or paint per frame); left triggers layout every frame',

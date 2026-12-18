@@ -69,7 +69,17 @@ function subjectMeta(s: SubjectMeta, path: string, t: Translate, locale: string)
   const count = s.topics.reduce((n, x) => n + x.questions.length, 0);
   const subject = shortSubject(s);
   return {
-    title: fitFirst([`${t('Seo.subjectTitleLong', { subject: s.title })}${SUFFIX}`, `${t('Seo.subjectTitle', { subject })}${SUFFIX}`], TITLE_MAX),
+    // The search-intent phrase ("… interview questions with answers") outranks the brand, which Google shows anyway.
+    title: fitFirst(
+      [
+        ...[s.title, subject].flatMap((name) => {
+          const long = t('Seo.subjectTitleLong', { subject: name });
+          return [`${long}${SUFFIX}`, long];
+        }),
+        `${t('Seo.subjectTitle', { subject })}${SUFFIX}`,
+      ],
+      TITLE_MAX,
+    ),
     description: metaDescription(t('Seo.subjectDescription', { count, subject }), s.blurb),
     canonical: absoluteUrl(path),
     noindex: false,

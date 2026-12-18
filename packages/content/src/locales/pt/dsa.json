@@ -90,7 +90,7 @@
     },
     "subarray-sum": {
       "title": "Subarray com uma soma dada (negativos permitidos)",
-      "prompt": "Retorne o primeiro subarray contíguo cuja soma seja `target`. Os números podem ser negativos, então uma janela deslizante quebra. Tentar todos os inícios é O(n²) e serve; bônus: somas de prefixo + um hash map deixam em O(n)."
+      "prompt": "Retorne o primeiro subarray contíguo cuja soma seja `target` (o que termina primeiro). Os números podem ser negativos, então uma janela deslizante quebra. Testar cada fim com cada início é O(n²) e serve; bônus: somas de prefixo + um hash map deixam em O(n)."
     },
     "string-basics": {
       "title": "Title case, MDC de strings, permutação de palíndromo",

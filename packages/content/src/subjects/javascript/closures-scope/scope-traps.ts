@@ -24,7 +24,7 @@ export const scopeTrapsQuestions: Question[] = [
   {
     kind: 'output',
     id: 'cl-7',
-    title: 'catch parameter scope',
+    title: 'Assigning to a catch parameter that shadows a variable',
     code: `(() => {
   let x, y;
   try {
@@ -41,7 +41,7 @@ export const scopeTrapsQuestions: Question[] = [
   {
     kind: 'output',
     id: 'cl-8',
-    title: 'var hoisting inside a nested IIFE',
+    title: 'Three variables named x: which one does the inner IIFE log?',
     code: `var x = 23;
 (function () {
   var x = 43;
@@ -55,7 +55,7 @@ export const scopeTrapsQuestions: Question[] = [
   {
     kind: 'output',
     id: 'cl-9',
-    title: 'Closures read the latest value; var is hoisted',
+    title: 'A timer reads a let and a var assigned after it',
     code: `let x = 10;
 function A() {
   setTimeout(function () {
@@ -71,7 +71,7 @@ var y = 20;`,
   {
     kind: 'output',
     id: 'cl-10',
-    title: 'Default parameters vs passing the object',
+    title: 'Default parameters and a shared object: predict five numbers',
     code: `const value = { number: 10 };
 const multiply = (x = { ...value }) => {
   console.log((x.number *= 2));

@@ -101,7 +101,7 @@
       "prompt": "Как в Client Component выставить `?category=shoes`, не потеряв остальные параметры, и как страница читает его в Next 15+?",
       "why": "Скопируйте текущие параметры (`new URLSearchParams(useSearchParams())`), чтобы остальные фильтры сохранились, вызовите `set` для нужного, затем `router.push` (или `replace`) на `pathname?params`; начиная с Next 15 проп `searchParams` страницы является Promise, который нужно `await`. **Не window.location.search:** вызывает полную перезагрузку страницы. **Не Context:** серверная страница не может читать Context, а URL при этом не обновляется. **Не router.push('?category=shoes') + синхронное чтение:** это теряет остальные параметры, а синхронный доступ к `searchParams` — API до версии 15.",
       "options": [
-        "`const params = new URLSearchParams(useSearchParams()); params.set('category', 'shoes'); router.push(`${usePathname()}?${params}`)`; страница делает await для своего пропа `searchParams` (в Next 15 это Promise)",
+        "`const params = new URLSearchParams(useSearchParams()); params.set('category', 'shoes'); router.push(pathname + '?' + params)`; страница делает await для своего пропа `searchParams` (в Next 15 это Promise)",
         "`window.location.search = 'category=shoes'`, а страница читает `window.location`",
         "Положить в Context и читать через `useContext` на странице",
         "`router.push('?category=shoes')`, а страница читает `props.searchParams.category` синхронно"
@@ -143,7 +143,7 @@
     "nx-mf2": {
       "title": "Вебхук для ревалидации по требованию",
       "front": "CMS должна обновлять кэшированные страницы товаров, когда редактор публикует изменения. Набросайте эндпоинт.",
-      "back": "Route Handler, который вызывает CMS, защищённый общим секретом:\n\n```\n// app/api/revalidate/route.ts\nimport { revalidateTag } from 'next/cache';\n\nexport async function POST(req: Request) {\n  const { tag, secret } = await req.json();\n  if (secret !== process.env.REVALIDATION_SECRET) return Response.json({ error: 'Invalid secret' }, { status: 401 });\n  if (!tag) return Response.json({ error: 'tag is required' }, { status: 400 });\n  revalidateTag(tag);\n  return Response.json({ revalidated: true });\n}\n```\n\nЛучше передавать секрет в заголовке и сравнивать его за константное время. Используйте гранулярные теги (`product-123`)."
+      "back": "Route Handler, который вызывает CMS, защищённый общим секретом:\n\n```\n// app/api/revalidate/route.ts\nimport { revalidateTag } from 'next/cache';\n\nexport async function POST(req: Request) {\n  const { tag, secret } = await req.json();\n  if (secret !== process.env.REVALIDATION_SECRET) return Response.json({ error: 'Invalid secret' }, { status: 401 });\n  if (!tag) return Response.json({ error: 'tag is required' }, { status: 400 });\n  revalidateTag(tag, 'max');\n  return Response.json({ revalidated: true });\n}\n```\n\nВ Next 16 второй аргумент обязателен: `'max'` помечает записи устаревшими, и следующий визит обновит их в фоне; передайте `{ expire: 0 }`, если уже следующий запрос должен получить свежие данные. Лучше передавать секрет в заголовке и сравнивать его за константное время. Используйте гранулярные теги (`product-123`)."
     },
     "nx-mf1": {
       "title": "Server Action от начала до конца",
@@ -165,7 +165,7 @@
     "nx-c2": {
       "title": "Выберите стратегию",
       "prompt": "Админ меняет цену товара, и она должна отобразиться немедленно. Что вы используете?",
-      "why": "Пометьте кэшируемый fetch тегом и вызовите `revalidateTag('product-123')` после обновления: инвалидация по событию мгновенна и сбрасывает только записи с этим тегом. **Не revalidate: 1:** данные всё равно могут устаревать до секунды, и страница постоянно перегенерируется для каждого посетителя. **Не revalidate = 3600:** устаревание до часа. **Не max-age=0 на странице:** это управляет кэшем браузера, а не Data/Full Route Cache Next.js, в которых лежит старая цена. Используйте гранулярные теги; в Next 16 `updateTag()` в Server Action даёт read-your-own-writes.",
+      "why": "Пометьте кэшируемый fetch тегом и вызовите `revalidateTag('product-123')` после обновления: инвалидация по событию мгновенна и сбрасывает только записи с этим тегом. **Не revalidate: 1:** данные всё равно могут устаревать до секунды, и страница постоянно перегенерируется для каждого посетителя. **Не revalidate = 3600:** устаревание до часа. **Не max-age=0 на странице:** это управляет кэшем браузера, а не Data/Full Route Cache Next.js, в которых лежит старая цена. Используйте гранулярные теги. В Next 16 `revalidateTag` принимает второй аргумент — профиль (`'max'` один раз отдаёт устаревшую запись, обновляя её в фоне), поэтому из Server Action лучше вызывать `updateTag('product-123')`: он сразу инвалидирует запись и даёт read-your-own-writes.",
       "options": [
         "Кэшировать fetch с тегом (`cache: 'force-cache', next: { tags: ['product-123'] }`) и вызвать `revalidateTag('product-123')` после обновления",
         "Уменьшить `revalidate` до 1 секунды",

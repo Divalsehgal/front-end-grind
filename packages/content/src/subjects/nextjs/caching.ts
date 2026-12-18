@@ -7,7 +7,7 @@ export const caching: Topic = {
     {
       kind: 'order',
       id: 'nx-c1',
-      title: 'The cache layers',
+      title: 'Where a Next.js request can be cached',
       prompt: 'Order the cache layers a request passes through, from closest to the user to the source of truth.',
       items: [
         'Browser cache (Cache-Control max-age)',
@@ -21,7 +21,7 @@ export const caching: Topic = {
     {
       kind: 'quiz',
       id: 'nx-c2',
-      title: 'Pick the strategy',
+      title: 'Next.js caching strategy: a price change that must show immediately',
       prompt: "An admin changes a product's price and it must show immediately. Which do you use?",
       options: [
         "Cache the fetch with a tag (`cache: 'force-cache', next: { tags: ['product-123'] }`) and call `revalidateTag('product-123')` after the update",
@@ -30,7 +30,7 @@ export const caching: Topic = {
         'Add `Cache-Control: max-age=0` to the page',
       ],
       answer: 0,
-      why: "Tag the cached fetch and call `revalidateTag('product-123')` after the update: event-driven invalidation is instant and only purges entries with that tag. **Not revalidate: 1:** still up to a second stale, and regenerates constantly for every visitor. **Not revalidate = 3600:** up to an hour stale. **Not max-age=0 on the page:** controls the browser cache, not the Next.js Data/Full Route cache that holds the old price. Use granular tags; in Next 16 `updateTag()` in a Server Action gives read-your-own-writes.",
+      why: "Tag the cached fetch and call `revalidateTag('product-123')` after the update: event-driven invalidation is instant and only purges entries with that tag. **Not revalidate: 1:** still up to a second stale, and regenerates constantly for every visitor. **Not revalidate = 3600:** up to an hour stale. **Not max-age=0 on the page:** controls the browser cache, not the Next.js Data/Full Route cache that holds the old price. Use granular tags. In Next 16 `revalidateTag` takes a second profile argument (`'max'` serves the stale entry once while refreshing), so from a Server Action prefer `updateTag('product-123')`, which expires it at once and gives read-your-own-writes.",
     },
     {
       kind: 'quiz',
@@ -49,7 +49,7 @@ export const caching: Topic = {
     {
       kind: 'quiz',
       id: 'nx-c4',
-      title: 'Real-time data',
+      title: 'Next.js real-time data: stock that must never be stale',
       prompt: 'Stock level on a product page must always be live. Which fetch option?',
       options: ["`cache: 'no-store'`", '`next: { revalidate: 300 }`', "`next: { tags: ['stock'] }`", 'No option: fetch is never cached'],
       answer: 0,

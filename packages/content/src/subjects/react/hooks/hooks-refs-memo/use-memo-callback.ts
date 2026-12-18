@@ -47,12 +47,7 @@ export const useMemoCallbackQuestions: Question[] = [
     </div>
   );
 }`,
-    options: [
-      'No, because the values are identical',
-      'Yes, because `useMemo` compares by reference (`Object.is`), and the new array is a different reference',
-      'Only if `count` also changes',
-      'It throws an error',
-    ],
+    options: ['No, because the values are identical', 'Yes: dependencies are compared by reference', 'Only if `count` also changes', 'It throws an error'],
     answer: 1,
     why: "`[...items]` is a new array, and dependency comparison is `Object.is` (reference), so the memo sees a change and recomputes even though the contents are equal. **Not 'no, values identical':** React never deep-compares dependencies. **Not 'only if count changes':** `count` isn't a dependency. **Not 'throws':** this is valid code.",
   },
@@ -80,7 +75,7 @@ function Parent() {
 }`,
     options: ['1', '4', '3', '0, because `MemoChild` never renders'],
     answer: 1,
-    why: '`React.memo` shallow-compares props, but `handleClick` is a new function on every `Parent` render, so `onClick` always differs and `MemoChild` re-renders each time: 1 + 3 = 4. **Not 1:** that needs a stable `onClick` (`useCallback`). **Not 3:** the mount render also logs. **Not 0:** memo never skips the first render.',
+    why: '`React.memo` shallow-compares props, but `handleClick` is a new function on every `Parent` render, so `onClick` always differs and `MemoChild` re-renders each time: 1 + 3 = 4. **Not 1:** that needs a stable `onClick` (`useCallback`). **Not 3:** the mount render also logs. **Not 0:** memo never skips the first render. With React Compiler enabled, the compiler memoizes `handleClick` for you and the child logs once.',
   },
   {
     kind: 'quiz',

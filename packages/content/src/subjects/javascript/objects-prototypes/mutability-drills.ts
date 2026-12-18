@@ -8,7 +8,7 @@ export const mutabilityDrillsQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'ob-q1',
-    title: 'Mutability matrix',
+    title: 'What can you still do to a sealed object?',
     prompt: 'After `Object.seal(obj)`, which operations still work?',
     options: ['Changing the value of an existing property', 'Adding a new property', 'Deleting a property', 'Redefining a property as non-enumerable'],
     answer: 0,
@@ -17,21 +17,21 @@ export const mutabilityDrillsQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'ob-q2',
-    title: 'Proxy vs defineProperty',
+    title: 'Proxy vs defineProperty: why Vue 3 sees new keys',
     prompt: 'Why could Vue 3 detect `obj.newKey = 1` when Vue 2 could not?',
     options: [
       'Vue 3 wraps objects in a Proxy, whose traps see operations on ANY key; Vue 2 used `Object.defineProperty` per existing key',
       'Vue 3 polls objects for changes every frame',
       'Vue 3 uses getters on Object.prototype',
-      'Vue 2 froze reactive objects',
+      'Vue 3 dirty-checks every object against a snapshot after each event, like AngularJS',
     ],
     answer: 0,
-    why: "A Proxy's traps (`get`, `set`, `has`, `deleteProperty`) see operations on ANY key of the wrapped object, including keys added later; Vue 2 used `Object.defineProperty` getters/setters per key that existed at setup, so new keys needed `Vue.set`. **Not polling:** Vue never polls. **Not getters on Object.prototype:** that would affect every object and still miss own new keys. **Not freezing:** frozen objects can't be reactive at all.",
+    why: "A Proxy's traps (`get`, `set`, `has`, `deleteProperty`) see operations on ANY key of the wrapped object, including keys added later; Vue 2 used `Object.defineProperty` getters/setters per key that existed at setup, so new keys needed `Vue.set`. **Not polling:** Vue never polls. **Not getters on Object.prototype:** that would affect every object and still miss own new keys. **Not dirty-checking:** comparing snapshots was AngularJS 1's approach; Vue tracks each read and write as it happens.",
   },
   {
     kind: 'quiz',
     id: 'ob-q3',
-    title: 'super() in constructors',
+    title: 'Using `this` before super(): what happens?',
     prompt: 'In a subclass constructor, what happens if you use `this` before calling `super()`?',
     options: [
       'ReferenceError: the instance does not exist until the parent constructor creates it',

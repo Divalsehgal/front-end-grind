@@ -35,8 +35,8 @@
       "options": ["0", "1", "3", "4"]
     },
     "h-5": {
-      "title": "setState dentro de setTimeout (React 18)",
-      "prompt": "Haz clic una vez y espera. ¿Qué acaba mostrando el botón y se agrupan las dos llamadas a `setCount` dentro de `setTimeout` en un solo re-render (React 18)?",
+      "title": "setState dentro de setTimeout (React 18+)",
+      "prompt": "Haz clic una vez y espera. ¿Qué acaba mostrando el botón y se agrupan las dos llamadas a `setCount` dentro de `setTimeout` en un solo re-render (React 18+)?",
       "why": "React 18 agrupa las actualizaciones en todas partes (timeouts, promesas, handlers nativos), así que las dos llamadas producen un solo render, y ambas leen el mismo `count` obsoleto (0) del render del clic, así que el resultado es `1`. **No 2:** ninguna de las dos es una actualización funcional. **No «dos renders separados»:** ese era el comportamiento de React 17 fuera de los handlers de eventos de React.",
       "options": ["`2`, agrupadas en un render", "`1`, agrupadas en un render", "`2`, dos renders separados", "`1`, dos renders separados"]
     },
@@ -189,7 +189,7 @@
     "h-26": {
       "title": "React.memo sin useCallback",
       "prompt": "Al pulsar el botón del contador 3 veces, ¿cuántas veces se imprime `'Child rendered'` (incluido el montaje)?",
-      "why": "`React.memo` compara las props de forma superficial, pero `handleClick` es una función nueva en cada render de `Parent`, así que `onClick` siempre es distinto y `MemoChild` vuelve a renderizar cada vez: 1 + 3 = 4. **No 1:** para eso hace falta un `onClick` estable (`useCallback`). **No 3:** el render de montaje también imprime. **No 0:** memo nunca se salta el primer render.",
+      "why": "`React.memo` compara las props de forma superficial, pero `handleClick` es una función nueva en cada render de `Parent`, así que `onClick` siempre es distinto y `MemoChild` vuelve a renderizar cada vez: 1 + 3 = 4. **No 1:** para eso hace falta un `onClick` estable (`useCallback`). **No 3:** el render de montaje también imprime. **No 0:** memo nunca se salta el primer render. Con React Compiler activado, el compilador memoiza `handleClick` por ti y el hijo imprime una sola vez.",
       "options": ["1", "4", "3", "0, porque `MemoChild` nunca se renderiza"]
     },
     "h-27": {
@@ -307,14 +307,14 @@
       ]
     },
     "h-41": {
-      "title": "Qué devuelve useTransition",
-      "prompt": "¿Qué devuelve `useTransition()` y cuál es el orden correcto de desestructuración mostrado arriba?",
-      "why": "`useTransition()` devuelve un array `[isPending, startTransition]`: un booleano que es true mientras se renderiza una transición, y una función que marca las actualizaciones de dentro como no urgentes. **No al revés:** el flag va primero. **No un objeto:** como `useState`, devuelve una tupla. **No solo isPending:** `startTransition` está en la tupla (también existe un export independiente `startTransition`, pero sin flag de pendiente).",
+      "title": "Qué hace realmente startTransition",
+      "prompt": "¿Qué hacen realmente `isPending` y `startTransition` aquí?",
+      "why": "`useTransition()` devuelve `[isPending, startTransition]`: las actualizaciones dentro de `startTransition` reciben menor prioridad, así que las urgentes (escribir, clics) pueden interrumpirlas, e `isPending` es true hasta que el render de la transición se confirma. **No es un temporizador ni un debounce:** no hay retraso; React empieza el render enseguida y solo cede si llega algo urgente. **No es síncrono antes del pintado:** eso describe las actualizaciones en `useLayoutEffect`, lo contrario de una transición. **No obtiene datos:** solo programa actualizaciones de estado; en React 19 una función async dentro mantiene `isPending` en true mientras espera, pero el fetch lo haces tú.",
       "options": [
-        "`[isPending, startTransition]`: un flag booleano de pendiente y una función para marcar actualizaciones como no urgentes",
-        "`[startTransition, isPending]`: orden invertido",
-        "`{ isPending, startTransition }`: un objeto, no un array",
-        "Solo `[isPending]`: `startTransition` hay que importarlo aparte"
+        "`startTransition` marca `setTab` como una actualización no urgente e interrumpible; `isPending` es true mientras ese render está en curso",
+        "`startTransition` retrasa `setTab` con un temporizador corto, como un debounce; `isPending` es true hasta que salta el temporizador",
+        "`startTransition` aplica `setTab` de forma síncrona antes del pintado; `isPending` es true solo durante ese render",
+        "`startTransition` obtiene los datos de la nueva pestaña; `isPending` es true hasta que termina la petición"
       ]
     },
     "h-42": {
@@ -462,7 +462,7 @@
     "r-q2": {
       "title": "Cuándo ayuda useCallback",
       "prompt": "¿Cuándo evita trabajo de verdad envolver un handler en `useCallback`?",
-      "why": "`useCallback` solo mantiene la misma referencia de función, lo que ayuda únicamente cuando algo compara referencias: las props de un hijo con `React.memo` o un array de dependencias de un effect o memo. **No «siempre más rápido»:** si no, es trabajo y memoria extra en cada render. **No «solo handlers del DOM»:** a los elementos del DOM no les importa la identidad del handler. **No «sin props»:** es irrelevante; importa quién recibe la función. `useCallback(fn, deps)` equivale a `useMemo(() => fn, deps)`.",
+      "why": "`useCallback` solo mantiene la misma referencia de función, lo que ayuda únicamente cuando algo compara referencias: las props de un hijo con `React.memo` o un array de dependencias de un effect o memo. **No «siempre más rápido»:** si no, es trabajo y memoria extra en cada render. **No «solo handlers del DOM»:** a los elementos del DOM no les importa la identidad del handler. **No «sin props»:** es irrelevante; importa quién recibe la función. `useCallback(fn, deps)` equivale a `useMemo(() => fn, deps)`. Con React Compiler activado, los componentes y callbacks se memoizan automáticamente, así que `useCallback` manual queda sobre todo para el código que el compilador omite.",
       "options": [
         "Cuando se pasa a un hijo con `React.memo` o se usa en un array de dependencias",
         "Siempre: hace que cada render sea más rápido",

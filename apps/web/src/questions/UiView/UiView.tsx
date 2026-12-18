@@ -18,7 +18,7 @@ export function UiView({ q, subject, onResult }: Readonly<ViewProps<UiQuestion>>
   const [submitted, setSubmitted] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const verdict = useFirstVerdict(onResult);
-  const confirmReveal = useConfirmReveal();
+  const confirmReveal = useConfirmReveal(q, subject);
   const t = useTranslations('Ui');
 
   const toggle = (i: number) => setDone((cur) => new Set(cur.has(i) ? [...cur].filter((x) => x !== i) : [...cur, i]));

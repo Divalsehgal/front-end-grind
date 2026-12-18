@@ -8,7 +8,7 @@ export const asyncPatternsQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'q-async-1',
-    title: 'Microtask starvation',
+    title: 'Microtask starvation: why do endless microtasks freeze the page?',
     prompt: 'Why can an endless chain of microtasks freeze the page while an endless chain of `setTimeout(fn, 0)` does not?',
     options: [
       'The browser drains the whole microtask queue before it renders or takes the next task, so new microtasks keep it from ever reaching rendering',
@@ -17,7 +17,7 @@ export const asyncPatternsQuestions: Question[] = [
       'Microtasks have a higher CPU priority in the OS scheduler',
     ],
     answer: 0,
-    why: "After every task the event loop drains the microtask queue until it is EMPTY, including microtasks queued while draining, so an endless chain never lets the loop reach rendering or input; each `setTimeout` callback is a separate task, and the browser can render between tasks. **Not 'timers run on another thread':** timer callbacks run on the main thread too, only the countdown is elsewhere. **Not '1 call per second':** nested timers are clamped to about 4ms, not 1s. **Not OS CPU priority:** it is event-loop ordering, the OS scheduler isn't involved.",
+    why: "After every task the event loop drains the microtask queue until it is EMPTY, including microtasks queued while draining, so an endless chain never lets the loop reach rendering or input; each `setTimeout` callback is a separate task, and the browser can render between tasks. **Not 'timers run on another thread':** timer callbacks run on the main thread too, only the countdown is elsewhere. **Not '1 call per second':** nested timers are clamped to about 4ms (the 1s throttling only hits background tabs). **Not OS CPU priority:** it is event-loop ordering, the OS scheduler isn't involved.",
   },
   {
     kind: 'quiz',
@@ -36,7 +36,7 @@ export const asyncPatternsQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'q-async-3',
-    title: 'Picking a Promise combinator',
+    title: 'Five widgets, some fail: which Promise combinator?',
     prompt: 'A dashboard loads 5 independent widgets. If some fail, the rest should still render, and each failure shows an error. Which combinator fits?',
     options: ['`Promise.allSettled`', '`Promise.all`', '`Promise.race`', '`Promise.any`'],
     answer: 0,
@@ -45,7 +45,7 @@ export const asyncPatternsQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'q-async-4',
-    title: 'Promise.any',
+    title: 'What does Promise.any reject with when every input fails?',
     prompt: 'What does `Promise.any` reject with when every input rejects?',
     options: [
       'An AggregateError whose .errors holds all reasons',
@@ -59,7 +59,7 @@ export const asyncPatternsQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'q-async-5',
-    title: 'Stale search responses',
+    title: 'Search-as-you-type shows results for an older query',
     prompt: 'Search-as-you-type: the user types "re" then "react". The "re" response arrives AFTER the "react" one and overwrites the results. Best fix?',
     options: [
       'Abort the previous request with AbortController (or ignore responses that are not the latest request id)',
@@ -73,7 +73,7 @@ export const asyncPatternsQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'q-async-6',
-    title: 'await in a loop',
+    title: 'await in a for loop vs Promise.all',
     prompt: 'What is the difference between these?',
     code: `// A
 for (const id of ids) results.push(await fetchUser(id));

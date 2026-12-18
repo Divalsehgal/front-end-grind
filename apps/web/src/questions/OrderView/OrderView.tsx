@@ -21,7 +21,7 @@ function rowState(checked: boolean, right: boolean): RowState {
   return right ? 'right' : 'wrong';
 }
 
-export function OrderView({ q, onResult }: Readonly<ViewProps<OrderQuestion>>) {
+export function OrderView({ q, subject, onResult }: Readonly<ViewProps<OrderQuestion>>) {
   // Random start in the browser; prerendered HTML (and hydration) uses the reversed order so markup matches.
   const hydrated = useHydrated();
   const start = useMemo(() => (hydrated ? initialOrder(q.items) : [...q.items].reverse()), [q, hydrated]);
@@ -31,7 +31,7 @@ export function OrderView({ q, onResult }: Readonly<ViewProps<OrderQuestion>>) {
   const [checked, setChecked] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const verdict = useFirstVerdict(onResult);
-  const confirmReveal = useConfirmReveal();
+  const confirmReveal = useConfirmReveal(q, subject);
   const t = useTranslations('Order');
   const allRight = order.every((x, i) => x === q.items[i]);
 

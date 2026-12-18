@@ -361,7 +361,7 @@
     "faq": "Frequently asked questions"
   },
   "Seo": {
-    "intro": "{count, plural, one {# free question} other {# free questions}} in {topics, plural, one {# topic} other {# topics}}, each with its answer and an explanation once you have tried it.",
+    "intro": "{count, plural, one {# free {subject} interview question} other {# free {subject} interview questions}} in {topics, plural, one {# topic} other {# topics}}, each with its answer and an explanation once you have tried it.",
     "kindCount": "{kind} ({count})",
     "faqCountQ": "How many {name} interview questions are there?",
     "faqCountA": "{count, plural, one {# question} other {# questions}} in {topics, plural, one {# topic} other {# topics}}: {kinds}. All of them are free and need no login.",
@@ -382,7 +382,7 @@
     "questionQualifier": "{subject} interview question",
     "questionContextNamed": "{title}: a free {subject} interview question on {topic}. Try it, then check the answer and explanation.",
     "questionContext": "A free {subject} interview question on {topic}. Try it, then check the answer and explanation.",
-    "subjectTitleLong": "{subject} interview questions & practice",
+    "subjectTitleLong": "{subject} interview questions with answers",
     "subjectTitle": "{subject} interview questions",
     "subjectDescription": "{count} free {subject} interview questions with answers and explanations.",
     "siteDescription": "Free frontend interview practice: JavaScript, TypeScript, React, Next.js, HTML, CSS, DSA, system design and more. Quizzes, output prediction, coding drills and machine coding. No login.",

@@ -7,9 +7,9 @@ export const coercion: Topic = {
     {
       kind: 'output',
       id: 'co-1',
-      title: '+, ==, null comparisons, Object.is',
+      title: '[] == ![], null >= 0 and other coercion traps',
       code: 'console.log([] + {}, [] == ![], null == 0, null >= 0, NaN === NaN, Object.is(-0, 0), [1, 2] + [3]);',
-      why: '"+ with an object → strings": [] → "", {} → "[object Object]". "== with a boolean → numbers": ![] is false, so [] == false → "" == 0 → 0 == 0. "null only equals undefined" under ==, but relational ops DO convert null → 0. NaN never equals itself. Object.is tells -0 from 0. Arrays stringify via join(",") → "1,2" + "3".',
+      why: 'Four rules explain all seven results.\n\n- **`+` with an object turns both sides into strings:** `[]` → `""`, `{}` → `"[object Object]"`. Arrays join with commas, so `[1, 2] + [3]` is `"1,2" + "3"`.\n- **`==` with a boolean converts to numbers:** `![]` is `false` (every object is truthy), so `[] == false` → `"" == 0` → `0 == 0` → `true`.\n- **`null` only loosely equals `undefined`,** so `null == 0` is `false`, but relational operators like `>=` DO convert `null` to `0`, so `null >= 0` is `true`.\n- **`NaN` never equals itself,** and `Object.is` is the one comparison that tells `-0` from `0`.',
     },
     {
       kind: 'output',

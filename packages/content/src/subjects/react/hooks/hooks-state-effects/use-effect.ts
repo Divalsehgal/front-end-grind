@@ -63,7 +63,7 @@ If an effect only computes something from props or state, you probably don't nee
   {
     kind: 'quiz',
     id: 'h-11',
-    title: 'Stale count inside setInterval',
+    title: 'setCount(count + 1) inside an interval',
     prompt: 'After 5 seconds, what does the `<div>` show?',
     code: `function Timer() {
   const [count, setCount] = useState(0);

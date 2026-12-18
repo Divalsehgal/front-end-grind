@@ -58,7 +58,9 @@ describe('pageMeta', () => {
 
   it('builds subject and question pages from the registry', () => {
     const subject = pageMeta(subjectHref('react'));
-    expect(subject.title).toMatch(/React/);
+    expect(subject.title).toBe('React interview questions with answers | Front End Grind');
+    // Too long with the brand: the search phrase wins over the suffix.
+    expect(pageMeta(subjectHref('javascript')).title).toBe('JavaScript interview questions with answers');
     expect(subject.description).toMatch(/free React interview questions/);
     expect(subject.ogType).toBe('website');
 

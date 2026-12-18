@@ -361,7 +361,7 @@
     "faq": "Perguntas frequentes"
   },
   "Seo": {
-    "intro": "{count, plural, one {# pergunta gratuita} other {# perguntas gratuitas}} em {topics, plural, one {# tópico} other {# tópicos}}, cada uma com resposta e explicação depois que você tentar.",
+    "intro": "{count, plural, one {# pergunta gratuita de entrevista de {subject}} other {# perguntas gratuitas de entrevista de {subject}}} em {topics, plural, one {# tópico} other {# tópicos}}, cada uma com resposta e explicação depois que você tentar.",
     "kindCount": "{kind} ({count})",
     "faqCountQ": "Quantas perguntas de entrevista de {name} existem?",
     "faqCountA": "{count, plural, one {# pergunta} other {# perguntas}} em {topics, plural, one {# tópico} other {# tópicos}}: {kinds}. Todas são gratuitas e não exigem login.",

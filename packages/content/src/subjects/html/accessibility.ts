@@ -119,7 +119,7 @@ The source of truth is the WAI-ARIA Authoring Practices Guide (APG).`,
       title: 'Landmarks and popups',
       prompt: 'Which statements about landmarks and popup buttons are true?',
       options: [
-        'Prefer `<main>`, `<nav>`, `<header>`; `role="main"/"navigation"/"banner"/"search"` are fallbacks when you can\'t use them',
+        'Prefer `<main>`, `<nav>`, `<header>`, `<search>`; `role="main"/"navigation"/"banner"/"search"` are fallbacks when you can\'t use them',
         'A `<section>` (or `role="region"`) becomes a landmark only when it has an accessible name, e.g. `aria-labelledby` its heading',
         'A button that opens a menu or listbox can say so with `aria-haspopup="menu"` / `"listbox"` and `aria-expanded`',
         'Every `<div>` should get a role',

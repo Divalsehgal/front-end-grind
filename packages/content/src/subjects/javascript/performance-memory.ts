@@ -25,21 +25,21 @@ export const performance: Topic = {
     {
       kind: 'quiz',
       id: 'q-perf-2',
-      title: 'WeakMap',
+      title: 'Why cache per-DOM-node data in a WeakMap?',
       prompt: 'Why use a `WeakMap` to cache data per DOM node?',
       options: [
         'Its keys are held weakly: when the node is removed and unreferenced, the entry can be garbage-collected',
         'It is faster than Map',
         'It can be iterated in insertion order',
-        'It serialises to JSON',
+        'It deletes the entry the moment the node is removed from the DOM',
       ],
       answer: 0,
-      why: "WeakMap keys are held weakly: once the node is removed and nothing else references it, the node and its cache entry can be garbage-collected. **Not 'faster than Map':** it isn't meaningfully faster. **Not iterable in insertion order:** WeakMaps aren't iterable at all (entries can vanish at any time). **Not JSON-serialisable:** it stringifies to `{}`. A plain Map would keep removed nodes alive forever.",
+      why: "WeakMap keys are held weakly: once the node is removed and nothing else references it, the node and its cache entry can be garbage-collected. **Not 'faster than Map':** it isn't meaningfully faster. **Not iterable in insertion order:** WeakMaps aren't iterable at all (entries can vanish at any time). **Not 'deleted the moment it leaves the DOM':** a detached node that some variable still references stays a live key, and even an unreachable one is only dropped whenever the GC runs. A plain Map would keep removed nodes alive forever.",
     },
     {
       kind: 'quiz',
       id: 'q-perf-3',
-      title: 'Long tasks',
+      title: 'A 400ms click handler freezes the UI: what fixes it?',
       prompt: 'A click handler runs a 400ms computation and the UI freezes. Which fix keeps the page responsive?',
       options: [
         'Move it to a Web Worker, or split it into chunks that yield (scheduler.yield / setTimeout) between them',
@@ -53,7 +53,7 @@ export const performance: Topic = {
     {
       kind: 'quiz',
       id: 'q-perf-4',
-      title: 'Core Web Vitals',
+      title: 'Which Core Web Vital measures responsiveness?',
       prompt: 'Which metric measures how quickly the page responds to user input across the whole visit?',
       options: ['INP (Interaction to Next Paint)', 'LCP (Largest Contentful Paint)', 'CLS (Cumulative Layout Shift)', 'TTFB (Time to First Byte)'],
       answer: 0,
@@ -62,7 +62,7 @@ export const performance: Topic = {
     {
       kind: 'quiz',
       id: 'q-perf-5',
-      title: 'Code splitting',
+      title: 'What does a dynamic import() buy you?',
       prompt: 'What does a dynamic `import()` give you over a static import?',
       options: [
         'The module is fetched on demand as a separate chunk, so it is not in the initial bundle',

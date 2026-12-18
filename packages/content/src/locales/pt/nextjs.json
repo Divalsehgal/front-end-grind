@@ -101,7 +101,7 @@
       "prompt": "Em um Client Component, como definir `?category=shoes` sem perder os outros params, e como a página lê isso no Next 15+?",
       "why": "Copie os params atuais (`new URLSearchParams(useSearchParams())`) para que os outros filtros sobrevivam, use `set` no que você precisa e então `router.push` (ou `replace`) para `pathname?params`; desde o Next 15, a prop `searchParams` da página é uma Promise que você precisa dar `await`. **Não é window.location.search:** dispara um reload completo da página. **Não é Context:** a página no servidor não consegue ler Context e a URL não é atualizada. **Não é router.push('?category=shoes') + leitura síncrona:** isso descarta os outros params, e o acesso síncrono a `searchParams` é a API anterior ao Next 15.",
       "options": [
-        "`const params = new URLSearchParams(useSearchParams()); params.set('category', 'shoes'); router.push(`${usePathname()}?${params}`)`; a página dá await na prop `searchParams` (que é uma Promise no Next 15)",
+        "`const params = new URLSearchParams(useSearchParams()); params.set('category', 'shoes'); router.push(pathname + '?' + params)`; a página dá await na prop `searchParams` (que é uma Promise no Next 15)",
         "`window.location.search = 'category=shoes'`, e a página lê `window.location`",
         "Colocar no Context e ler com `useContext` na página",
         "`router.push('?category=shoes')`, e a página lê `props.searchParams.category` de forma síncrona"
@@ -143,7 +143,7 @@
     "nx-mf2": {
       "title": "Webhook de revalidação sob demanda",
       "front": "Seu CMS precisa atualizar as páginas de produto em cache quando um editor publica. Esboce o endpoint.",
-      "back": "Um Route Handler chamado pelo CMS, protegido por um segredo compartilhado:\n\n```\n// app/api/revalidate/route.ts\nimport { revalidateTag } from 'next/cache';\n\nexport async function POST(req: Request) {\n  const { tag, secret } = await req.json();\n  if (secret !== process.env.REVALIDATION_SECRET) return Response.json({ error: 'Invalid secret' }, { status: 401 });\n  if (!tag) return Response.json({ error: 'tag is required' }, { status: 400 });\n  revalidateTag(tag);\n  return Response.json({ revalidated: true });\n}\n```\n\nPrefira enviar o segredo em um header e compare-o em tempo constante. Use tags granulares (`product-123`)."
+      "back": "Um Route Handler chamado pelo CMS, protegido por um segredo compartilhado:\n\n```\n// app/api/revalidate/route.ts\nimport { revalidateTag } from 'next/cache';\n\nexport async function POST(req: Request) {\n  const { tag, secret } = await req.json();\n  if (secret !== process.env.REVALIDATION_SECRET) return Response.json({ error: 'Invalid secret' }, { status: 401 });\n  if (!tag) return Response.json({ error: 'tag is required' }, { status: 400 });\n  revalidateTag(tag, 'max');\n  return Response.json({ revalidated: true });\n}\n```\n\nO Next 16 exige o segundo argumento: `'max'` marca as entradas como obsoletas para que a próxima visita as atualize em segundo plano; passe `{ expire: 0 }` se a próxima requisição já precisar vir atualizada. Prefira enviar o segredo em um header e compare-o em tempo constante. Use tags granulares (`product-123`)."
     },
     "nx-mf1": {
       "title": "Uma Server Action de ponta a ponta",
@@ -165,7 +165,7 @@
     "nx-c2": {
       "title": "Escolha a estratégia",
       "prompt": "Um admin altera o preço de um produto e ele precisa aparecer imediatamente. O que você usa?",
-      "why": "Marque o fetch em cache com uma tag e chame `revalidateTag('product-123')` após a atualização: a invalidação orientada a eventos é instantânea e só limpa as entradas com aquela tag. **Não é revalidate: 1:** ainda pode ficar desatualizado por até um segundo e regenera constantemente para todo visitante. **Não é revalidate = 3600:** até uma hora desatualizado. **Não é max-age=0 na página:** controla o cache do navegador, não o Data/Full Route Cache do Next.js que guarda o preço antigo. Use tags granulares; no Next 16, `updateTag()` em uma Server Action garante read-your-own-writes.",
+      "why": "Marque o fetch em cache com uma tag e chame `revalidateTag('product-123')` após a atualização: a invalidação orientada a eventos é instantânea e só limpa as entradas com aquela tag. **Não é revalidate: 1:** ainda pode ficar desatualizado por até um segundo e regenera constantemente para todo visitante. **Não é revalidate = 3600:** até uma hora desatualizado. **Não é max-age=0 na página:** controla o cache do navegador, não o Data/Full Route Cache do Next.js que guarda o preço antigo. Use tags granulares. No Next 16, `revalidateTag` recebe um segundo argumento de perfil (`'max'` serve a entrada obsoleta uma vez enquanto a atualiza), então a partir de uma Server Action prefira `updateTag('product-123')`, que a expira na hora e garante read-your-own-writes.",
       "options": [
         "Fazer cache do fetch com uma tag (`cache: 'force-cache', next: { tags: ['product-123'] }`) e chamar `revalidateTag('product-123')` após a atualização",
         "Reduzir `revalidate` para 1 segundo",

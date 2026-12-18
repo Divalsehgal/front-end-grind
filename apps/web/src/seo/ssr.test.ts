@@ -79,6 +79,8 @@ describe('server render', () => {
     const { html } = render(subjectHref(e.subject.slug));
     const count = ALL.filter((x) => x.subject === e.subject).length;
     expect(html.match(/href="[^"]*\/q\//g)!.length).toBeGreaterThanOrEqual(count);
+    // Citable lead: the page opens with what it covers and how many, before the blurb.
+    expect(textOf(html)).toContain(`${count} free ${e.subject.title.split(/[,:&(]/)[0].trim()} interview questions in`);
     expect(textOf(render('/').html)).toContain('free frontend interview practice with no login');
   });
 });

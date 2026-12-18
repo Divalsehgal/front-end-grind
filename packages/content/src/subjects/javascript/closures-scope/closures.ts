@@ -34,7 +34,7 @@ for (let j = 0; j < 3; j++) {
   {
     kind: 'output',
     id: 'cl-2',
-    title: 'Independent counters; destructured method',
+    title: 'Does destructuring a closure-based method break it?',
     code: `function makeCounter() {
   let count = 0;
   return { inc: () => ++count, get: () => count };
@@ -53,7 +53,7 @@ console.log(a.get());`,
   {
     kind: 'output',
     id: 'cl-3',
-    title: 'Closure captures the variable, not the value',
+    title: 'Does a closure see a change made after it was created?',
     code: `let x = 1;
 function show() {
   console.log(x);
@@ -65,7 +65,7 @@ x = 2;`,
   {
     kind: 'output',
     id: 'cl-4',
-    title: 'Array of functions built with var',
+    title: 'Functions pushed inside a var loop: what do they return?',
     code: `var fns = [];
 for (var i = 0; i < 3; i++) fns.push(() => i * 10);
 console.log(fns[0](), fns[2]());`,
@@ -74,7 +74,7 @@ console.log(fns[0](), fns[2]());`,
   {
     kind: 'output',
     id: 'cl-5',
-    title: 'Lexical, not dynamic, scope',
+    title: 'Which `name` does the returned function see?',
     code: `const name = 'module';
 function outer() {
   const name = 'outer';
@@ -92,21 +92,21 @@ console.log(caller(), name);`,
   {
     kind: 'quiz',
     id: 'q-scope-1',
-    title: 'Closure memory leak',
+    title: 'Closure memory leaks: which pattern actually leaks in an SPA?',
     prompt: 'Which pattern most commonly leaks memory in a long-lived SPA?',
     options: [
       'A listener/interval added on mount that closes over large data and is never removed on unmount',
-      'Using const instead of let',
+      'Creating a new inline arrow function on every render',
       'Declaring functions inside other functions',
       'Returning arrow functions from hooks',
     ],
     answer: 0,
-    why: "A closure keeps alive everything it references; if a long-lived object (`window`, `document`, a store, an interval) still holds the listener after unmount, the component's data and detached DOM can never be collected. Clean up in the effect's return or with an `AbortController` signal. **Not const vs let:** declaration keyword has no effect on reachability. **Not nested functions:** they are collected normally once nothing references them. **Not returning arrows from hooks:** fine unless something long-lived keeps holding them.",
+    why: "A closure keeps alive everything it references; if a long-lived object (`window`, `document`, a store, an interval) still holds the listener after unmount, the component's data and detached DOM can never be collected. Clean up in the effect's return or with an `AbortController` signal. **Not inline arrows per render:** each old arrow becomes unreachable on the next render and is collected; it costs allocations (and memo hits), not memory. **Not nested functions:** they are collected normally once nothing references them. **Not returning arrows from hooks:** fine unless something long-lived keeps holding them.",
   },
   {
     kind: 'quiz',
     id: 'q-scope-4',
-    title: 'TDZ',
+    title: 'TDZ: can typeof ever throw?',
     prompt: 'Which line throws?',
     code: `console.log(typeof undeclaredThing); // 1
 console.log(typeof later);           // 2
@@ -118,7 +118,7 @@ let later = 1;`,
   {
     kind: 'quiz',
     id: 'q-scope-5',
-    title: 'Module scope',
+    title: 'What is top-level `this` in an ES module?',
     prompt: 'In an ES module (`type="module"`), what is top-level `this`?',
     options: ['`undefined`', '`window`', '`module.exports`', 'The module namespace object'],
     answer: 0,

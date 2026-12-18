@@ -24,12 +24,7 @@ function App() {
     </>
   );
 }`,
-    options: [
-      'Same `id` value for both',
-      'Different, unique `id` values for each instance',
-      'Both have `id="undefined"`',
-      'Throws an error for duplicate hook calls',
-    ],
+    options: ['Same `id` value for both', 'A different `id` for each instance', 'Both have `id="undefined"`', 'Throws an error for duplicate hook calls'],
     answer: 1,
     why: "`useId` generates an id that is unique per component instance (and stable between server and client), so the two `Field`s get different ids. **Not 'same id':** avoiding collisions is the whole point. **Not 'undefined':** it always returns a string. **Not 'throws':** calling the same hook in two instances is normal.",
   },
@@ -90,7 +85,7 @@ function Counter() {
 }`,
     options: [
       'No, external mutations are invisible to React',
-      'Yes — `useSyncExternalStore` is specifically designed to safely subscribe to external mutable stores and re-render on notification',
+      'Yes, on every listener notification',
       'Only after the next unrelated re-render',
       'Only in React 19+, not React 18',
     ],
@@ -112,7 +107,7 @@ function Counter() {
 }`,
     options: [
       'Works fine, React handles conditional hooks automatically',
-      'Violates the Rules of Hooks — calling hooks conditionally breaks hook call order, causing React to throw an error or produce inconsistent state',
+      'React throws a hook-order error when the hook count changes',
       "`b`'s state silently merges into `c`",
       'Only `a` updates; `c` is frozen',
     ],
@@ -143,9 +138,9 @@ function App() {
   );
 }`,
     options: [
-      '`2` and `101` — each call to a custom hook gets its own independent state instance',
-      '`2` and `102` — custom hooks share a single state instance across calls',
-      "`0` and `100` — custom hooks can't update state",
+      '`2` and `101`: each call has its own state',
+      '`2` and `102`: both calls share one state',
+      "`0` and `100`: custom hooks can't update state",
       'Throws an error for calling the same hook twice',
     ],
     answer: 0,
@@ -154,7 +149,7 @@ function App() {
   {
     kind: 'quiz',
     id: 'h-50',
-    title: 'Stale closure in a delayed log',
+    title: 'A delayed log after two quick clicks',
     prompt:
       'Click the button, then click it again 1 second later (before the first `setTimeout` fires). What does the first `setTimeout`\'s console log print after 3 seconds — the "stale" closure value or the latest state?',
     code: `function App() {
@@ -169,12 +164,7 @@ function App() {
 
   return <button onClick={increment}>{count}</button>;
 }`,
-    options: [
-      '`after 3s, count is: 0` — the stale closure captured `count` as it was at the time `increment` was called (the first click), demonstrating the classic stale closure pitfall',
-      '`after 3s, count is: 2` — it always reads the latest state',
-      '`after 3s, count is: 1`',
-      'Throws a reference error',
-    ],
+    options: ['`after 3s, count is: 0`', '`after 3s, count is: 2`', '`after 3s, count is: 1`', 'Throws a reference error'],
     answer: 0,
     why: "Each render's `increment` closes over that render's `count`; the first click ran in the render where `count = 0`, so its timeout logs `0` three seconds later, regardless of later renders. **Not 2:** the timeout reads its own captured variable, not live state. **Not 1:** 1 is the second render's value, captured by the second click's timeout. **Not a ReferenceError:** `count` is in scope via the closure. Use a ref to read the latest value.",
   },

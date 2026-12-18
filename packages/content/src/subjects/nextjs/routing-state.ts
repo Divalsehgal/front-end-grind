@@ -52,7 +52,7 @@ export const routingState: Topic = {
       title: 'Updating search params',
       prompt: 'In a Client Component, how do you set `?category=shoes` without losing other params, and how does the page read it in Next 15+?',
       options: [
-        "`const params = new URLSearchParams(useSearchParams()); params.set('category', 'shoes'); router.push(`${usePathname()}?${params}`)`; the page awaits its `searchParams` prop (it is a Promise in Next 15)",
+        "`const params = new URLSearchParams(useSearchParams()); params.set('category', 'shoes'); router.push(pathname + '?' + params)`; the page awaits its `searchParams` prop (it is a Promise in Next 15)",
         "`window.location.search = 'category=shoes'`, and the page reads `window.location`",
         'Put it in Context and read it with `useContext` in the page',
         "`router.push('?category=shoes')`, and the page reads `props.searchParams.category` synchronously",

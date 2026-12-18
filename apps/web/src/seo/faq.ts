@@ -28,7 +28,7 @@ export function kindSummary(questions: QuestionMeta[], t: Translate) {
 const countOf = (s: SubjectMeta) => s.topics.reduce((n, t) => n + t.questions.length, 0);
 
 /** The sentence that follows the subject's blurb under its title. */
-export const subjectIntro = (s: SubjectMeta, t: Translate) => t('Seo.intro', { count: countOf(s), topics: s.topics.length });
+export const subjectIntro = (s: SubjectMeta, t: Translate) => t('Seo.intro', { count: countOf(s), topics: s.topics.length, subject: shortSubject(s) });
 
 export function subjectFaq(s: SubjectMeta, t: Translate): Faq[] {
   const name = shortSubject(s);

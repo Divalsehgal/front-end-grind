@@ -8,7 +8,7 @@ export const layersTopic: Topic = {
       kind: 'order',
       id: 'sec-o1',
       title: 'The security layers',
-      prompt: 'Order the layers a request passes through, from first to last.',
+      prompt: "Order the layers of this section's defence model, from the user's input out to the whole system.",
       items: [
         'Input',
         'Authentication',
@@ -18,7 +18,7 @@ export const layersTopic: Topic = {
         'Backend services (SSRF)',
         'Abuse prevention',
       ],
-      why: 'Each layer exists because the one before it can fail. Escaping input does not stop IDOR, and auth does not stop CSRF, so no single control is enough.',
+      why: 'Each layer exists because the one before it can fail. Escaping input does not stop IDOR, and auth does not stop CSRF, so no single control is enough. It is a mental model, not a literal request path: in production, rate limiting usually runs first, at the edge.',
     },
     {
       kind: 'flashcard',

@@ -21,8 +21,8 @@
     },
     "nd-q1": {
       "title": "nextTick vs promesas vs timers",
-      "prompt": "¿Qué imprime esto en Node.js?",
-      "why": "El orden es: código síncrono, luego la cola de `process.nextTick` (Node la vacía antes que las promesas), luego las microtareas de promesas y después las fases del loop. En el módulo principal, `setTimeout(0)` vs `setImmediate` no es determinista: depende de si el timer de 1 ms ya venció cuando el loop entra en la fase de timers. **No promesa antes que nextTick:** nextTick tiene prioridad sobre la cola de promesas. **No nextTick antes que lo síncrono:** nada asíncrono se ejecuta hasta que termina el script actual. **No timers antes que nextTick/promesa:** ambas colas de tipo microtarea se vacían antes de cualquier fase del loop.",
+      "prompt": "¿Qué imprime esto al ejecutarse como script CommonJS en Node.js?",
+      "why": "El orden es: código síncrono, luego la cola de `process.nextTick` (Node la vacía antes que las promesas), luego las microtareas de promesas y después las fases del loop. En el módulo principal, `setTimeout(0)` vs `setImmediate` no es determinista: depende de si el timer de 1 ms ya venció cuando el loop entra en la fase de timers. **No promesa antes que nextTick:** nextTick tiene prioridad sobre la cola de promesas. **No nextTick antes que lo síncrono:** nada asíncrono se ejecuta hasta que termina el script actual. **No timers antes que nextTick/promesa:** ambas colas de tipo microtarea se vacían antes de cualquier fase del loop. En un módulo ES, la promesa se imprime antes que nextTick, porque el propio cuerpo del módulo se ejecuta como una microtarea.",
       "options": [
         "sync, nextTick, promise y luego timeout e immediate en cualquier orden",
         "sync, promise, nextTick, timeout, immediate",
@@ -72,7 +72,7 @@
     "nd-q6": {
       "title": "CommonJS vs ESM",
       "prompt": "¿Qué afirmaciones sobre CommonJS vs módulos ES son verdaderas?",
-      "why": "El `import` de ESM es estático y se eleva (hoisting), por lo que los bundlers pueden hacer tree-shaking; sus exports son bindings de solo lectura en vivo, y admite top-level await; `require()` es una llamada ordinaria en tiempo de ejecución y los consumidores de CJS reciben una copia de lo exportado en ese momento. **No CJS carga de forma asíncrona:** `require` es síncrono, justo por eso no puede cargar ESM asíncrono. En Node se marca ESM con `\"type\": \"module\"` o `.mjs`; ESM puede importar CJS, CJS necesita `import()` (las versiones recientes de Node pueden hacer `require()` de ESM síncrono).",
+      "why": "El `import` de ESM es estático y se eleva (hoisting), por lo que los bundlers pueden hacer tree-shaking; sus exports son bindings de solo lectura en vivo, y admite top-level await; `require()` es una llamada ordinaria en tiempo de ejecución y los consumidores de CJS reciben el objeto `module.exports`, así que un valor que desestructuran es una copia que nunca sigue a reasignaciones posteriores. **No CJS carga de forma asíncrona:** `require` es síncrono, justo por eso no puede cargar ESM asíncrono. En Node se marca ESM con `\"type\": \"module\"` o `.mjs`; ESM puede importar CJS, CJS necesita `import()` (las versiones recientes de Node pueden hacer `require()` de ESM síncrono).",
       "options": [
         "Los imports de ESM son estáticos y se elevan, lo que permite el tree-shaking; require() es una llamada a función en tiempo de ejecución",
         "Los exports de ESM son bindings de solo lectura en vivo; CommonJS exporta una instantánea del valor",

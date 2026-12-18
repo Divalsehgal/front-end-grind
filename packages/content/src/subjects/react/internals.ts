@@ -84,7 +84,7 @@ If a hook is skipped on one render, every later hook reads the wrong slot (state
         'When the component has no props',
       ],
       answer: 0,
-      why: "`useCallback` only keeps the same function reference, which helps only when something compares references: a `React.memo` child's props or an effect/memo dependency array. **Not 'always faster':** otherwise it is extra work and memory each render. **Not 'DOM handlers only':** DOM elements don't care about handler identity at all. **Not 'no props':** irrelevant; it is about who receives the function. `useCallback(fn, deps)` equals `useMemo(() => fn, deps)`.",
+      why: "`useCallback` only keeps the same function reference, which helps only when something compares references: a `React.memo` child's props or an effect/memo dependency array. **Not 'always faster':** otherwise it is extra work and memory each render. **Not 'DOM handlers only':** DOM elements don't care about handler identity at all. **Not 'no props':** irrelevant; it is about who receives the function. `useCallback(fn, deps)` equals `useMemo(() => fn, deps)`. With React Compiler enabled, components and callbacks are memoized automatically, so manual `useCallback` is mostly for code the compiler skips.",
     },
     {
       kind: 'quiz',
@@ -143,7 +143,7 @@ export const stateManagement: Topic = {
     {
       kind: 'quiz',
       id: 'sm-q3',
-      title: 'Why immutability',
+      title: 'Mutate, then setState: why nothing updates',
       prompt: 'Why does `obj.count = 1; setState(obj)` not re-render?',
       options: [
         'React compares state with Object.is; the reference is unchanged, so it bails out',

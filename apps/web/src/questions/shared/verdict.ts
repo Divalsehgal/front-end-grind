@@ -1,5 +1,7 @@
+import { keyOf } from '@fe-grind/content/registry';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
+import { track } from '../../analytics';
 import type { Question } from '@fe-grind/content/types';
 
 export type ViewProps<Q extends Question> = { q: Q; subject: string; onResult: (correct: boolean) => void };
@@ -17,8 +19,16 @@ export function useFirstVerdict(onResult: (correct: boolean) => void) {
   };
 }
 
-/** Asks before revealing a solution; the returned check is false if the user backs out. Already-solved questions skip the prompt. */
-export function useConfirmReveal() {
+/**
+ * Asks before revealing a solution; the returned check is false if the user backs out. Already-solved questions
+ * skip the prompt. A confirmed reveal of an unsolved question is a give-up, tracked as answer_revealed.
+ */
+export function useConfirmReveal(q: Question, subject: string) {
   const t = useTranslations('Answer');
-  return (solved: boolean) => solved || window.confirm(t('revealConfirm'));
+  return (solved: boolean) => {
+    if (solved) return true;
+    if (!window.confirm(t('revealConfirm'))) return false;
+    track('answer_revealed', { question_key: keyOf(subject, q.id), subject, kind: q.kind });
+    return true;
+  };
 }

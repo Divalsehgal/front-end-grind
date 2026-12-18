@@ -27,7 +27,7 @@ export function CodeView({ q, subject, onResult }: Readonly<ViewProps<CodeQuesti
   const [revealed, setRevealed] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const verdict = useFirstVerdict(onResult);
-  const confirmReveal = useConfirmReveal();
+  const confirmReveal = useConfirmReveal(q, subject);
   const t = useTranslations('Code');
   const split = useCodeSplit();
 

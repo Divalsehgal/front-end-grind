@@ -146,12 +146,18 @@
       "label": "imports",
       "source": "pkg:@fe-grind/content",
       "target": "pkg:@fe-grind/runtime"
+    },
+    {
+      "id": "spa->sdk:posthog-js",
+      "label": "reports to",
+      "source": "spa",
+      "target": "sdk:posthog-js"
     }
   ],
   "nodes": [
     {
       "data": {
-        "description": "Next.js 16.4.6 App Router app (React 19.0.0) across 14 routes (/, /about, /architecture, /dsa, /dsa/drill, /dsa/dry-run, /dsa/patterns, /mock, /q/:subject/:id, /review, /s/:subject, /session, /settings, /verify), configured by NEXT_PUBLIC_BASE_PATH, NEXT_PUBLIC_GTM_ID, NEXT_PUBLIC_SITE_URL; every route is its own chunk, and pages that need local progress render in the browser only.",
+        "description": "Next.js 16.4.6 App Router app (React 19.0.0) across 14 routes (/, /about, /architecture, /dsa, /dsa/drill, /dsa/dry-run, /dsa/patterns, /mock, /q/:subject/:id, /review, /s/:subject, /session, /settings, /verify), configured by NEXT_PUBLIC_BASE_PATH, NEXT_PUBLIC_GTM_ID, NEXT_PUBLIC_POSTHOG_HOST, NEXT_PUBLIC_POSTHOG_KEY, NEXT_PUBLIC_SITE_URL; every route is its own chunk, and pages that need local progress render in the browser only.",
         "label": "Next.js app"
       },
       "id": "spa",
@@ -247,7 +253,7 @@
       },
       "id": "sandbox",
       "position": {
-        "x": -910,
+        "x": -1040,
         "y": 200
       },
       "tier": "compute",
@@ -260,7 +266,7 @@
       },
       "id": "prerender",
       "position": {
-        "x": -650,
+        "x": -780,
         "y": 200
       },
       "tier": "compute",
@@ -273,7 +279,7 @@
       },
       "id": "sitemap",
       "position": {
-        "x": -390,
+        "x": -520,
         "y": 200
       },
       "tier": "compute",
@@ -286,7 +292,20 @@
       },
       "id": "vercel",
       "position": {
-        "x": -130,
+        "x": -260,
+        "y": 200
+      },
+      "tier": "compute",
+      "type": "external"
+    },
+    {
+      "data": {
+        "description": "posthog-js 1.467.1 SDK, called from the app.",
+        "label": "PostHog"
+      },
+      "id": "sdk:posthog-js",
+      "position": {
+        "x": 0,
         "y": 200
       },
       "tier": "compute",
@@ -299,7 +318,7 @@
       },
       "id": "cdn",
       "position": {
-        "x": 130,
+        "x": 260,
         "y": 200
       },
       "tier": "compute",
@@ -312,7 +331,7 @@
       },
       "id": "ci",
       "position": {
-        "x": 390,
+        "x": 520,
         "y": 200
       },
       "tier": "compute",
@@ -325,7 +344,7 @@
       },
       "id": "sonar",
       "position": {
-        "x": 650,
+        "x": 780,
         "y": 200
       },
       "tier": "compute",
@@ -338,7 +357,7 @@
       },
       "id": "gsc",
       "position": {
-        "x": 910,
+        "x": 1040,
         "y": 200
       },
       "tier": "compute",
@@ -397,6 +416,6 @@
       "type": "data"
     }
   ],
-  "subtitle": "19 parts and 23 connections, generated from the code by apps/web/scripts/generate-architecture.mjs.",
+  "subtitle": "20 parts and 24 connections, generated from the code by apps/web/scripts/generate-architecture.mjs.",
   "title": "Front End Grind architecture"
 }

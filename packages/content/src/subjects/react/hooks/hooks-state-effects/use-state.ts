@@ -25,7 +25,7 @@ export const useStateQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'h-2',
-    title: 'Functional updates chain',
+    title: 'Three functional updates in one click',
     prompt: 'After one click, what does the button show?',
     code: `function App() {
   const [count, setCount] = useState(0);
@@ -68,7 +68,7 @@ export const useStateQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'h-4',
-    title: 'Lazy initializer runs once',
+    title: 'How often does a lazy initializer run?',
     prompt: "Clicking the button 3 times — how many times does `'initializer ran'` log in total?",
     code: `function Counter() {
   const [count, setCount] = useState(() => {
@@ -85,9 +85,9 @@ export const useStateQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'h-5',
-    title: 'setState inside setTimeout (React 18)',
+    title: 'setState inside setTimeout (React 18+)',
     prompt:
-      'Click once and wait. What does the button eventually show, and are the two `setCount` calls inside `setTimeout` batched into one re-render (React 18)?',
+      'Click once and wait. What does the button eventually show, and are the two `setCount` calls inside `setTimeout` batched into one re-render (React 18+)?',
     code: `function App() {
   const [count, setCount] = useState(0);
 
@@ -126,7 +126,7 @@ export const useStateQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'h-7',
-    title: 'Lazy initializer captures the first value',
+    title: 'A lazy initializer that reads other state',
     prompt: 'The user types `"hello"` into the input over several keystrokes. What does the `<p>` show?',
     code: `function Form() {
   const [text, setText] = useState('hi');

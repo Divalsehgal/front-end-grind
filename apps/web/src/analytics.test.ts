@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const posthog = vi.hoisted(() => ({ __loaded: false, init: vi.fn(), capture: vi.fn() }));
+vi.mock('posthog-js', () => ({ default: posthog }));
+
 const load = () => import('./analytics');
 
 beforeEach(() => {
@@ -8,6 +11,9 @@ beforeEach(() => {
   delete window.dataLayer;
   localStorage.clear();
   document.head.innerHTML = '<script></script>';
+  posthog.__loaded = false;
+  posthog.init.mockReset().mockImplementation(() => void (posthog.__loaded = true));
+  posthog.capture.mockReset();
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -61,5 +67,48 @@ describe('track', () => {
       { event: 'search', search_term: 'debounce', question_key: 'javascript:q' },
       { event: 'code_run', search_term: undefined, question_key: undefined, question_id: 'flatten', passed: false },
     ]);
+  });
+});
+
+describe('posthog', () => {
+  beforeEach(() => vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test'));
+
+  it('inits once with replay, heatmaps and masked inputs, and receives every tracked event', async () => {
+    vi.stubEnv('NEXT_PUBLIC_GTM_ID', '');
+    const { initPosthog, track } = await load();
+    expect(initPosthog()).toBe(true);
+    track('question_viewed', { question_key: 'js:q', subject: 'js', kind: 'quiz' });
+    expect(posthog.init).toHaveBeenCalledExactlyOnceWith(
+      'phc_test',
+      expect.objectContaining({
+        api_host: 'https://us.i.posthog.com',
+        capture_pageview: 'history_change',
+        enable_heatmaps: true,
+        disable_session_recording: false,
+        session_recording: { maskAllInputs: true },
+      }),
+    );
+    expect(posthog.capture).toHaveBeenCalledExactlyOnceWith('question_viewed', { question_key: 'js:q', subject: 'js', kind: 'quiz' });
+    expect(window.dataLayer).toBeUndefined();
+  });
+
+  it('gets plain params while GTM still gets the stale-key clearing', async () => {
+    vi.stubEnv('NEXT_PUBLIC_GTM_ID', 'GTM-TEST');
+    const { track } = await load();
+    track('search', { search_term: 'debounce', question_key: 'javascript:q' });
+    track('code_run', { question_id: 'flatten', passed: false });
+    expect(posthog.capture).toHaveBeenLastCalledWith('code_run', { question_id: 'flatten', passed: false });
+    expect(window.dataLayer?.[1]).toHaveProperty('search_term', undefined);
+  });
+
+  it('stays off in owner mode and without a key', async () => {
+    localStorage.setItem('fe-grind-owner', '1');
+    (await load()).track('code_run', { question_id: 'x', passed: true });
+    localStorage.clear();
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', '');
+    vi.resetModules();
+    (await load()).track('code_run', { question_id: 'x', passed: true });
+    expect(posthog.init).not.toHaveBeenCalled();
+    expect(posthog.capture).not.toHaveBeenCalled();
   });
 });

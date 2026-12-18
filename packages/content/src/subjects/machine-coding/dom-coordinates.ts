@@ -47,7 +47,7 @@ But calling that on every scroll forces layout. Prefer **IntersectionObserver**:
       title: 'srcset w vs x descriptors, and <picture>',
       front: 'When do you use `srcset` with x descriptors, with w descriptors, and `<picture>`?',
       back: `- **x descriptors** (\`img.jpg 1x, img@2x.jpg 2x\`): fixed-size images (icons, logos). The browser matches the device pixel ratio; no \`sizes\` needed.
-- **w descriptors** (\`small.jpg 480w, large.jpg 1200w\`) + **sizes**: fluid images. The browser computes the layout width from \`sizes\`, multiplies by the DPR and picks the closest file. \`sizes\` is mandatory, or the browser assumes 100vw.
+- **w descriptors** (\`small.jpg 480w, large.jpg 1200w\`) + **sizes**: fluid images. The browser computes the layout width from \`sizes\`, multiplies by the DPR and picks the closest file. Always set \`sizes\`: without it the browser assumes 100vw and over-downloads (lazy images can use \`sizes="auto"\` in supporting browsers).
 - **\`<picture>\` + \`<source media>\`**: **art direction** (a different crop per breakpoint). The first matching source wins; \`<img>\` is the fallback.`,
     },
     {

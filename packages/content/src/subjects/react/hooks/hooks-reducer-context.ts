@@ -7,7 +7,7 @@ export const hooksReducerContext: Topic = {
     {
       kind: 'quiz',
       id: 'h-30',
-      title: 'Sequential dispatches compound',
+      title: 'Two dispatches in one click',
       prompt: 'After one click, what does the button show?',
       code: `function reducer(state, action) {
   switch (action.type) {
@@ -54,7 +54,7 @@ function App() {
 }`,
       options: [
         'Logs, and component re-renders',
-        'Logs, but component does NOT re-render (same reference returned, bails out)',
+        'Logs, but nothing re-renders or commits',
         "Doesn't log, no re-render",
         'Throws an error for unhandled action type',
       ],
@@ -161,7 +161,7 @@ function App() {
     {
       kind: 'quiz',
       id: 'h-36',
-      title: 'Nested providers: innermost wins',
+      title: 'Two providers of the same context',
       prompt: 'What theme value does the button render?',
       code: `const ThemeContext = createContext('light');
 
@@ -199,7 +199,7 @@ function Display() {
 function App() {
   return <Display />;
 }`,
-      options: ['Throws an error', '`<p></p>` (renders `undefined`, i.e., nothing visible)', '`<p>null</p>`', '`<p>0</p>`'],
+      options: ['Throws an error', 'An empty `<p></p>`', '`<p>null</p>`', '`<p>0</p>`'],
       answer: 1,
       why: "With no Provider above, `useContext` returns the default passed to `createContext()`; nothing was passed, so it is `undefined`, and React renders nothing for `undefined`: an empty `<p>`. **Not 'throws':** a missing provider is not an error (custom hooks often throw on purpose). **Not null:** null also renders nothing, but the value is undefined. **Not 0:** that would need `createContext(0)`.",
     },

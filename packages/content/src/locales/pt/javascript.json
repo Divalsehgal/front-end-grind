@@ -40,7 +40,7 @@
     "q-async-1": {
       "title": "Starvation de microtarefas",
       "prompt": "Por que uma cadeia infinita de microtarefas pode travar a página, enquanto uma cadeia infinita de `setTimeout(fn, 0)` não trava?",
-      "why": "Depois de cada tarefa, o event loop esvazia a fila de microtarefas até ela ficar VAZIA, inclusive as microtarefas enfileiradas durante o esvaziamento; por isso uma cadeia infinita nunca deixa o loop chegar à renderização nem aos eventos de entrada. Cada callback de `setTimeout` é uma tarefa separada, e o navegador pode renderizar entre as tarefas. **Não é 'timers rodam em outra thread':** os callbacks dos timers também rodam na thread principal, só a contagem regressiva acontece em outro lugar. **Não é '1 chamada por segundo':** timers aninhados são limitados a cerca de 4ms, não 1s. **Não é prioridade de CPU do SO:** é a ordem do event loop, o scheduler do SO não participa.",
+      "why": "Depois de cada tarefa, o event loop esvazia a fila de microtarefas até ela ficar VAZIA, inclusive as microtarefas enfileiradas durante o esvaziamento; por isso uma cadeia infinita nunca deixa o loop chegar à renderização nem aos eventos de entrada. Cada callback de `setTimeout` é uma tarefa separada, e o navegador pode renderizar entre as tarefas. **Não é 'timers rodam em outra thread':** os callbacks dos timers também rodam na thread principal, só a contagem regressiva acontece em outro lugar. **Não é '1 chamada por segundo':** timers aninhados são limitados a cerca de 4ms (o limite de 1s só vale para abas em segundo plano). **Não é prioridade de CPU do SO:** é a ordem do event loop, o scheduler do SO não participa.",
       "options": [
         "O navegador esvazia toda a fila de microtarefas antes de renderizar ou pegar a próxima tarefa, então novas microtarefas o impedem de chegar à renderização",
         "Microtarefas rodam na thread principal, mas os timers rodam em uma thread separada",
@@ -190,10 +190,10 @@
     "q-scope-1": {
       "title": "Memory leak em closure",
       "prompt": "Qual padrão mais comumente causa vazamento de memória em uma SPA de longa duração?",
-      "why": "Um closure mantém vivo tudo o que referencia; se um objeto de longa duração (`window`, `document`, um store, um interval) ainda guarda o listener depois do unmount, os dados do componente e o DOM desanexado nunca podem ser coletados. Faça a limpeza no retorno do effect ou com um signal de `AbortController`. **Não é const vs let:** a palavra-chave de declaração não afeta a alcançabilidade. **Não são funções aninhadas:** elas são coletadas normalmente quando nada as referencia. **Não é retornar arrows de hooks:** tudo bem, a menos que algo de longa duração continue segurando-as.",
+      "why": "Um closure mantém vivo tudo o que referencia; se um objeto de longa duração (`window`, `document`, um store, um interval) ainda guarda o listener depois do unmount, os dados do componente e o DOM desanexado nunca podem ser coletados. Faça a limpeza no retorno do effect ou com um signal de `AbortController`. **Não são arrows inline a cada render:** cada arrow antiga fica inalcançável no render seguinte e é coletada; custa alocações (e acertos de memo), não memória. **Não são funções aninhadas:** elas são coletadas normalmente quando nada as referencia. **Não é retornar arrows de hooks:** tudo bem, a menos que algo de longa duração continue segurando-as.",
       "options": [
         "Um listener/interval adicionado na montagem que fecha sobre dados grandes e nunca é removido no unmount",
-        "Usar const em vez de let",
+        "Criar uma nova arrow function inline a cada render",
         "Declarar funções dentro de outras funções",
         "Retornar arrow functions de hooks"
       ]
@@ -505,12 +505,12 @@
     "ob-q2": {
       "title": "Proxy vs defineProperty",
       "prompt": "Por que o Vue 3 consegue detectar `obj.newKey = 1` e o Vue 2 não?",
-      "why": "Os traps de um Proxy (`get`, `set`, `has`, `deleteProperty`) enxergam operações em QUALQUER chave do objeto envolvido, incluindo chaves adicionadas depois; o Vue 2 usava getters/setters de `Object.defineProperty` por chave que existia na configuração inicial, então chaves novas precisavam de `Vue.set`. **Não é polling:** o Vue nunca faz polling. **Não são getters em Object.prototype:** isso afetaria todos os objetos e ainda perderia chaves próprias novas. **Não é congelamento:** objetos congelados não podem ser reativos de jeito nenhum.",
+      "why": "Os traps de um Proxy (`get`, `set`, `has`, `deleteProperty`) enxergam operações em QUALQUER chave do objeto envolvido, incluindo chaves adicionadas depois; o Vue 2 usava getters/setters de `Object.defineProperty` por chave que existia na configuração inicial, então chaves novas precisavam de `Vue.set`. **Não é polling:** o Vue nunca faz polling. **Não são getters em Object.prototype:** isso afetaria todos os objetos e ainda perderia chaves próprias novas. **Não é dirty checking:** comparar snapshots era a abordagem do AngularJS 1; o Vue registra cada leitura e escrita no momento em que acontece.",
       "options": [
         "O Vue 3 envolve objetos em um Proxy, cujos traps enxergam operações em QUALQUER chave; o Vue 2 usava `Object.defineProperty` por chave existente",
         "O Vue 3 faz polling dos objetos a cada frame",
         "O Vue 3 usa getters em Object.prototype",
-        "O Vue 2 congelava os objetos reativos"
+        "O Vue 3 compara cada objeto com um snapshot após cada evento (dirty checking), como o AngularJS"
       ]
     },
     "ob-q3": {
@@ -630,12 +630,12 @@
     "q-perf-2": {
       "title": "WeakMap",
       "prompt": "Por que usar um `WeakMap` para guardar dados em cache por nó do DOM?",
-      "why": "As chaves do WeakMap são mantidas de forma fraca: quando o nó é removido e nada mais o referencia, o nó e sua entrada de cache podem ser coletados pelo garbage collector. **Não é 'mais rápido que Map':** não é significativamente mais rápido. **Não é iterável em ordem de inserção:** WeakMaps não são iteráveis de forma alguma (as entradas podem sumir a qualquer momento). **Não é serializável em JSON:** vira `{}`. Um Map comum manteria os nós removidos vivos para sempre.",
+      "why": "As chaves do WeakMap são mantidas de forma fraca: quando o nó é removido e nada mais o referencia, o nó e sua entrada de cache podem ser coletados pelo garbage collector. **Não é 'mais rápido que Map':** não é significativamente mais rápido. **Não é iterável em ordem de inserção:** WeakMaps não são iteráveis de forma alguma (as entradas podem sumir a qualquer momento). **Não é 'apagada assim que sai do DOM':** um nó desanexado que alguma variável ainda referencia continua sendo uma chave viva, e mesmo um inalcançável só some quando o garbage collector roda. Um Map comum manteria os nós removidos vivos para sempre.",
       "options": [
         "Suas chaves são mantidas de forma fraca: quando o nó é removido e não é referenciado, a entrada pode ser coletada pelo garbage collector",
         "É mais rápido que Map",
         "Pode ser iterado em ordem de inserção",
-        "Serializa para JSON"
+        "Apaga a entrada no momento em que o nó é removido do DOM"
       ]
     },
     "q-perf-3": {

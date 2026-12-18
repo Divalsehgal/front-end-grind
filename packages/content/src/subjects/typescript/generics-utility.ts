@@ -20,7 +20,7 @@ export const genericsUtility: Topic = {
     {
       kind: 'quiz',
       id: 'q-ts-6',
-      title: 'satisfies',
+      title: 'satisfies vs a type annotation',
       prompt: 'What does `satisfies` give you over a type annotation?',
       code: "const routes = { home: '/', user: '/user/:id' } satisfies Record<string, string>;",
       options: [
@@ -35,7 +35,7 @@ export const genericsUtility: Topic = {
     {
       kind: 'quiz',
       id: 'q-ts-8',
-      title: 'Utility types',
+      title: 'The resolved type of an async function',
       prompt: 'Which gives the type of the value a Promise-returning function resolves to?',
       code: "async function getUser() { return { id: 1, name: 'Ann' }; }",
       options: ['`Awaited<ReturnType<typeof getUser>>`', '`ReturnType<typeof getUser>`', '`Parameters<typeof getUser>`', '`InstanceType<typeof getUser>`'],
@@ -45,7 +45,7 @@ export const genericsUtility: Topic = {
     {
       kind: 'quiz',
       id: 'q-ts-9',
-      title: 'Generic constraints',
+      title: "Why can't a generic function read obj[key]?",
       prompt: 'Why does this error, and what is the fix?',
       code: `function getProp<T>(obj: T, key: string) {
   return obj[key]; // error

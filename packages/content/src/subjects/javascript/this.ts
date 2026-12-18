@@ -11,7 +11,7 @@ export const thisBinding: Topic = {
     {
       kind: 'output',
       id: 'th-1',
-      title: 'Method, detached, arrow, nested',
+      title: 'One object, four calls: what is `this` each time?',
       code: `const obj = {
   name: 'outer',
   regular() {
@@ -28,12 +28,12 @@ export const thisBinding: Topic = {
 };
 const { regular } = obj;
 console.log(obj.regular(), regular(), obj.arrow(), obj.nested());`,
-      why: "Regular fn = WHO CALLED ME; arrow = WHERE WAS I WRITTEN. obj.regular() → obj. regular() → no receiver → undefined. arrow is written in an object literal (not a scope) so it borrows module-level this → undefined. inner borrows nested's this (obj). legacy() is a plain call → undefined; it does NOT look outward.",
+      why: "A regular function's `this` is decided by **how it is called**; an arrow's by **where it is written**.\n\n- `obj.regular()`: method call → `obj` → `'outer'`.\n- `regular()`: no receiver → `undefined` (strict mode) → `undefined`.\n- `obj.arrow()`: an object literal is not a scope, so the arrow borrows the surrounding (module-level) `this` → `undefined`.\n- `inner()`: an arrow inside `nested`, so it borrows `nested`'s `this` (`obj`) → `'outer'`.\n- `legacy()`: a plain call → `undefined`. A regular function never looks outward for `this`.",
     },
     {
       kind: 'output',
       id: 'th-2',
-      title: 'Methods passed to setTimeout',
+      title: 'Does a method passed to setTimeout keep its `this`?',
       code: `const user = {
   name: 'Ann',
   greet() {
@@ -52,12 +52,12 @@ user.greet();
 setTimeout(user.greet);
 user.greetLater();
 user.greetLaterArrow();`,
-      why: "Line 1: user.greet() is a method call → this === user → true. Passing user.greet to setTimeout DETACHES it: the timer calls it with no receiver: in browsers `this` is the global object (window, or self in a worker), in Node a Timeout object; never user → false. A regular function inside greetLater: same → false. The arrow in greetLaterArrow borrows that method's this → true. Fix for detached methods: an arrow wrapper, setTimeout(() => user.greet()), or user.greet.bind(user).",
+      why: "Passing a method to `setTimeout` passes the bare function: the object it came from is forgotten.\n\n- `user.greet()`: method call → `true`.\n- `setTimeout(user.greet)`: the timer calls it without a receiver. Browsers pass the global object (`window`, or `self` in a worker), Node passes a `Timeout` object; never `user` → `false`.\n- `greetLater`: a regular function callback, same story → `false`.\n- `greetLaterArrow`: the arrow borrows `greetLaterArrow`'s `this`, which is `user` → `true`.\n\nFix a detached method with an arrow wrapper, `setTimeout(() => user.greet())`, or `user.greet.bind(user)`.",
     },
     {
       kind: 'output',
       id: 'th-3',
-      title: 'bind vs call, double bind, new on a bound fn',
+      title: 'Can call, a second bind, or new override bind?',
       code: `function who() {
   return this?.n;
 }
@@ -77,7 +77,7 @@ console.log(p.name, p instanceof Person);`,
     {
       kind: 'output',
       id: 'th-4',
-      title: 'Class method vs class-field arrow, destructured',
+      title: 'Destructuring a class: method vs arrow class field',
       code: `class Btn {
   label = 'ok';
   handleArrow = () => this.label;
@@ -133,7 +133,7 @@ try {
     {
       kind: 'quiz',
       id: 'q-scope-2',
-      title: 'Arrow function `this`',
+      title: 'Where does an arrow function get its `this`?',
       prompt: 'Which statement about arrow functions is TRUE?',
       options: [
         'They take `this` from the enclosing (lexical) function and call/apply/bind cannot change it',
@@ -147,7 +147,7 @@ try {
     {
       kind: 'quiz',
       id: 'q-scope-3',
-      title: 'new vs bind',
+      title: 'new vs bind: which one wins?',
       prompt: '`const B = A.bind(obj); const x = new B();` What is `this` inside `A`?',
       options: ['A brand new object (instance of A); the bound obj is ignored', 'obj', 'undefined', 'It throws: bound functions cannot be constructed'],
       answer: 0,

@@ -10,13 +10,13 @@ import { allLinesMatch, toLines } from './lines';
 import { OutputResult, type Result } from './OutputResult';
 import type { OutputQuestion } from '@fe-grind/content/types';
 
-export function OutputView({ q, onResult }: Readonly<ViewProps<OutputQuestion>>) {
+export function OutputView({ q, subject, onResult }: Readonly<ViewProps<OutputQuestion>>) {
   const [answer, setAnswer] = useState('');
   const [result, setResult] = useState<Result | null>(null);
   const [lineCount, setLineCount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const verdict = useFirstVerdict(onResult);
-  const confirmReveal = useConfirmReveal();
+  const confirmReveal = useConfirmReveal(q, subject);
   const t = useTranslations('Output');
   const lang = q.lang ?? 'js';
 

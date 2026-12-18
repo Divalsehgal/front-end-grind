@@ -18,7 +18,7 @@ describe('ArchitectureDiagram', () => {
     expect(screen.getByRole('button', { name: /zoom in/i })).toBeInTheDocument();
     // Edges, with closed arrowheads in the theme colour (the fallback here: jsdom has no stylesheet).
     expect(container.querySelectorAll('.react-flow__edge')).toHaveLength(fixture.edges.length);
-    expect(container.querySelector('marker polyline.arrowclosed')).toHaveStyle({ fill: '#71717a' });
+    expect(container.querySelector('marker polyline.arrowclosed')).toHaveStyle({ fill: '#5a5a56' });
     expect(screen.getByText('posts code')).toBeInTheDocument();
   });
 

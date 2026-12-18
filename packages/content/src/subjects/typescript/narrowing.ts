@@ -11,7 +11,7 @@ export const narrowing: Topic = {
     {
       kind: 'quiz',
       id: 'q-ts-7',
-      title: 'Type guards',
+      title: 'What does `x is User` give you over boolean?',
       prompt: 'What makes `function isUser(x: unknown): x is User` different from returning `boolean`?',
       options: [
         'When it returns true, TS narrows x to User at the call site',

@@ -29,7 +29,7 @@ export const nodejs: Subject = {
           kind: 'quiz',
           id: 'nd-q1',
           title: 'nextTick vs promises vs timers',
-          prompt: 'What does this print in Node.js?',
+          prompt: 'What does this print when run as a CommonJS script in Node.js?',
           code: `setTimeout(() => console.log('timeout'), 0);
 setImmediate(() => console.log('immediate'));
 Promise.resolve().then(() => console.log('promise'));
@@ -42,7 +42,7 @@ console.log('sync');`,
             'sync, timeout, immediate, nextTick, promise',
           ],
           answer: 0,
-          why: 'Order is: sync code, then the `process.nextTick` queue (Node drains it before promises), then promise microtasks, then the loop phases. In the main module `setTimeout(0)` vs `setImmediate` is non-deterministic: it depends on whether the 1ms timer is already due when the loop enters the timers phase. **Not promise before nextTick:** nextTick has priority over the promise queue. **Not nextTick before sync:** nothing async runs until the current script finishes. **Not timers before nextTick/promise:** both microtask-style queues drain before any loop phase.',
+          why: 'Order is: sync code, then the `process.nextTick` queue (Node drains it before promises), then promise microtasks, then the loop phases. In the main module `setTimeout(0)` vs `setImmediate` is non-deterministic: it depends on whether the 1ms timer is already due when the loop enters the timers phase. **Not promise before nextTick:** nextTick has priority over the promise queue. **Not nextTick before sync:** nothing async runs until the current script finishes. **Not timers before nextTick/promise:** both microtask-style queues drain before any loop phase. In an ES module the promise logs before nextTick, because the module body itself runs as a microtask.',
         },
         {
           kind: 'quiz',
@@ -94,7 +94,7 @@ That's why Node shines at I/O-bound orchestration (APIs, BFFs, SSR streaming) an
         {
           kind: 'quiz',
           id: 'nd-q5',
-          title: 'require caches modules',
+          title: 'Requiring the same module twice',
           prompt: 'What does `main.js` print?',
           code: `// a.js
 let x = 10;
@@ -120,7 +120,7 @@ console.log(f1(), f2(), f1 === f2);`,
             'CommonJS modules load asynchronously in Node',
           ],
           answer: [0, 1, 2],
-          why: 'ESM `import` is static and hoisted (so bundlers can tree-shake), its exports are live read-only bindings, and it supports top-level await; `require()` is an ordinary runtime call and CJS consumers get a copy of what was exported at that moment. **Not CJS loads async:** `require` is synchronous, which is exactly why it can\'t load async ESM. In Node mark ESM with `"type": "module"` or `.mjs`; ESM can import CJS, CJS needs `import()` (newer Node can `require()` synchronous ESM).',
+          why: 'ESM `import` is static and hoisted (so bundlers can tree-shake), its exports are live read-only bindings, and it supports top-level await; `require()` is an ordinary runtime call and CJS consumers get the `module.exports` object, so a value they destructure is a copy that never follows later reassignments. **Not CJS loads async:** `require` is synchronous, which is exactly why it can\'t load async ESM. In Node mark ESM with `"type": "module"` or `.mjs`; ESM can import CJS, CJS needs `import()` (newer Node can `require()` synchronous ESM).',
         },
         {
           kind: 'flashcard',

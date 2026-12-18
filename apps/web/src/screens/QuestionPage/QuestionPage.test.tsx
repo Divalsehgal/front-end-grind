@@ -1,12 +1,16 @@
 import { BANK_ENTRIES } from '@fe-grind/content/bank';
 import { ALL, hrefOf, subjectHref } from '@fe-grind/content/registry';
 import { act, screen, within } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { track } from '../../analytics';
 import { preloadAllViews } from '../../questions/registry';
 import { resetProgress } from '../../state/progress';
 import { endSession, startSession } from '../../state/session';
 import { location, renderWithRouter, storedProgress, storedSession } from '../../test/render';
 import { QuestionPage } from '.';
+
+vi.mock('../../analytics', () => ({ track: vi.fn() }));
 
 // Views are lazy chunks; they suspend until loaded.
 beforeAll(() => preloadAllViews());
@@ -41,6 +45,18 @@ describe('QuestionPage', () => {
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(crumbs).toHaveTextContent(card.subject.title);
     expect(screen.getByText('Not attempted')).not.toHaveClass('sr-only');
+  });
+
+  it('tracks one question_viewed per question shown, even under StrictMode', () => {
+    vi.mocked(track).mockClear();
+    renderWithRouter(
+      <StrictMode>
+        <QuestionPage />
+      </StrictMode>,
+      { route: hrefOf(card.key), path: '/q/:subject/:id' },
+    );
+    const views = vi.mocked(track).mock.calls.filter(([e]) => e === 'question_viewed');
+    expect(views).toEqual([['question_viewed', { question_key: card.key, subject: card.subject.slug, kind: 'flashcard' }]]);
   });
 
   it('records the first answer to progress', async () => {

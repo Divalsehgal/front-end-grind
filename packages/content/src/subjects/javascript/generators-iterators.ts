@@ -11,7 +11,7 @@ export const generators: Topic = {
     {
       kind: 'output',
       id: 'gen-1',
-      title: 'The first next() argument is ignored',
+      title: 'What happens to the argument of the first next()?',
       code: `function* ids(start = 0) {
   let id = start;
   while (true) yield id++;
@@ -25,7 +25,7 @@ console.log(gen.next().value);`,
     {
       kind: 'output',
       id: 'gen-2',
-      title: 'two-way communication with yield',
+      title: 'Two-way communication with yield',
       code: `function* gen() {
   const a = yield 1;
   const b = yield a + 2;
@@ -56,7 +56,7 @@ console.log(game.next().value);`,
     {
       kind: 'output',
       id: 'gen-4',
-      title: 'for...of ignores the return value',
+      title: "Does spread include a generator's return value?",
       code: `function* g() {
   yield 1;
   yield* [2, 3];
@@ -102,7 +102,7 @@ console.log(Math.max(...range), Array.from(range, (x) => x * 10));`,
     {
       kind: 'quiz',
       id: 'gen-q1',
-      title: 'Imported bindings are read-only',
+      title: 'Can you reassign an imported binding?',
       prompt: "In `index.js`: `import myCounter from './counter'; myCounter += 1;` What happens?",
       code: `// counter.js
 let counter = 10;

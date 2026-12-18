@@ -14,7 +14,15 @@
     },
     "build": {
       "dependsOn": ["^generate", "generate"],
-      "env": ["SITE_URL", "GOOGLE_SITE_VERIFICATION", "YANDEX_VERIFICATION", "NEXT_PUBLIC_GTM_ID", "VERCEL_*"],
+      "env": [
+        "SITE_URL",
+        "GOOGLE_SITE_VERIFICATION",
+        "YANDEX_VERIFICATION",
+        "NEXT_PUBLIC_GTM_ID",
+        "NEXT_PUBLIC_POSTHOG_KEY",
+        "NEXT_PUBLIC_POSTHOG_HOST",
+        "VERCEL_*"
+      ],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "typecheck": {

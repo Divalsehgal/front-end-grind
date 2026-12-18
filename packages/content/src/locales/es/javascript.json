@@ -40,7 +40,7 @@
     "q-async-1": {
       "title": "Inanición por microtareas",
       "prompt": "¿Por qué una cadena infinita de microtareas puede congelar la página y una cadena infinita de `setTimeout(fn, 0)` no?",
-      "why": "Tras cada tarea, el event loop vacía la cola de microtareas hasta dejarla VACÍA, incluidas las microtareas encoladas mientras la vacía, así que una cadena infinita nunca deja que el bucle llegue al renderizado ni a la entrada del usuario; cada callback de `setTimeout` es una tarea aparte, y el navegador puede renderizar entre tareas. **No «los temporizadores van en otro hilo»:** los callbacks de los temporizadores también se ejecutan en el hilo principal, solo la cuenta atrás va aparte. **No «1 llamada por segundo»:** los temporizadores anidados se limitan a unos 4 ms, no a 1 s. **No la prioridad de CPU del sistema operativo:** es el orden del event loop, el planificador del sistema no interviene.",
+      "why": "Tras cada tarea, el event loop vacía la cola de microtareas hasta dejarla VACÍA, incluidas las microtareas encoladas mientras la vacía, así que una cadena infinita nunca deja que el bucle llegue al renderizado ni a la entrada del usuario; cada callback de `setTimeout` es una tarea aparte, y el navegador puede renderizar entre tareas. **No «los temporizadores van en otro hilo»:** los callbacks de los temporizadores también se ejecutan en el hilo principal, solo la cuenta atrás va aparte. **No «1 llamada por segundo»:** los temporizadores anidados se limitan a unos 4 ms (el límite de 1 s solo afecta a las pestañas en segundo plano). **No la prioridad de CPU del sistema operativo:** es el orden del event loop, el planificador del sistema no interviene.",
       "options": [
         "El navegador vacía toda la cola de microtareas antes de renderizar o tomar la siguiente tarea, así que las microtareas nuevas le impiden llegar nunca al renderizado",
         "Las microtareas se ejecutan en el hilo principal, pero los temporizadores en un hilo aparte",
@@ -190,10 +190,10 @@
     "q-scope-1": {
       "title": "Fuga de memoria por un closure",
       "prompt": "¿Qué patrón provoca con más frecuencia fugas de memoria en una SPA de larga duración?",
-      "why": "Un closure mantiene vivo todo lo que referencia; si un objeto de larga vida (`window`, `document`, un store, un intervalo) sigue reteniendo el listener tras desmontar, los datos del componente y el DOM desconectado nunca se pueden recolectar. Limpia en el return del effect o con una señal de `AbortController`. **No const frente a let:** la palabra de la declaración no afecta a la alcanzabilidad. **No las funciones anidadas:** se recolectan normalmente cuando nada las referencia. **No devolver arrows desde hooks:** no pasa nada salvo que algo de larga vida las retenga.",
+      "why": "Un closure mantiene vivo todo lo que referencia; si un objeto de larga vida (`window`, `document`, un store, un intervalo) sigue reteniendo el listener tras desmontar, los datos del componente y el DOM desconectado nunca se pueden recolectar. Limpia en el return del effect o con una señal de `AbortController`. **No las arrows en línea por render:** cada arrow anterior deja de ser alcanzable en el siguiente render y se recolecta; cuesta asignaciones (y aciertos de memo), no memoria. **No las funciones anidadas:** se recolectan normalmente cuando nada las referencia. **No devolver arrows desde hooks:** no pasa nada salvo que algo de larga vida las retenga.",
       "options": [
         "Un listener o intervalo añadido al montar que captura datos grandes y nunca se elimina al desmontar",
-        "Usar const en lugar de let",
+        "Crear una nueva función arrow en línea en cada render",
         "Declarar funciones dentro de otras funciones",
         "Devolver funciones arrow desde hooks"
       ]
@@ -505,12 +505,12 @@
     "ob-q2": {
       "title": "Proxy frente a defineProperty",
       "prompt": "¿Por qué Vue 3 podía detectar `obj.newKey = 1` y Vue 2 no?",
-      "why": "Las trampas de un Proxy (`get`, `set`, `has`, `deleteProperty`) ven las operaciones sobre CUALQUIER clave del objeto envuelto, incluidas las añadidas después; Vue 2 usaba getters/setters de `Object.defineProperty` por cada clave existente al configurarlo, así que las claves nuevas necesitaban `Vue.set`. **No sondeo:** Vue nunca sondea. **No getters en Object.prototype:** eso afectaría a todos los objetos y aun así no vería las claves propias nuevas. **No congelar:** los objetos congelados no pueden ser reactivos en absoluto.",
+      "why": "Las trampas de un Proxy (`get`, `set`, `has`, `deleteProperty`) ven las operaciones sobre CUALQUIER clave del objeto envuelto, incluidas las añadidas después; Vue 2 usaba getters/setters de `Object.defineProperty` por cada clave existente al configurarlo, así que las claves nuevas necesitaban `Vue.set`. **No sondeo:** Vue nunca sondea. **No getters en Object.prototype:** eso afectaría a todos los objetos y aun así no vería las claves propias nuevas. **No dirty checking:** comparar instantáneas era el enfoque de AngularJS 1; Vue registra cada lectura y escritura en el momento en que ocurre.",
       "options": [
         "Vue 3 envuelve los objetos en un Proxy, cuyas trampas ven las operaciones sobre CUALQUIER clave; Vue 2 usaba `Object.defineProperty` por cada clave existente",
         "Vue 3 sondea los objetos en busca de cambios en cada frame",
         "Vue 3 usa getters en Object.prototype",
-        "Vue 2 congelaba los objetos reactivos"
+        "Vue 3 compara cada objeto con una instantánea tras cada evento (dirty checking), como AngularJS"
       ]
     },
     "ob-q3": {
@@ -630,12 +630,12 @@
     "q-perf-2": {
       "title": "WeakMap",
       "prompt": "¿Por qué usar un `WeakMap` para cachear datos por nodo del DOM?",
-      "why": "Las claves de un WeakMap se retienen de forma débil: cuando el nodo se elimina y nada más lo referencia, el nodo y su entrada de caché pueden recolectarse. **No «más rápido que Map»:** no es significativamente más rápido. **No iterable en orden de inserción:** los WeakMap no son iterables en absoluto (las entradas pueden desaparecer en cualquier momento). **No serializable a JSON:** se convierte en `{}`. Un Map normal mantendría vivos para siempre los nodos eliminados.",
+      "why": "Las claves de un WeakMap se retienen de forma débil: cuando el nodo se elimina y nada más lo referencia, el nodo y su entrada de caché pueden recolectarse. **No «más rápido que Map»:** no es significativamente más rápido. **No iterable en orden de inserción:** los WeakMap no son iterables en absoluto (las entradas pueden desaparecer en cualquier momento). **No «se borra en cuanto sale del DOM»:** un nodo desconectado al que alguna variable sigue referenciando sigue siendo una clave viva, e incluso uno inalcanzable solo desaparece cuando pasa el recolector de basura. Un Map normal mantendría vivos para siempre los nodos eliminados.",
       "options": [
         "Sus claves se retienen de forma débil: cuando el nodo se elimina y nada lo referencia, la entrada puede recolectarse",
         "Es más rápido que Map",
         "Se puede recorrer en orden de inserción",
-        "Se serializa a JSON"
+        "Borra la entrada en el momento en que el nodo se quita del DOM"
       ]
     },
     "q-perf-3": {

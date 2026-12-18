@@ -194,8 +194,8 @@
       ]
     },
     "dl-o2": {
-      "title": "El pipeline de build de esta app",
-      "prompt": "Ordena los pasos de `npm run build` en esta app.",
+      "title": "Un build de Vite con prerender, paso a paso",
+      "prompt": "Ordena los pasos de `npm run build` en una app Vite + React que prerenderiza cada ruta a HTML estático.",
       "why": "El prerender necesita los dos builds anteriores: el build para Node para ejecutar React (`renderToString`), y el manifiesto del cliente para conocer los nombres de chunk con hash de cada ruta y generar sus enlaces `modulepreload`. El sitemap se genera al final a partir de la lista definitiva de páginas.",
       "items": [
         "Comprobar los tipos del proyecto (`tsc -b`)",
@@ -305,7 +305,7 @@
     },
     "dl-q12": {
       "title": "Precargar antes de hidratar",
-      "prompt": "Esta app espera (await) a los chunks lazy de la ruta actual antes de llamar a `hydrateRoot` en una página prerenderizada. ¿Qué se gana con eso?",
+      "prompt": "Una app Vite + React prerenderizada espera (await) a los chunks lazy de la ruta actual antes de llamar a `hydrateRoot`. ¿Qué se gana con eso?",
       "why": "Si el chunk de la página aún no está cargado, el componente lazy se suspende durante la hidratación: esa parte no se puede hidratar (y no es interactiva) hasta que llega el chunk y React reintenta. Esperar antes a los chunks, mientras los enlaces `modulepreload` ya han empezado a descargarlos en paralelo, permite que la hidratación se complete de una sola vez. **No \"no se pueden renderizar a HTML\":** el prerender los renderiza cargando antes todas las páginas. **No \"HTML más pequeño\":** ocurre en el navegador, después de que llegó el HTML. **No \"impide que se muestre el HTML\":** el HTML es visible de inmediato; ese es el objetivo del prerenderizado.",
       "options": [
         "La hidratación puede terminar en una sola pasada: la página lazy no se suspende, así que es interactiva en cuanto se ejecuta el código",

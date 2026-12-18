@@ -2,6 +2,7 @@
 // The client shell around every page: sidebar layout plus client startup work.
 import { applyTheme } from '@fe-grind/ui/theme';
 import { useEffect } from 'react';
+import { initPosthog } from '../../analytics';
 import { legacyRedirectTarget } from '../../legacyRedirect';
 import { Layout } from '../../shell/Layout';
 import { hydrateStorage } from '../../state/sync';
@@ -16,6 +17,7 @@ export function Shell({ children }: Readonly<{ children: ReactNode }>) {
     const legacy = legacyRedirectTarget(location.hash, location.origin, BASE);
     if (legacy) return location.replace(legacy);
     applyTheme();
+    initPosthog();
     // Merge the durable IndexedDB copy (and a synced file) into the localStorage mirror loaded at import.
     hydrateStorage().catch((err: unknown) => console.error(err));
   }, []);

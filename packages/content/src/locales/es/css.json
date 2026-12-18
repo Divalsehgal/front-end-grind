@@ -28,11 +28,11 @@
     "css-q4": {
       "title": "Contextos de apilamiento",
       "prompt": "Un modal tiene `z-index: 9999` pero aparece DEBAJO de un header con `z-index: 10`. ¿Cuál es la causa probable?",
-      "why": "`z-index` solo compite dentro del mismo contexto de apilamiento; un ancestro con `transform`, `opacity < 1`, `filter`, o posicionado + `z-index` atrapa a sus hijos al nivel del propio ancestro, así que 9999 dentro de un contexto bajo sigue perdiendo contra 10 fuera. **No «solo flex items»:** z-index funciona en elementos posicionados y en items de flex/grid. **No «máximo de 1000»:** no existe ese tope (es un entero de 32 bits). **No sticky:** sticky es solo otro valor de posicionamiento y por sí mismo no supera a un z-index mayor. Solución: llevar el modal con un portal a `<body>` o usar la top layer de `<dialog>`.",
+      "why": "`z-index` solo compite dentro del mismo contexto de apilamiento; un ancestro con `transform`, `opacity < 1`, `filter`, o posicionado + `z-index` atrapa a sus hijos al nivel del propio ancestro, así que 9999 dentro de un contexto bajo sigue perdiendo contra 10 fuera. **No «solo flex items»:** z-index funciona en elementos posicionados y en items de flex/grid. **No el orden del DOM:** el orden en el código solo desempata valores de z-index iguales dentro del mismo contexto de apilamiento; nunca gana a uno mayor. **No sticky:** sticky es solo otro valor de posicionamiento y por sí mismo no supera a un z-index mayor. Solución: llevar el modal con un portal a `<body>`, o usar la top layer (`<dialog>.showModal()` o el atributo `popover`), que se pinta por encima de cualquier z-index.",
       "options": [
         "El modal está dentro de un padre que crea su propio contexto de apilamiento (p. ej. `transform`, `opacity < 1`, o `position` + `z-index`), y ese padre queda por debajo del header",
         "z-index solo funciona en flex items",
-        "El máximo de z-index es 1000",
+        "El header va después en el DOM, y los elementos posteriores siempre se pintan encima",
         "El header usa `position: sticky`"
       ]
     },
@@ -50,12 +50,12 @@
     "css-f1": {
       "title": "Valores de position",
       "front": "Explica static, relative, absolute, fixed y sticky.",
-      "back": "- **static**: flujo normal; top/left/z-index se ignoran.\n- **relative**: flujo normal, y luego se desplaza con top/left; se convierte en el **bloque contenedor** de los hijos absolute.\n- **absolute**: sale del flujo; se posiciona respecto al ancestro posicionado más cercano.\n- **fixed**: sale del flujo; se posiciona respecto al viewport (salvo que un ancestro tenga transform/filter, que lo atrapa).\n- **sticky**: fluye con normalidad hasta que alcanza su umbral top/left dentro de su contenedor de scroll, y entonces se queda pegado. Necesita un umbral y un ancestro sin overflow."
+      "back": "- **static**: flujo normal; top/left/z-index se ignoran.\n- **relative**: flujo normal, y luego se desplaza con top/left; se convierte en el **bloque contenedor** de los hijos absolute.\n- **absolute**: sale del flujo; se posiciona respecto al ancestro posicionado más cercano.\n- **fixed**: sale del flujo; se posiciona respecto al viewport (salvo que un ancestro tenga transform/filter, que lo atrapa).\n- **sticky**: fluye con normalidad hasta que alcanza su umbral top/left dentro de su contenedor de scroll, y entonces se queda pegado. Necesita un umbral (p. ej. `top: 0`) y se pega dentro del ancestro más cercano con `overflow: hidden/auto/scroll`, el motivo habitual de que «no funcione» (`overflow: clip` no lo atrapa)."
     },
     "css-f2": {
       "title": "Flexbox vs Grid",
       "front": "¿Cuándo recurres a flexbox y cuándo a grid?",
-      "back": "**Flexbox** es unidimensional y va **del contenido hacia fuera**: los items se dimensionan solos y tú repartes el espacio sobrante a lo largo de un eje. Bueno para navbars, barras de herramientas, centrar y empujar algo al final (`margin-left: auto`).\n\n**Grid** es bidimensional y va **del layout hacia dentro**: defines filas/columnas y colocas los items. Bueno para layouts de página (`grid-template-areas`), galerías de tarjetas (`repeat(auto-fill, minmax(...))`) y todo lo que deba alinearse entre filas. Se combinan: grid para la página, flex dentro de las tarjetas."
+      "back": "**Flexbox** es unidimensional y va **del contenido hacia fuera**: los items se dimensionan solos y tú repartes el espacio sobrante a lo largo de un eje. Bueno para navbars, barras de herramientas, centrar y empujar algo al final (`margin-left: auto`).\n\n**Grid** es bidimensional y va **del layout hacia dentro**: defines filas/columnas y colocas los items. Bueno para layouts de página (`grid-template-areas`), galerías de tarjetas (`repeat(auto-fill, minmax(...))`) y todo lo que deba alinearse entre filas. Se combinan: grid para la página, flex dentro de las tarjetas. Cuando partes de tarjetas hermanas deben alinearse (títulos, pies), `subgrid` permite que cada tarjeta reutilice las filas del grid padre."
     },
     "arch-q1": {
       "title": "Leer BEM",

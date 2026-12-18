@@ -40,7 +40,7 @@ export function llmsTxt() {
       '',
       `- [${s.title} interview questions](${absoluteUrl(subjectHref(s.slug))}): ${count(questionCount(s), 'question')}`,
     );
-    for (const t of s.topics) lines.push(`- ${t.title}: ${count(t.questions.length, 'question')}`);
+    for (const t of s.topics) lines.push(`- [${t.title}](${absoluteUrl(subjectHref(s.slug))}#topic-${t.slug}): ${count(t.questions.length, 'question')}`);
     lines.push('');
   }
   lines.push(

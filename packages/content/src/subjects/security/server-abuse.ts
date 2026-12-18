@@ -17,10 +17,10 @@ export const serverAbuse: Topic = {
         'The server can reach internal services (databases, `169.254.169.254` cloud metadata) that the attacker cannot reach directly',
         'It makes the page load slower',
         "The attacker can read your users' cookies",
-        'It only matters if the server runs on Windows',
+        "The attacker can run JavaScript in your users' browsers",
       ],
       answer: 0,
-      why: "With SSRF your server becomes the attacker's proxy inside your network: it can reach internal services and the cloud metadata endpoint (`169.254.169.254`), which can hand out credentials. **Not slower page loads:** a performance concern, not a vulnerability. **Not users' cookies:** a server-side fetch doesn't carry browsers' cookies. **Not Windows-only:** it is OS-independent. Fix with a host allowlist and by blocking private ranges and localhost (after DNS resolution).",
+      why: "With SSRF your server becomes the attacker's proxy inside your network: it can reach internal services and the cloud metadata endpoint (`169.254.169.254`), which can hand out credentials. **Not slower page loads:** a performance concern, not a vulnerability. **Not users' cookies:** a server-side fetch doesn't carry browsers' cookies. **Not running JavaScript in browsers:** that is XSS; SSRF abuses the server's position inside your network. Fix with a host allowlist and by blocking private ranges and localhost (after DNS resolution).",
     },
     {
       kind: 'code',

@@ -2,8 +2,12 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
+import { track } from '../../analytics';
 import { loadDraft } from '../../state/progress';
 import { AnswerDisclosure, isTyping, shuffle, useConfirmReveal, useDraft, useFirstVerdict, useShortcuts } from '.';
+import type { Question } from '@fe-grind/content/types';
+
+vi.mock('../../analytics', () => ({ track: vi.fn() }));
 
 describe('useFirstVerdict', () => {
   it('reports only the first verdict, across re-renders', () => {
@@ -21,11 +25,16 @@ describe('useFirstVerdict', () => {
 describe('useConfirmReveal', () => {
   it('skips the prompt once solved, otherwise asks', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    const confirmReveal = renderHook(() => useConfirmReveal()).result.current;
+    const q = { id: 'q1', kind: 'quiz' } as Question;
+    const confirmReveal = renderHook(() => useConfirmReveal(q, 'js')).result.current;
     expect(confirmReveal(true)).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
     expect(confirmReveal(false)).toBe(false);
     expect(confirm).toHaveBeenCalledWith(en.Answer.revealConfirm);
+    expect(track).not.toHaveBeenCalled();
+    confirm.mockReturnValue(true);
+    expect(confirmReveal(false)).toBe(true);
+    expect(track).toHaveBeenCalledExactlyOnceWith('answer_revealed', { question_key: 'js:q1', subject: 'js', kind: 'quiz' });
   });
 });
 

@@ -26,14 +26,14 @@ function SubmitRow({ onSubmit, disabled, count }: Readonly<{ onSubmit: () => voi
   );
 }
 
-export function QuizView({ q, onResult }: Readonly<ViewProps<QuizQuestion>>) {
+export function QuizView({ q, subject, onResult }: Readonly<ViewProps<QuizQuestion>>) {
   const multi = Array.isArray(q.answer);
   const { correct, options } = useQuizOptions(q);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [submitted, setSubmitted] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const verdict = useFirstVerdict(onResult);
-  const confirmReveal = useConfirmReveal();
+  const confirmReveal = useConfirmReveal(q, subject);
   const t = useTranslations('Quiz');
   const isRight = options.every((o, i) => o.correct === picked.has(i));
 

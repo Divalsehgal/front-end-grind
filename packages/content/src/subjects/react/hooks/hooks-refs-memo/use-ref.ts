@@ -4,7 +4,7 @@ export const useRefQuestions: Question[] = [
   {
     kind: 'quiz',
     id: 'h-18',
-    title: 'Mutating a ref does not re-render',
+    title: 'Does mutating a ref re-render?',
     prompt: 'Does clicking the button cause a visible re-render, and does incrementing `renderCount.current` itself trigger a re-render?',
     code: `function App() {
   const renderCount = useRef(0);
@@ -18,7 +18,7 @@ export const useRefQuestions: Question[] = [
   );
 }`,
     options: [
-      'Click causes re-render (due to `forceRender`); mutating `.current` alone never triggers re-render',
+      'Click re-renders (via `forceRender`); mutating `.current` alone does not',
       'Click causes re-render; mutating `.current` also triggers a re-render',
       'Click does not cause a re-render',
       '`useRef` values reset to `0` every render',
@@ -112,14 +112,14 @@ export const useRefQuestions: Question[] = [
 
   return <button onClick={() => setCount(c => c + 1)}>{count}</button>;
 }`,
-    options: ['Always logs `0` (stale)', 'Logs up-to-date values because `ref.current` is reassigned every render', 'Throws an error', 'Logs `undefined`'],
+    options: ['Always logs `0` (stale)', 'Logs the latest count', 'Throws an error', 'Logs `undefined`'],
     answer: 1,
     why: "Every render executes `ref.current = count`, and the interval reads `ref.current` (a property of a stable object) rather than a captured variable, so it logs the latest value. **Not 'always 0':** that is what reading `count` directly would do. **Not 'throws' or undefined:** the ref was initialised to `count`. Caveat: writing refs during render is discouraged under concurrent rendering; update the ref in an effect or use `useEffectEvent` (React 19.2).",
   },
   {
     kind: 'quiz',
     id: 'h-23',
-    title: 'Ref persists across renders',
+    title: 'Incrementing a ref on every click',
     prompt: 'The button is clicked 3 times in a row. What do the three `alert` calls show?',
     code: `function App() {
   const ref = useRef(0);

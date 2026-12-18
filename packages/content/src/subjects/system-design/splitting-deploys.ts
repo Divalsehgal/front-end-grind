@@ -153,7 +153,7 @@ At every moment, any client version still in use talks to a backend that underst
       kind: 'quiz',
       id: 'dl-q12',
       title: 'Preloading before hydration',
-      prompt: "This app awaits the current route's lazy chunks before calling `hydrateRoot` on a prerendered page. What does that buy?",
+      prompt: "A prerendered Vite + React app awaits the current route's lazy chunks before calling `hydrateRoot`. What does that buy?",
       options: [
         "Hydration can finish in one pass: the lazy page doesn't suspend, so it becomes interactive as soon as the code runs",
         'Lazy components cannot be rendered to HTML at all without it',

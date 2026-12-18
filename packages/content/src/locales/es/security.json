@@ -11,8 +11,8 @@
   "questions": {
     "sec-o1": {
       "title": "Las capas de seguridad",
-      "prompt": "Ordena las capas que atraviesa una petición, de la primera a la última.",
-      "why": "Cada capa existe porque la anterior puede fallar. Escapar la entrada no frena un IDOR, y la autenticación no frena un CSRF, así que ningún control por sí solo es suficiente.",
+      "prompt": "Ordena las capas del modelo de defensa de esta sección, desde la entrada del usuario hasta el sistema completo.",
+      "why": "Cada capa existe porque la anterior puede fallar. Escapar la entrada no frena un IDOR, y la autenticación no frena un CSRF, así que ningún control por sí solo es suficiente. Es un modelo mental, no el recorrido literal de una petición: en producción, el rate limiting suele ir primero, en el edge.",
       "items": [
         "Entrada",
         "Autenticación",
@@ -53,7 +53,7 @@
     "sec-q3": {
       "title": "Para qué sirve CSP",
       "prompt": "Añades `Content-Security-Policy: script-src 'self'`. ¿Qué hace?",
-      "why": "`script-src 'self'` le dice al navegador que solo ejecute scripts cargados desde tu propio origen, así que se bloquean los `<script>` inline, los handlers `onerror=` y los scripts de terceros; limita el daño cuando se cuela un fallo de XSS. **No escapa la entrada:** CSP nunca toca tus datos. **No arregla el bug:** la inyección sigue ahí, CSP solo impide que se ejecute. **No frena CSRF:** CSRF no necesita ningún script en tu página.",
+      "why": "`script-src 'self'` le dice al navegador que solo ejecute scripts cargados desde tu propio origen, así que se bloquean los `<script>` inline, los handlers `onerror=` y los scripts de terceros; limita el daño cuando se cuela un fallo de XSS. **No escapa la entrada:** CSP nunca toca tus datos. **No arregla el bug:** la inyección sigue ahí, CSP solo impide que se ejecute. **No frena CSRF:** CSRF no necesita ningún script en tu página. Las allowlists como `'self'` se pueden saltar con endpoints JSONP o archivos subidos a tu propio origen, así que las CSP estrictas modernas usan nonces por respuesta o hashes con `'strict-dynamic'`.",
       "options": [
         "Bloquea los scripts inline y los de otros orígenes, así que un `<script>` inyectado normalmente no se ejecutará",
         "Escapa la entrada del usuario automáticamente",
@@ -106,7 +106,7 @@
     "sec-q7": {
       "title": "¿Quién está expuesto a CSRF?",
       "prompt": "¿Qué aplicaciones están abiertas a CSRF si no tienen ninguna otra protección?",
-      "why": "CSRF funciona porque el navegador adjunta las cookies automáticamente, incluso a peticiones iniciadas desde evil.com, así que cualquier autenticación basada en cookies está expuesta, tanto si la cookie guarda un id de sesión como un JWT. **No Bearer en cabecera desde memoria:** el navegador nunca añade por sí solo una cabecera Authorization, así que una petición entre sitios (cross-site) falsificada llega sin autenticar. **No cualquier app con CORS:** CORS controla la lectura de respuestas; ni causa ni evita CSRF.",
+      "why": "CSRF funciona porque el navegador adjunta las cookies automáticamente, incluso a peticiones iniciadas desde evil.com, así que cualquier autenticación basada en cookies está expuesta, tanto si la cookie guarda un id de sesión como un JWT. **No Bearer en cabecera desde memoria:** el navegador nunca añade por sí solo una cabecera Authorization, así que una petición entre sitios (cross-site) falsificada llega sin autenticar. **No cualquier app con CORS:** CORS controla la lectura de respuestas; ni causa ni evita CSRF. Chrome trata hoy las cookies sin atributo `SameSite` como `Lax`, lo que bloquea la mayoría de los POST entre sitios, pero no todos los navegadores lo hacen por defecto y `Lax` sigue enviando cookies en navegaciones GET de nivel superior, así que define `SameSite` explícitamente y mantén un token CSRF para los cambios de estado.",
       "options": [
         "Id de sesión en una cookie",
         "JWT guardado en una cookie",
@@ -117,10 +117,10 @@
     "sec-q8": {
       "title": "CORS no es protección contra CSRF",
       "prompt": "\"Hemos puesto una política CORS estricta, así que estamos a salvo de CSRF.\" ¿Por qué es incorrecto?",
-      "why": "CORS decide si un script de otro origen puede LEER la respuesta; un ataque CSRF solo necesita que la petición se ENVÍE con la cookie, y los envíos de formularios o los GET de `<img>` salen sin ninguna comprobación de CORS. **No solo en Chrome:** todos los navegadores modernos aplican CORS. **No solo GET:** CORS se aplica a todos los métodos, simplemente no impide que se envíen las peticiones simples. **No «es correcto»:** el cambio de estado ocurre aunque evil.com no pueda leer la respuesta. Usa cookies SameSite más un token CSRF.",
+      "why": "CORS decide si un script de otro origen puede LEER la respuesta; un ataque CSRF solo necesita que la petición se ENVÍE con la cookie, y los envíos de formularios o los GET de `<img>` salen sin ninguna comprobación de CORS. **No hay preflight para cada POST:** las peticiones simples (cuerpos form-encoded, multipart o `text/plain`) salen sin él, y un envío de formulario nunca está sujeto a CORS. **No solo GET:** CORS se aplica a todos los métodos, simplemente no impide que se envíen las peticiones simples. **No «es correcto»:** el cambio de estado ocurre aunque evil.com no pueda leer la respuesta. Usa cookies SameSite más un token CSRF.",
       "options": [
         "CORS controla quién puede LEER la respuesta; un ataque CSRF solo necesita que la petición se ENVÍE",
-        "CORS solo funciona en Chrome",
+        "Un preflight de CORS bloquea cualquier POST entre sitios antes de enviarse",
         "CORS solo se aplica a las peticiones GET",
         "No es incorrecto: un CORS estricto bloquea CSRF"
       ]
@@ -139,17 +139,17 @@
     "sec-f3": {
       "title": "El paquete de cabeceras",
       "front": "Nombra las cinco cabeceras de seguridad que añadirías a todas las respuestas y qué hace cada una.",
-      "back": "- **Content-Security-Policy**: qué scripts, estilos y frames pueden cargarse (`frame-ancestors 'none'` también frena el clickjacking)\n- **X-Content-Type-Options: nosniff**: el navegador se fía del Content-Type declarado en lugar de adivinarlo\n- **Strict-Transport-Security**: usar siempre HTTPS en este sitio (y sus subdominios), sin degradación a HTTP\n- **Referrer-Policy: strict-origin-when-cross-origin**: envía solo el origen a otros sitios, no la URL completa\n- **Permissions-Policy: camera=(), microphone=(), geolocation=()**: desactiva las APIs de dispositivo que no uses"
+      "back": "- **Content-Security-Policy**: qué scripts, estilos y frames pueden cargarse (`frame-ancestors 'none'` también frena el clickjacking)\n- **X-Content-Type-Options: nosniff**: el navegador se fía del Content-Type declarado en lugar de adivinarlo\n- **Strict-Transport-Security**: usar siempre HTTPS en este sitio, sin degradación a HTTP (añade `includeSubDomains` para cubrir los subdominios)\n- **Referrer-Policy: strict-origin-when-cross-origin**: envía solo el origen a otros sitios, no la URL completa\n- **Permissions-Policy: camera=(), microphone=(), geolocation=()**: desactiva las APIs de dispositivo que no uses"
     },
     "sec-q10": {
       "title": "Por qué SSRF es peligroso",
       "prompt": "Tu servidor ejecuta `await fetch(req.body.url)` para previsualizar enlaces. ¿Por qué es peligroso?",
-      "why": "Con SSRF tu servidor se convierte en el proxy del atacante dentro de tu red: puede llegar a servicios internos y al endpoint de metadatos de la nube (`169.254.169.254`), que puede entregar credenciales. **No cargas de página más lentas:** es un problema de rendimiento, no una vulnerabilidad. **No las cookies de los usuarios:** un fetch del servidor no lleva las cookies de los navegadores. **No solo Windows:** es independiente del sistema operativo. Se arregla con una allowlist de hosts y bloqueando rangos privados y localhost (tras la resolución DNS).",
+      "why": "Con SSRF tu servidor se convierte en el proxy del atacante dentro de tu red: puede llegar a servicios internos y al endpoint de metadatos de la nube (`169.254.169.254`), que puede entregar credenciales. **No cargas de página más lentas:** es un problema de rendimiento, no una vulnerabilidad. **No las cookies de los usuarios:** un fetch del servidor no lleva las cookies de los navegadores. **No ejecutar JavaScript en los navegadores:** eso es XSS; SSRF abusa de la posición del servidor dentro de tu red. Se arregla con una allowlist de hosts y bloqueando rangos privados y localhost (tras la resolución DNS).",
       "options": [
         "El servidor puede llegar a servicios internos (bases de datos, metadatos de la nube en `169.254.169.254`) a los que el atacante no puede acceder directamente",
         "Hace que la página cargue más lenta",
         "El atacante puede leer las cookies de tus usuarios",
-        "Solo importa si el servidor corre en Windows"
+        "El atacante puede ejecutar JavaScript en los navegadores de tus usuarios"
       ]
     },
     "sec-c2": {

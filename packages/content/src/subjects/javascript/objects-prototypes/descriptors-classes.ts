@@ -82,7 +82,7 @@ console.log(target.c, 'c' in proxy);`,
   {
     kind: 'output',
     id: 'ob-5',
-    title: 'Static methods are not on instances',
+    title: 'Calling a static method on an instance',
     code: `class Chameleon {
   static colorChange(newColor) {
     this.newColor = newColor;
@@ -120,7 +120,7 @@ console.log(Machine.hasWater(m), Machine.hasWater({}));`,
   {
     kind: 'output',
     id: 'ob-7',
-    title: 'Object.assign is shallow',
+    title: 'Object.assign, then mutate the source',
     code: `const obj1 = { a: 5, b: { c: 6 } };
 const obj2 = Object.assign({}, obj1);
 const obj3 = { obj1 };

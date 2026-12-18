@@ -6,6 +6,7 @@ import { Redirect } from '@fe-grind/ui/lib/Redirect';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
+import { track } from '../../analytics';
 import { useContentText } from '../../content/useContentText';
 import { useFullEntry } from '../../content/useSubject';
 import { useRouter } from '../../i18n/navigation';
@@ -31,13 +32,18 @@ export function QuestionPage() {
   const session = useSession();
   const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const viewed = useRef('');
 
   // A new question is a new "page": start at the top and move focus to its title so
   // screen reader and keyboard users land on the question, not wherever focus was.
   useEffect(() => {
     window.scrollTo(0, 0);
     headingRef.current?.focus({ preventScroll: true });
-  }, [key]);
+    // The ref keeps StrictMode's double effect run from counting one view twice.
+    if (!entry || viewed.current === key) return;
+    viewed.current = key;
+    track('question_viewed', { question_key: key, subject: entry.subject.slug, kind: entry.q.kind });
+  }, [key, entry]);
 
   if (!entry) return <Redirect to="/" />;
 

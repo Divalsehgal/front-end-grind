@@ -50,7 +50,7 @@
     "q-ts-10": {
       "title": "Enums frente a uniones",
       "prompt": "¿Por qué muchos equipos prefieren `type Status = \"idle\" | \"loading\"` (o un objeto `as const`) a `enum Status`?",
-      "why": "Una unión de literales de string se borra al compilar (cero código en tiempo de ejecución) y acepta strings normales, mientras que un `enum` emite un objeto en tiempo de ejecución, no funciona con el modo de solo sintaxis borrable (el type stripping integrado de Node, `--erasableSyntaxOnly`) y los enums numéricos aceptan cualquier `number`. **No «están obsoletos»:** los enums siguen soportados. **No «más rápidos en ejecución»:** ambos comparan strings o números; la diferencia está en el código emitido. **No «no se pueden usar en switch»:** los enums funcionan bien en switch. Un objeto constante más `typeof obj[keyof typeof obj]` te da un valor y un tipo.",
+      "why": "Una unión de literales de string se borra al compilar (cero código en tiempo de ejecución) y acepta strings normales, mientras que un `enum` emite un objeto en tiempo de ejecución, no funciona con el modo de solo sintaxis borrable (el type stripping integrado de Node, `--erasableSyntaxOnly`) y los enums numéricos aceptan cualquier valor de tipo `number` (desde TS 5.0 solo se rechazan literales fuera de rango como `99`). **No «están obsoletos»:** los enums siguen soportados. **No «más rápidos en ejecución»:** ambos comparan strings o números; la diferencia está en el código emitido. **No «no se pueden usar en switch»:** los enums funcionan bien en switch. Un objeto constante más `typeof obj[keyof typeof obj]` te da un valor y un tipo.",
       "options": [
         "Las uniones se borran al compilar (cero código en ejecución) y funcionan con strings normales; los enums emiten objetos en ejecución, y los enums numéricos aceptan cualquier valor de tipo `number`",
         "Los enums están obsoletos en TypeScript 5",
@@ -263,7 +263,7 @@
     "tsr-q1": {
       "title": "React.FC y children",
       "prompt": "Con los tipos de React 18+, ¿compila `<Card title=\"x\">hi</Card>`?",
-      "why": "Desde `@types/react` 18, `FC<P>` es simplemente `(props: P) => ReactNode`, así que pasar children a un componente cuyas props no los declaran es un error; añade `children: React.ReactNode` (o envuelve con `PropsWithChildren<P>`) cuando el componente de verdad los renderice. **No «FC siempre incluye children implícitamente»:** así eran los tipos de React 17, y se quitó porque dejaba que los componentes aceptaran en silencio children que ignoraban. **No tipado como any:** no existe ningún `children` implícito. **No «nunca reciben children»:** pueden, en cuanto `children` está en el tipo de las props.",
+      "why": "Desde `@types/react` 18, `FC<P>` ya no envuelve `P` en `PropsWithChildren`, así que pasar children a un componente cuyas props no los declaran es un error; añade `children: React.ReactNode` (o envuelve con `PropsWithChildren<P>`) cuando el componente de verdad los renderice. **No «FC siempre incluye children implícitamente»:** así eran los tipos de React 17, y se quitó porque dejaba que los componentes aceptaran en silencio children que ignoraban. **No tipado como any:** no existe ningún `children` implícito. **No «nunca reciben children»:** pueden, en cuanto `children` está en el tipo de las props.",
       "options": [
         "No: `FC` ya no añade `children`; declara `children: React.ReactNode` (o usa `PropsWithChildren<P>`)",
         "Sí: `FC` siempre incluye `children` implícitamente",

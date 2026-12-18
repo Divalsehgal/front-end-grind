@@ -90,7 +90,7 @@
     },
     "subarray-sum": {
       "title": "Subarray con una suma dada (se permiten negativos)",
-      "prompt": "Devuelve el primer subarray contiguo cuya suma sea `target`. Los números pueden ser negativos, así que una ventana deslizante falla. Probar cada inicio es O(n²) y vale; extra: sumas de prefijos + un hash map lo dejan en O(n)."
+      "prompt": "Devuelve el primer subarray contiguo cuya suma sea `target` (el que termina antes). Los números pueden ser negativos, así que una ventana deslizante falla. Probar cada final con cada inicio es O(n²) y vale; extra: sumas de prefijos + un hash map lo dejan en O(n)."
     },
     "string-basics": {
       "title": "Capitalización de títulos (title case), MCD de cadenas, permutación de palíndromo",

@@ -35,7 +35,7 @@ export const browserTopic: Topic = {
     {
       kind: 'quiz',
       id: 'q-dom-3',
-      title: 'Layout thrashing',
+      title: 'Layout thrashing: why is this loop slow?',
       prompt: 'Why is this slow?',
       code: `for (const el of items) {
   el.style.height = el.offsetHeight + 10 + 'px';
@@ -66,7 +66,7 @@ export const browserTopic: Topic = {
     {
       kind: 'quiz',
       id: 'q-dom-5',
-      title: 'XSS',
+      title: 'XSS: showing a user comment safely',
       prompt: 'Which is the safest way to show a user-supplied comment?',
       options: ['`element.textContent = comment`', '`element.innerHTML = comment`', '`document.write(comment)`', '`element.outerHTML = comment`'],
       answer: 0,
@@ -75,7 +75,7 @@ export const browserTopic: Topic = {
     {
       kind: 'quiz',
       id: 'q-dom-6',
-      title: 'localStorage',
+      title: 'Auth tokens in localStorage?',
       prompt: 'Why is `localStorage` a poor place for an auth token?',
       options: [
         'Any script on the page (including an XSS payload) can read it; an httpOnly cookie cannot be read by JS',
@@ -139,7 +139,7 @@ export const browserTopic: Topic = {
         '`activate`: delete old caches from previous versions',
         '`fetch`: intercept requests and answer with `event.respondWith(...)`',
       ],
-      why: 'A new worker waits until no tab uses the old one (or calls `skipWaiting()` / `clients.claim()`). Service workers need HTTPS (localhost is exempt) and only control pages within their scope.',
+      why: 'An updated worker waits until no tab uses the old one, unless it calls `skipWaiting()`; on a first visit, the page that registered it is not controlled until a reload or `clients.claim()`. Service workers need HTTPS (localhost is exempt) and only control pages within their scope.',
     },
     {
       kind: 'flashcard',

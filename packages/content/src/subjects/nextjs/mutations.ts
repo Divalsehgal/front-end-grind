@@ -42,12 +42,12 @@ export async function POST(req: Request) {
   const { tag, secret } = await req.json();
   if (secret !== process.env.REVALIDATION_SECRET) return Response.json({ error: 'Invalid secret' }, { status: 401 });
   if (!tag) return Response.json({ error: 'tag is required' }, { status: 400 });
-  revalidateTag(tag);
+  revalidateTag(tag, 'max');
   return Response.json({ revalidated: true });
 }
 \`\`\`
 
-Prefer sending the secret in a header, and compare it in constant time. Use granular tags (\`product-123\`).`,
+Next 16 requires the second argument: \`'max'\` marks entries stale so the next visit refreshes them in the background; pass \`{ expire: 0 }\` if the very next request must be fresh. Prefer sending the secret in a header, and compare it in constant time. Use granular tags (\`product-123\`).`,
     },
     {
       kind: 'flashcard',

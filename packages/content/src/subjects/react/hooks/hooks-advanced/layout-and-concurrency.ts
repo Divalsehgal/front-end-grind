@@ -45,7 +45,7 @@ export const layoutAndConcurrencyQuestions: Question[] = [
   return <div ref={ref} style={{ marginTop: top }}>box</div>;
 }`,
     options: [
-      '`useLayoutEffect` runs synchronously after DOM mutations but before the browser paints, preventing a visible flicker when adjusting layout based on measured DOM size',
+      'It runs after DOM mutations but before paint, so the measured position never flickers',
       "`useLayoutEffect` runs before render, so it's faster",
       'There is no difference — this is purely stylistic',
       '`useLayoutEffect` is required whenever `useRef` is used',
@@ -70,20 +70,15 @@ export const layoutAndConcurrencyQuestions: Question[] = [
   console.log('render', count);
   return <div>{count}</div>;
 }`,
-    options: [
-      '`render 0`, `render 1` — user never sees `0` painted (layout effect updates before paint)',
-      '`render 0` only — user sees `0` on screen',
-      'Infinite loop of renders',
-      '`render 1` only',
-    ],
+    options: ['`render 0`, `render 1`; `0` is never painted', '`render 0` only; the user sees `0`', 'Infinite loop of renders', '`render 1` only'],
     answer: 0,
     why: "The update scheduled in `useLayoutEffect` is processed synchronously before the browser paints, so `render 0` and `render 1` both log but only `1` ever reaches the screen. **Not 'render 0 only, user sees 0':** that describes `useEffect`, which runs after paint. **Not an infinite loop:** the `count === 0` guard stops after one update. **Not 'render 1 only':** the initial render with 0 still runs.",
   },
   {
     kind: 'quiz',
     id: 'h-41',
-    title: 'What useTransition returns',
-    prompt: 'What does `useTransition()` return, and what is the correct destructuring order shown above?',
+    title: 'What startTransition really does',
+    prompt: 'What do `isPending` and `startTransition` actually do here?',
     code: `function App() {
   const [isPending, startTransition] = useTransition();
   const [tab, setTab] = useState('home');
@@ -102,13 +97,13 @@ export const layoutAndConcurrencyQuestions: Question[] = [
   );
 }`,
     options: [
-      '`[isPending, startTransition]` — a boolean pending flag and a function to mark updates as non-urgent',
-      '`[startTransition, isPending]` — reversed order',
-      '`{ isPending, startTransition }` — an object, not an array',
-      '`[isPending]` only — `startTransition` must be imported separately',
+      '`startTransition` marks `setTab` as a non-urgent, interruptible update; `isPending` is true while that render is in progress',
+      '`startTransition` delays `setTab` with a short timer, like a debounce; `isPending` is true until the timer fires',
+      '`startTransition` applies `setTab` synchronously before paint; `isPending` is true only during that render',
+      '`startTransition` fetches the data for the new tab; `isPending` is true until the request finishes',
     ],
     answer: 0,
-    why: '`useTransition()` returns an array `[isPending, startTransition]`: a boolean that is true while a transition is rendering, and a function that marks the updates inside it as non-urgent. **Not reversed:** the flag comes first. **Not an object:** like `useState`, it returns a tuple. **Not isPending only:** `startTransition` is in the tuple (a standalone `startTransition` export also exists, but it has no pending flag).',
+    why: '`useTransition()` returns `[isPending, startTransition]`: updates inside `startTransition` get a lower priority, so urgent updates (typing, clicks) can interrupt them, and `isPending` is true until the transition render commits. **Not a timer or debounce:** there is no delay; React starts the render right away and only yields if something urgent arrives. **Not synchronous before paint:** that describes `useLayoutEffect` updates, the opposite of a transition. **Not a data fetch:** it only schedules state updates; in React 19 an async function inside it keeps `isPending` true while it awaits, but you still do the fetching yourself.',
   },
   {
     kind: 'quiz',
@@ -125,7 +120,7 @@ export const layoutAndConcurrencyQuestions: Question[] = [
 }`,
     options: [
       'Skip re-rendering `List` entirely until typing stops',
-      'Render with the latest `query` immediately for urgent updates elsewhere, while `deferredQuery` may lag behind and "catch up" in a lower-priority render, letting React keep the input responsive',
+      'Let `deferredQuery` lag behind `query` and catch up in a lower-priority, interruptible render',
       'Debounce the `query` value using a fixed timer (e.g., 300ms)',
       'Force synchronous rendering of `List` on every keystroke',
     ],
@@ -152,7 +147,7 @@ export const layoutAndConcurrencyQuestions: Question[] = [
   return <button onClick={handleClick}>{count}</button>;
 }`,
     options: [
-      'First call is urgent (synchronous priority), second is non-urgent; final displayed value is still `count + 2` after transition settles',
+      'First is urgent, second is a transition; both apply, so it ends at `count + 2`',
       "Both calls are treated identically because they're in the same event handler",
       'Only the `startTransition` call updates state; the first call is ignored',
       '`startTransition` blocks the first update until it completes',
@@ -178,7 +173,7 @@ export const layoutAndConcurrencyQuestions: Question[] = [
 }`,
     options: [
       'It guarantees `ExpensiveList` never re-renders',
-      "It keeps the `<input>` responsive to typing by letting the expensive list's re-render lag behind and be interrupted, rather than blocking the keystroke-driven update",
+      'Typing stays responsive because the list re-renders later, in an interruptible pass',
       "It automatically caches `ExpensiveList`'s previous outputs",
       'It converts `ExpensiveList` into a Server Component',
     ],

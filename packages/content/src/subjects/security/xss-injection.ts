@@ -49,7 +49,7 @@ export const xssInjection: Topic = {
         'Stops CSRF attacks',
       ],
       answer: 0,
-      why: "`script-src 'self'` tells the browser to run only scripts loaded from your own origin, so inline `<script>`, `onerror=` handlers and third-party scripts are blocked; it limits the damage when an XSS bug slips through. **Not escapes input:** CSP never touches your data. **Not fixes the bug:** the injection is still there, CSP just stops it executing. **Not stops CSRF:** CSRF needs no script on your page at all.",
+      why: "`script-src 'self'` tells the browser to run only scripts loaded from your own origin, so inline `<script>`, `onerror=` handlers and third-party scripts are blocked; it limits the damage when an XSS bug slips through. **Not escapes input:** CSP never touches your data. **Not fixes the bug:** the injection is still there, CSP just stops it executing. **Not stops CSRF:** CSRF needs no script on your page at all. Allowlists like `'self'` can be bypassed through JSONP endpoints or user uploads on your own origin, so modern strict CSPs use per-response nonces or hashes with `'strict-dynamic'` instead.",
     },
     {
       kind: 'code',

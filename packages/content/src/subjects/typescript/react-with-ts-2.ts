@@ -4,7 +4,7 @@ export const reactTsQuestions2: Question[] = [
   {
     kind: 'quiz',
     id: 'tsr-q8',
-    title: 'Mutually exclusive props need never',
+    title: "Can a plain union forbid two 'exclusive' props together?",
     difficulty: 'hard',
     prompt: 'Without any `?: never` members, does this compile?',
     code: `type SignProps =
@@ -25,7 +25,7 @@ const p: SignProps = { value: 1, isPositive: true, zero: true };`,
   {
     kind: 'quiz',
     id: 'tsr-q9',
-    title: 'Generic List infers T from items',
+    title: 'What type does a generic List infer for item?',
     difficulty: 'easy',
     prompt: 'What is the type of `item` inside `onClick`?',
     code: `type ListProps<T> = { items: T[]; onClick: (item: T) => void };

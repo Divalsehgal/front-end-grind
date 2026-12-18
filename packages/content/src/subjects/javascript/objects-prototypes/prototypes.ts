@@ -24,7 +24,7 @@ console.log(dog.speak(), cat.speak(), dog instanceof Animal, cat instanceof Anim
   {
     kind: 'output',
     id: 'pr-2',
-    title: 'MUTATING the prototype instead',
+    title: 'Mutating a prototype after instances exist',
     code: `function Animal(name) {
   this.name = name;
 }
@@ -41,7 +41,7 @@ console.log(dog.speak(), Object.hasOwn(dog, 'speak'), 'speak' in dog);`,
   {
     kind: 'output',
     id: 'pr-3',
-    title: 'Own property shadows the prototype',
+    title: 'Delete a shadowing property twice',
     code: `const proto = {
   greet() {
     return 'proto';
@@ -59,7 +59,7 @@ console.log(obj.greet());`,
   {
     kind: 'output',
     id: 'pr-4',
-    title: 'Array on the prototype is shared',
+    title: 'An array on the prototype: push vs assign',
     code: `function Team() {}
 Team.prototype.members = [];
 const t1 = new Team();
@@ -72,7 +72,7 @@ console.log(t1.members, t2.members, new Team().members);`,
   {
     kind: 'output',
     id: 'pr-5',
-    title: 'Constructor that returns something',
+    title: 'What does new return when the constructor returns a value?',
     code: `function A() {
   this.x = 1;
   return { x: 2 };

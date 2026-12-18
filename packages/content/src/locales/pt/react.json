@@ -35,8 +35,8 @@
       "options": ["0", "1", "3", "4"]
     },
     "h-5": {
-      "title": "setState dentro de setTimeout (React 18)",
-      "prompt": "Clique uma vez e espere. O que o botão mostra no final, e as duas chamadas `setCount` dentro do `setTimeout` são agrupadas em um único re-render (React 18)?",
+      "title": "setState dentro de setTimeout (React 18+)",
+      "prompt": "Clique uma vez e espere. O que o botão mostra no final, e as duas chamadas `setCount` dentro do `setTimeout` são agrupadas em um único re-render (React 18+)?",
       "why": "O React 18 agrupa atualizações em qualquer lugar (timeouts, promises, handlers nativos), então as duas chamadas produzem um render, e ambas leem o mesmo `count` obsoleto (0) do render do clique, então o resultado é `1`. **Não 2:** nenhuma das chamadas é uma atualização funcional. **Não \"dois renders separados\":** esse era o comportamento do React 17 fora dos event handlers do React.",
       "options": ["`2`, agrupadas em um render", "`1`, agrupadas em um render", "`2`, dois renders separados", "`1`, dois renders separados"]
     },
@@ -189,7 +189,7 @@
     "h-26": {
       "title": "React.memo sem useCallback",
       "prompt": "Clicando no botão do contador 3 vezes, quantas vezes `'Child rendered'` é logado (incluindo a montagem)?",
-      "why": "`React.memo` faz uma comparação rasa (shallow) das props, mas `handleClick` é uma função nova a cada render de `Parent`, então `onClick` sempre difere e `MemoChild` re-renderiza todas as vezes: 1 + 3 = 4. **Não 1:** isso exigiria um `onClick` estável (`useCallback`). **Não 3:** o render da montagem também loga. **Não 0:** o memo nunca pula o primeiro render.",
+      "why": "`React.memo` faz uma comparação rasa (shallow) das props, mas `handleClick` é uma função nova a cada render de `Parent`, então `onClick` sempre difere e `MemoChild` re-renderiza todas as vezes: 1 + 3 = 4. **Não 1:** isso exigiria um `onClick` estável (`useCallback`). **Não 3:** o render da montagem também loga. **Não 0:** o memo nunca pula o primeiro render. Com o React Compiler ativado, o compilador memoiza `handleClick` para você e o filho imprime só uma vez.",
       "options": ["1", "4", "3", "0, porque `MemoChild` nunca renderiza"]
     },
     "h-27": {
@@ -307,14 +307,14 @@
       ]
     },
     "h-41": {
-      "title": "O que useTransition retorna",
-      "prompt": "O que `useTransition()` retorna, e qual é a ordem correta de desestruturação mostrada acima?",
-      "why": "`useTransition()` retorna um array `[isPending, startTransition]`: um booleano que é true enquanto uma transition está renderizando, e uma função que marca as atualizações dentro dela como não urgentes. **Não invertido:** a flag vem primeiro. **Não um objeto:** assim como `useState`, retorna uma tupla. **Não só isPending:** `startTransition` está na tupla (existe também um export `startTransition` independente, mas sem flag de pending).",
+      "title": "O que startTransition realmente faz",
+      "prompt": "O que `isPending` e `startTransition` realmente fazem aqui?",
+      "why": "`useTransition()` retorna `[isPending, startTransition]`: as atualizações dentro de `startTransition` recebem prioridade menor, então as urgentes (digitação, cliques) podem interrompê-las, e `isPending` é true até o render da transição ser commitado. **Não é um timer nem debounce:** não há atraso; o React começa o render na hora e só cede se algo urgente chegar. **Não é síncrono antes da pintura:** isso descreve atualizações no `useLayoutEffect`, o oposto de uma transição. **Não busca dados:** só agenda atualizações de estado; no React 19 uma função async dentro dele mantém `isPending` true enquanto aguarda, mas o fetch é você quem faz.",
       "options": [
-        "`[isPending, startTransition]` — uma flag booleana de pending e uma função para marcar atualizações como não urgentes",
-        "`[startTransition, isPending]` — ordem invertida",
-        "`{ isPending, startTransition }` — um objeto, não um array",
-        "Apenas `[isPending]` — `startTransition` precisa ser importado separadamente"
+        "`startTransition` marca `setTab` como uma atualização não urgente e interrompível; `isPending` é true enquanto esse render está em andamento",
+        "`startTransition` atrasa `setTab` com um timer curto, como um debounce; `isPending` é true até o timer disparar",
+        "`startTransition` aplica `setTab` de forma síncrona antes da pintura; `isPending` é true só durante esse render",
+        "`startTransition` busca os dados da nova aba; `isPending` é true até a requisição terminar"
       ]
     },
     "h-42": {
@@ -462,7 +462,7 @@
     "r-q2": {
       "title": "Quando o useCallback ajuda",
       "prompt": "Quando envolver um handler em `useCallback` realmente evita trabalho?",
-      "why": "`useCallback` apenas mantém a mesma referência de função, o que só ajuda quando algo compara referências: as props de um filho com `React.memo` ou o array de dependências de um effect/memo. **Não \"sempre mais rápido\":** fora isso ele é trabalho e memória extras a cada render. **Não \"só handlers de DOM\":** elementos do DOM não ligam para a identidade do handler. **Não \"sem props\":** irrelevante; o que importa é quem recebe a função. `useCallback(fn, deps)` equivale a `useMemo(() => fn, deps)`.",
+      "why": "`useCallback` apenas mantém a mesma referência de função, o que só ajuda quando algo compara referências: as props de um filho com `React.memo` ou o array de dependências de um effect/memo. **Não \"sempre mais rápido\":** fora isso ele é trabalho e memória extras a cada render. **Não \"só handlers de DOM\":** elementos do DOM não ligam para a identidade do handler. **Não \"sem props\":** irrelevante; o que importa é quem recebe a função. `useCallback(fn, deps)` equivale a `useMemo(() => fn, deps)`. Com o React Compiler ativado, componentes e callbacks são memoizados automaticamente, então o `useCallback` manual fica principalmente para o código que o compilador ignora.",
       "options": [
         "Quando ele é passado para um filho com `React.memo`, ou usado em um array de dependências",
         "Sempre: ele deixa todo render mais rápido",

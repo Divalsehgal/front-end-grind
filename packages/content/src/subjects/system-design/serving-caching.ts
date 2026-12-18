@@ -186,8 +186,8 @@ On a deploy, stale edge copies of unhashed URLs (like the HTML) must be dropped:
     {
       kind: 'order',
       id: 'dl-o2',
-      title: "This app's build pipeline",
-      prompt: 'Order the steps of `npm run build` in this app.',
+      title: 'A prerendering Vite build, step by step',
+      prompt: 'Order the steps of `npm run build` for a Vite + React app that prerenders every route to static HTML.',
       items: [
         'Type-check the project (`tsc -b`)',
         'Client build (`vite build`): bundle, minify, split chunks, content-hash file names, write a manifest',

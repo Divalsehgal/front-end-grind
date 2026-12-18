@@ -18,6 +18,10 @@ describe('llms.txt', () => {
   it('links every subject page', () => {
     for (const s of SUBJECTS) expect(txt).toContain(`(${SITE_URL}s/${s.slug}/)`);
   });
+
+  it('links every topic to its anchor on the subject page', () => {
+    for (const s of SUBJECTS) for (const t of s.topics) expect(txt).toContain(`(${SITE_URL}s/${s.slug}/#topic-${t.slug})`);
+  });
 });
 
 describe('llms-full.txt', () => {

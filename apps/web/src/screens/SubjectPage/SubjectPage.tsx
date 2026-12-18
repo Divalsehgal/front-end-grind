@@ -58,7 +58,7 @@ export function SubjectPage() {
         description={
           <>
             <p>
-              {inline(ct.blurb(subject))} {subjectIntro(local, tr)}
+              {subjectIntro(local, tr)} {inline(ct.blurb(subject))}
             </p>
             <p className="mt-2 text-sm">{t('solved', { solved, total: entries.length })}</p>
           </>
