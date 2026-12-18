@@ -27,8 +27,8 @@
       "prompt": "Qual situação pede o padrão Builder?",
       "why": "O Builder (Construtor) substitui construtores telescópicos (`new Query(a, b, undefined, undefined, c)`) por passos encadeados legíveis e um `build()` final que pode validar; pense nos query builders do Knex/Prisma e nos builders de dados de teste. **Não é ter exatamente uma instância:** isso é Singleton. **Não é interfaces incompatíveis:** isso é Adapter. **Não é reagir a mudanças:** isso é Observer.",
       "options": [
-        "Um objeto com muitas partes opcionais, montado passo a passo e validado no final (queries, requisições HTTP, fixtures de teste)",
-        "Você precisa de exatamente uma instância em todo o app",
+        "Um objeto com muitas partes opcionais, montado passo a passo",
+        "Você precisa de exatamente uma instância compartilhada no app todo",
         "Duas interfaces incompatíveis precisam funcionar juntas",
         "Vários objetos precisam reagir quando um deles muda"
       ]
@@ -92,10 +92,10 @@
       "prompt": "Como adicionar um novo estilo de botão sem editar os detalhes internos do componente `Button` toda vez?",
       "why": "Aberto/Fechado (Open/Closed) significa aberto para extensão, fechado para modificação: um mapa de configuração de variantes ou composição (`icon`, `children`, `className`) permite plugar novos estilos sem mexer em internals já testados. **Não é mais um branch if:** isso é modificação toda vez. **Não é copiar e colar um PurpleButton:** duplica lógica que vai divergir. **Não é !important global:** ignora o componente e quebra a cascata para todo mundo.",
       "options": [
-        "Aceitar uma `variant` de um mapa de configuração, ou composição (`icon`, `children`, `className`), para que novos comportamentos se encaixem de fora",
-        "Adicionar mais um branch `if (props.isPurple)`",
-        "Copiar e colar o Button em PurpleButton",
-        "Usar !important em uma folha de estilos global"
+        "Um mapa de config de `variant` ou composição, estendido por fora",
+        "Adicionar outro branch `if (props.isPurple)` dentro do Button",
+        "Copiar e colar o Button num novo componente PurpleButton",
+        "Sobrescrever os estilos com `!important` numa folha global"
       ]
     },
     "pr-q3": {
@@ -114,10 +114,10 @@
       "prompt": "Qual destes é inversão de dependência?",
       "why": "Em B, a lógica de alto nível recebe sua dependência (`api`) como parâmetro, então depende de uma abstração que pode ser trocada (fetch, axios, GraphQL) ou simulada nos testes. **Não é A:** ele fixa `fetch` e a URL no código, então a dependência é concreta e imutável. **Não são equivalentes:** só B pode ser testado sem mockar globais. **Não precisa de framework:** passar um argumento já é injeção de dependência; Context e props fazem isso no React.",
       "options": [
-        "B: o código de alto nível depende de uma abstração (`api`) que é passada de fora, então pode ser trocada ou mockada",
-        "A: ele usa a abstração fetch do navegador",
-        "Os dois são equivalentes",
-        "Nenhum; DI precisa de um framework"
+        "B: recebe a dependência `api` como parâmetro",
+        "A: usa `fetch`, que já é uma abstração",
+        "Ambos, já que os dois dependem de algum cliente HTTP",
+        "Nenhum; isso exige um contêiner de DI ou um framework"
       ]
     },
     "pr-q5": {

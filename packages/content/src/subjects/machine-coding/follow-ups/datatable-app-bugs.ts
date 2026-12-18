@@ -67,7 +67,7 @@ interface SelectOption { value: string; label: string }
   <option key={\`\${option.value}+\${index}\`} value={option.value}>{option.label}</option>
 ))}`,
     options: [
-      'The label text: an option without a value attribute uses its text, so it works only by accident',
+      'The label text, so it works only by accident',
       'undefined, so the request goes to /api/resources/undefined',
       'The index, because React passes key through as the value',
       'An empty string for every option',
@@ -130,7 +130,7 @@ useEffect(() => {
   setDisplayData(data.slice(0, itemsPerPage));
 }, [data, itemsPerPage]);`,
     options: [
-      'It is derived from props, so compute it in render (data.length); the effect adds an extra render where it is out of sync',
+      'It is derived from props: compute `data.length` in render',
       'Nothing: copying props into state with an effect is the recommended pattern',
       'It should be a ref, to avoid re-rendering',
       'It should be wrapped in useMemo',

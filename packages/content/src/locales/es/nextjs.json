@@ -25,7 +25,7 @@
       "prompt": "Necesitas mostrar la hora local del usuario sin un error de hidratación. ¿Cuál es la mejor solución?",
       "why": "Los efectos se ejecutan solo en el cliente después de la hidratación, así que renderiza un placeholder que coincida con el HTML del servidor y luego establece la hora real en `useEffect` (renderizado en dos pasadas). **No 'use server':** eso marca Server Actions, no hace que el renderizado sea solo de cliente. **No Suspense:** nada se suspende; el valor que no coincide se sigue renderizando en ambos lados. **No useMemo:** sigue ejecutándose durante el render tanto en el servidor como en el cliente, y da cadenas distintas. Alternativas: `dynamic(..., { ssr: false })`, o `suppressHydrationWarning` para un desajuste intencionado e inofensivo.",
       "options": [
-        "Renderizar primero un placeholder y luego establecer la hora en `useEffect` (renderizado en dos pasadas)",
+        "Renderizar un placeholder y luego poner la hora en `useEffect`",
         "Añadir `\"use server\"` al archivo",
         "Envolverlo en `Suspense`",
         "Llamar a `toLocaleTimeString()` dentro de `useMemo`"
@@ -35,12 +35,7 @@
       "title": "Dónde poner \"use client\"",
       "prompt": "Una tarjeta de producto es estática salvo por un botón de «me gusta». ¿Dónde debe ir `\"use client\"`?",
       "why": "Todo lo que queda bajo un límite `\"use client\"` envía JS y se hidrata, así que pon el límite en la hoja: la tarjeta sigue siendo un Server Component (cero JS) y renderiza el Client Component `LikeButton` con props serializables. **No en ProductCard:** toda la tarjeta estática se enviaría y se hidrataría por un solo botón. **No en la página:** aún más parte del árbol se convierte en JS de cliente. **No en layout.tsx:** convierte cada página en un bundle de cliente y pierde la mayoría de los beneficios de RSC.",
-      "options": [
-        "Solo en `LikeButton`, renderizado dentro de una tarjeta que es un Server Component",
-        "En `ProductCard`",
-        "En la página",
-        "En `layout.tsx`, para que todas las páginas sean interactivas"
-      ]
+      "options": ["Solo en `LikeButton`", "En `ProductCard`", "En la página", "En `layout.tsx`, para que todas las páginas sean interactivas"]
     },
     "nx-f1": {
       "title": "¿Qué es el payload RSC?",
@@ -57,7 +52,7 @@
       "prompt": "¿A qué renuncias con `dynamic(() => import('./Chart'), { ssr: false })`?",
       "why": "`ssr: false` omite el renderizado en el servidor para ese componente, así que su marcado no está en el HTML inicial: los crawlers no lo ven y se pinta solo cuando carga su JS. **No la interactividad:** es un Client Component normal una vez cargado. **No las APIs del navegador:** ser solo de cliente es justo la razón para usarlo con código de window/canvas. **No el code splitting:** `dynamic(import())` es code splitting.",
       "options": [
-        "El gráfico no está en el HTML del servidor: no hay SEO para él y esa parte se pinta más tarde",
+        "El HTML de servidor del gráfico (y su SEO)",
         "La interactividad en el cliente",
         "La posibilidad de usar APIs del navegador",
         "El code splitting"
@@ -68,7 +63,7 @@
       "prompt": "Navegas entre dos páginas que comparten un `layout.tsx` con una barra lateral que contiene un input de búsqueda. ¿Qué pasa con el texto del input?",
       "why": "Un `layout.tsx` permanece montado entre navegaciones dentro de su segmento; solo cambia el segmento de página que hay debajo, así que el estado de cliente del input sobrevive. **No «cada navegación vuelve a montar el layout»:** esa es justo la diferencia definitoria con los templates. **No «se reinicia salvo que uses template.tsx»:** al revés, `template.tsx` es lo que se vuelve a montar en cada navegación. **No una recarga completa:** la navegación del App Router es del lado del cliente.",
       "options": [
-        "Se conserva: los layouts no se vuelven a montar; solo cambia el segmento de página",
+        "Se conserva: el layout no se vuelve a montar",
         "Se reinicia: cada navegación vuelve a montar el layout",
         "Se reinicia a menos que uses `template.tsx`",
         "Se recarga todo el documento"
@@ -78,19 +73,14 @@
       "title": "Dónde debe vivir el estado de los filtros",
       "prompt": "Filtros de productos (categoría, orden, página): ¿Context o search params de la URL?",
       "why": "Los filtros cambian qué datos se muestran, así que pertenecen a la URL: se pueden compartir, sobreviven a un refresco, funcionan con atrás/adelante, son rastreables, y `page.tsx` puede leer `searchParams` en el servidor para obtener los datos filtrados. **No Context:** se pierde al refrescar y es invisible para el servidor y para los enlaces. **No localStorage:** no se puede compartir, el servidor no lo puede leer y provoca desajustes de hidratación. **No un slice de Redux:** los mismos problemas que Context con más boilerplate. Context encaja con el estado global de la app que no debería estar en la URL (carrito, autenticación).",
-      "options": [
-        "Search params de la URL: se pueden compartir, sobreviven a un refresco, funcionan con atrás/adelante, son rastreables y la página del servidor puede leerlos",
-        "Context, porque es global",
-        "localStorage",
-        "Un slice de Redux"
-      ]
+      "options": ["Search params de la URL", "Context, porque es global", "localStorage", "Un slice de Redux"]
     },
     "nx-l3": {
       "title": "Fetch en los layouts",
       "prompt": "¿Por qué evitar obtener datos que cambian con frecuencia en `layout.tsx`?",
       "why": "Los layouts persisten y no se vuelven a renderizar en la navegación de cliente dentro de su segmento, así que los datos que obtuvieron pueden quedarse obsoletos mientras las páginas hijas cambian; obtén los datos volátiles en la página o en un componente dentro de ella. **No «los layouts no pueden ser async»:** los layouts pueden ser Server Components async. **No «solo cliente»:** son Server Components por defecto. **No errores de hidratación:** los datos obsoletos no son un desajuste entre servidor y cliente.",
       "options": [
-        "Los layouts no se vuelven a renderizar en la navegación de cliente dentro de su segmento, así que los datos pueden quedar obsoletos",
+        "Los layouts no se re-renderizan al navegar",
         "Los layouts no pueden ser async",
         "Los layouts se ejecutan solo en el cliente",
         "Provoca un error de hidratación"
@@ -101,7 +91,7 @@
       "prompt": "En un Client Component, ¿cómo estableces `?category=shoes` sin perder los otros params, y cómo lo lee la página en Next 15+?",
       "why": "Copia los params actuales (`new URLSearchParams(useSearchParams())`) para que los demás filtros sobrevivan, haz `set` del que necesitas y luego `router.push` (o `replace`) a `pathname?params`; desde Next 15, la prop `searchParams` de la página es una Promise a la que haces `await`. **No window.location.search:** provoca una recarga completa de la página. **No Context:** la página del servidor no puede leer Context y la URL no se actualiza. **No router.push('?category=shoes') + lectura síncrona:** descarta los otros params, y el acceso síncrono a `searchParams` es la API anterior a la 15.",
       "options": [
-        "`const params = new URLSearchParams(useSearchParams()); params.set('category', 'shoes'); router.push(pathname + '?' + params)`; la página hace `await` de su prop `searchParams` (es una Promise en Next 15)",
+        "`new URLSearchParams(useSearchParams())`, `set` y `router.push`; la página hace `await` de `searchParams`",
         "`window.location.search = 'category=shoes'`, y la página lee `window.location`",
         "Guardarlo en Context y leerlo con `useContext` en la página",
         "`router.push('?category=shoes')`, y la página lee `props.searchParams.category` de forma síncrona"
@@ -127,7 +117,7 @@
       "title": "¿Server Action o Route Handler?",
       "prompt": "Una app móvil necesita crear pedidos a través de tu backend de Next.js. ¿Qué deberías construir?",
       "why": "Un cliente externo como una app móvil necesita un endpoint HTTP real con URL estable, métodos, códigos de estado y cabeceras, que es lo que es un Route Handler (`app/api/orders/route.ts`). **No una Server Action:** su id de endpoint se genera en cada build y está pensado para que lo llame tu propia UI de React. **No un Server Component:** renderiza UI, no puede aceptar un POST. **No un Client Component con fetch:** eso es quien llama, y aún necesita un endpoint al que llamar.",
-      "options": ["Un Route Handler (`app/api/orders/route.ts`)", "Una Server Action", "Un Server Component", "Un Client Component con fetch"]
+      "options": ["Un Route Handler", "Una Server Action", "Un Server Component", "Un Client Component con fetch"]
     },
     "nx-m2": {
       "title": "Ventajas de las Server Actions",
@@ -167,7 +157,7 @@
       "prompt": "Un administrador cambia el precio de un producto y debe verse de inmediato. ¿Cuál usas?",
       "why": "Etiqueta el fetch en caché y llama a `revalidateTag('product-123')` tras la actualización: la invalidación dirigida por eventos es instantánea y solo purga las entradas con ese tag. **No revalidate: 1:** sigue pudiendo estar obsoleto hasta un segundo, y se regenera constantemente para cada visitante. **No revalidate = 3600:** hasta una hora de datos obsoletos. **No max-age=0 en la página:** controla la caché del navegador, no el Data/Full Route Cache de Next.js que guarda el precio antiguo. Usa tags granulares. En Next 16, `revalidateTag` recibe un segundo argumento de perfil (`'max'` sirve una vez la entrada obsoleta mientras la refresca), así que desde una Server Action es mejor `updateTag('product-123')`, que la expira al instante y da read-your-own-writes.",
       "options": [
-        "Cachear el fetch con un tag (`cache: 'force-cache', next: { tags: ['product-123'] }`) y llamar a `revalidateTag('product-123')` tras la actualización",
+        "`revalidateTag('product-123')` tras la actualización",
         "Bajar `revalidate` a 1 segundo",
         "`export const revalidate = 3600`",
         "Añadir `Cache-Control: max-age=0` a la página"
@@ -178,7 +168,7 @@
       "prompt": "¿Qué hace `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`?",
       "why": "`s-maxage=60` se aplica a las cachés compartidas (CDN) durante 60 s, y `stale-while-revalidate=300` les permite servir la copia obsoleta hasta 300 s más mientras vuelven a pedirla en segundo plano, así que los usuarios nunca esperan una nueva petición. **No navegador 60 s / CDN 300 s:** los navegadores usan `max-age`, que no está definido, y 300 es la ventana de obsolescencia, no un tiempo de frescura. **No «no se cachea nada»:** `public` + `s-maxage` permiten explícitamente el cacheo. **No «el navegador revalida cada 60 s»:** s-maxage no se aplica al navegador.",
       "options": [
-        "Los CDN lo cachean 60 s; durante 300 s más pueden servir la copia obsoleta mientras la vuelven a pedir en segundo plano",
+        "Los CDN lo cachean 60 s y luego 300 s más ya obsoleto",
         "Los navegadores lo cachean 60 s y los CDN 300 s",
         "No se cachea nada; solo establece un timeout",
         "El navegador debe revalidar cada 60 s"
@@ -211,10 +201,10 @@
       "prompt": "En una página de detalle de producto, ¿qué combinación es la correcta?",
       "why": "Elige por componente según su volatilidad: la descripción cambia poco (ISR), el precio y el stock deben estar al día (no-store), las reseñas son lentas y no críticas (en streaming dentro de Suspense para que no bloqueen el primer pintado), las recomendaciones son personalizadas (en el cliente, para que el shell siga siendo cacheable). **No todo no-store:** cada petición paga el coste completo de renderizar contenido mayormente estático. **No todo ISR a 10 min:** el precio y el stock se quedan obsoletos. **No descripción en cliente, precio ISR, reseñas no-store:** cada elección está invertida respecto a lo que necesitan sus datos.",
       "options": [
-        "Descripción: ISR · Precio/stock: no-store · Reseñas: en streaming dentro de Suspense · Recomendaciones: en el cliente",
+        "Descripción: ISR · Precio: no-store · Reseñas: en streaming · Recomendaciones: en el cliente",
         "Todo: no-store, por si acaso",
         "Todo: ISR con revalidate de 10 minutos",
-        "Descripción: en el cliente · Precio: ISR · Reseñas: no-store"
+        "Descripción: en el cliente · Precio: ISR · Reseñas: no-store · Recomendaciones: ISR"
       ]
     },
     "nx-af1": {

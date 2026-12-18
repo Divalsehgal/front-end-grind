@@ -55,7 +55,7 @@
       "prompt": "Añades `Content-Security-Policy: script-src 'self'`. ¿Qué hace?",
       "why": "`script-src 'self'` le dice al navegador que solo ejecute scripts cargados desde tu propio origen, así que se bloquean los `<script>` inline, los handlers `onerror=` y los scripts de terceros; limita el daño cuando se cuela un fallo de XSS. **No escapa la entrada:** CSP nunca toca tus datos. **No arregla el bug:** la inyección sigue ahí, CSP solo impide que se ejecute. **No frena CSRF:** CSRF no necesita ningún script en tu página. Las allowlists como `'self'` se pueden saltar con endpoints JSONP o archivos subidos a tu propio origen, así que las CSP estrictas modernas usan nonces por respuesta o hashes con `'strict-dynamic'`.",
       "options": [
-        "Bloquea los scripts inline y los de otros orígenes, así que un `<script>` inyectado normalmente no se ejecutará",
+        "Bloquea scripts inline y de otros orígenes",
         "Escapa la entrada del usuario automáticamente",
         "Arregla el fallo de XSS en tu código",
         "Detiene los ataques CSRF"
@@ -70,7 +70,7 @@
       "prompt": "¿Qué configuración es la recomendada para una single-page app?",
       "why": "Un access token de vida corta en memoria desaparece al recargar y deja de servir en pocos minutos, y una cookie de refresh `HttpOnly; Secure; SameSite` no puede leerla JavaScript en absoluto, así que un payload de XSS no puede exfiltrar ninguno de los dos a largo plazo. **No ambos en localStorage:** cualquier script, XSS incluido, puede leer localStorage. **No access en localStorage y refresh en memoria:** expone un token y pierde el otro al recargar, lo peor de ambos mundos. **No una cookie longeva legible por JS:** XSS puede leerla y es válida mucho tiempo.",
       "options": [
-        "Access token de vida corta en memoria, refresh token en una cookie `HttpOnly; Secure; SameSite`",
+        "Access token en memoria, refresh token en una cookie `HttpOnly`",
         "Ambos tokens en localStorage",
         "Access token en localStorage, refresh token en memoria",
         "Un único token longevo en una cookie normal que JavaScript pueda leer"
@@ -81,7 +81,7 @@
       "prompt": "Tu access token vive solo en el estado de React. Un atacante encuentra un fallo de XSS. ¿Qué puede seguir haciendo?",
       "why": "Guardar en memoria solo evita que el token se persista o se exfiltre con facilidad; un script que se ejecuta en tu página aún puede llamar a tu API como el usuario mientras la pestaña esté abierta. **No leer la cookie HttpOnly:** HttpOnly bloquea todo acceso desde JS. **No nada:** XSS se ejecuta con la sesión del usuario dentro de la página. **No usarlo durante meses:** el access token caduca en minutos. Lo que importa es prevenir XSS; las vidas cortas limitan el daño.",
       "options": [
-        "Enviar peticiones como el usuario desde dentro de la página mientras esté abierta",
+        "Enviar peticiones como el usuario mientras la página esté abierta",
         "Leer la cookie de refresh HttpOnly",
         "Nada, porque el token no está en ningún almacenamiento",
         "Seguir usando el access token robado durante meses"
@@ -119,7 +119,7 @@
       "prompt": "\"Hemos puesto una política CORS estricta, así que estamos a salvo de CSRF.\" ¿Por qué es incorrecto?",
       "why": "CORS decide si un script de otro origen puede LEER la respuesta; un ataque CSRF solo necesita que la petición se ENVÍE con la cookie, y los envíos de formularios o los GET de `<img>` salen sin ninguna comprobación de CORS. **No hay preflight para cada POST:** las peticiones simples (cuerpos form-encoded, multipart o `text/plain`) salen sin él, y un envío de formulario nunca está sujeto a CORS. **No solo GET:** CORS se aplica a todos los métodos, simplemente no impide que se envíen las peticiones simples. **No «es correcto»:** el cambio de estado ocurre aunque evil.com no pueda leer la respuesta. Usa cookies SameSite más un token CSRF.",
       "options": [
-        "CORS controla quién puede LEER la respuesta; un ataque CSRF solo necesita que la petición se ENVÍE",
+        "CORS limita la lectura de la respuesta; CSRF solo necesita enviar la petición",
         "Un preflight de CORS bloquea cualquier POST entre sitios antes de enviarse",
         "CORS solo se aplica a las peticiones GET",
         "No es incorrecto: un CORS estricto bloquea CSRF"
@@ -130,7 +130,7 @@
       "prompt": "¿Qué cabecera impide que otro sitio cargue tu página en un iframe (clickjacking)?",
       "why": "`frame-ancestors 'none'` (o el antiguo `X-Frame-Options: DENY`) le dice al navegador que no renderice tu página dentro de ningún frame, que es justo lo que necesita el clickjacking. **No nosniff:** evita que se adivine el tipo MIME. **No HSTS:** fuerza HTTPS en visitas futuras. **No Referrer-Policy:** controla cuánta URL se filtra a otros sitios. Las cabeceras desactivan valores por defecto inseguros del navegador; no arreglan bugs.",
       "options": [
-        "`Content-Security-Policy: frame-ancestors 'none'` (o la antigua `X-Frame-Options: DENY`)",
+        "`Content-Security-Policy: frame-ancestors 'none'`",
         "`X-Content-Type-Options: nosniff`",
         "`Strict-Transport-Security: max-age=31536000`",
         "`Referrer-Policy: strict-origin-when-cross-origin`"
@@ -146,7 +146,7 @@
       "prompt": "Tu servidor ejecuta `await fetch(req.body.url)` para previsualizar enlaces. ¿Por qué es peligroso?",
       "why": "Con SSRF tu servidor se convierte en el proxy del atacante dentro de tu red: puede llegar a servicios internos y al endpoint de metadatos de la nube (`169.254.169.254`), que puede entregar credenciales. **No cargas de página más lentas:** es un problema de rendimiento, no una vulnerabilidad. **No las cookies de los usuarios:** un fetch del servidor no lleva las cookies de los navegadores. **No ejecutar JavaScript en los navegadores:** eso es XSS; SSRF abusa de la posición del servidor dentro de tu red. Se arregla con una allowlist de hosts y bloqueando rangos privados y localhost (tras la resolución DNS).",
       "options": [
-        "El servidor puede llegar a servicios internos (bases de datos, metadatos de la nube en `169.254.169.254`) a los que el atacante no puede acceder directamente",
+        "El servidor llega a servicios internos que el atacante no alcanza",
         "Hace que la página cargue más lenta",
         "El atacante puede leer las cookies de tus usuarios",
         "El atacante puede ejecutar JavaScript en los navegadores de tus usuarios"

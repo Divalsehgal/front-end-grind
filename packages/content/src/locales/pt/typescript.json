@@ -13,7 +13,7 @@
       "prompt": "O que você pode fazer com um valor do tipo `unknown` sem fazer o narrowing antes?",
       "why": "`unknown` é o tipo topo seguro (top type): qualquer coisa pode ser atribuída A ele, mas ele só pode ser atribuído a `unknown`/`any` e aceita comparações de igualdade; acessar propriedades, chamar e fazer aritmética são erros até você fazer o narrowing (`typeof`, `instanceof`, `in`, um type guard). **Não 'qualquer coisa, como any':** isso é o `any`, que desliga a checagem e vaza. **Não 'chamar, mas não ler':** chamar também é erro. **Não 'nada':** você ainda pode passá-lo onde `unknown` é esperado e compará-lo.",
       "options": [
-        "Só atribuir a unknown/any ou comparar com ===; acessar propriedades e chamar são erros",
+        "Só atribuir a unknown/any ou comparar com ===",
         "Qualquer coisa, como any",
         "Chamar, mas não ler propriedades",
         "Nada, nem mesmo passar para uma função"
@@ -30,7 +30,7 @@
       "prompt": "O que SOMENTE uma interface consegue fazer?",
       "why": "Só interfaces se mesclam: duas declarações `interface Window {}` se combinam, que é como as bibliotecas deixam você estender globais e módulos; um `type` duplicado é erro. **Não uniões:** só type aliases podem ser uniões. **Não mapped/conditional types:** também são exclusivos de type alias. **Não 'ser estendida por uma classe':** uma classe pode fazer `implements` de uma interface ou de um type alias com formato de objeto.",
       "options": [
-        "Declaration merging (duas declarações com o mesmo nome se combinam)",
+        "Mesclar duas declarações com o mesmo nome",
         "Descrever uma união como \"a\" | \"b\"",
         "Usar mapped ou conditional types",
         "Ser estendida por uma classe"
@@ -40,19 +40,14 @@
       "title": "Por que uma propriedade extra compila e a outra não?",
       "prompt": "Isto compila?",
       "why": "O TS é estrutural, então `raw` (que tem pelo menos `name: string`) é um `User` válido em (1); a checagem de propriedades em excesso só roda em object literals novos escritos diretamente na atribuição, então `password` dá erro em (2). **Não 'ambos compilam':** ignora a checagem de propriedades em excesso. **Não 'ambos dão erro':** propriedades extras em algo que não é literal são aceitas. **Não '(1) dá erro, (2) compila':** exatamente ao contrário.",
-      "options": [
-        "(1) compila, (2) dá erro (checagem de propriedades em excesso em object literals novos)",
-        "Ambos compilam",
-        "Ambos dão erro",
-        "(1) dá erro, (2) compila"
-      ]
+      "options": ["(1) compila, (2) dá erro", "Ambos compilam", "Ambos dão erro", "(1) dá erro, (2) compila"]
     },
     "q-ts-10": {
       "title": "Por que muitos times preferem uniões de strings a enums?",
       "prompt": "Por que muitos times preferem `type Status = \"idle\" | \"loading\"` (ou um objeto `as const`) a `enum Status`?",
       "why": "Uma união de string literals é apagada em tempo de compilação (zero código em runtime) e aceita strings simples, enquanto um `enum` emite um objeto em runtime, não funciona com a remoção de tipos que só apaga sintaxe (o type stripping nativo do Node, `--erasableSyntaxOnly`), e enums numéricos aceitam qualquer valor do tipo `number` (desde o TS 5.0 só literais fora do intervalo, como `99`, são rejeitados). **Não 'está obsoleto':** enums continuam suportados. **Não 'é mais rápido em runtime':** ambos comparam strings ou números; a diferença é o código emitido. **Não 'não dá para usar em switch':** enums funcionam bem em switch. Um objeto const mais `typeof obj[keyof typeof obj]` entrega um valor e um tipo.",
       "options": [
-        "Uniões são apagadas em tempo de compilação (zero código em runtime) e funcionam com strings simples; enums emitem objetos em runtime, e enums numéricos ainda aceitam qualquer valor do tipo `number`",
+        "Uniões não geram código; enums emitem objetos em runtime",
         "Enums estão obsoletos no TypeScript 5",
         "Uniões são mais rápidas em runtime",
         "Enums não podem ser usados em instruções switch"
@@ -90,7 +85,7 @@
       "prompt": "Em que `A` e `B` se reduzem?",
       "why": "Uma interseção intersecta os tipos das propriedades em comum, então `A['id']` é `string & number` = `never` (nenhum valor de `A` pode existir, mas o tipo em si é mantido); quando a propriedade em conflito é um discriminante de tipo literal, o TS 3.9+ reduz o tipo de objeto inteiro para `never`, como em `B`. **Não 'ambos viram never':** só conflitos de discriminante colapsam o tipo todo. **Não string | number:** isso seria uma união, não uma interseção. **Não erros de compilação:** interseções conflitantes são válidas; só não dá para criar valores delas.",
       "options": [
-        "`A` continua sendo um tipo de objeto cujo `id` é `never`; `B` se reduz inteiramente a `never`",
+        "`A` continua um objeto com `id: never`; `B` vira `never`",
         "Ambos viram `never`",
         "`A['id']` é `string | number`; `B['kind']` é `'a' | 'b'`",
         "Ambos são erros de compilação na declaração"
@@ -113,10 +108,10 @@
       "prompt": "O que `satisfies` oferece a mais que uma anotação de tipo?",
       "why": "`satisfies` checa o valor contra o tipo, mas mantém o tipo inferido mais estreito, então `routes.home` continua sendo uma chave conhecida e `routes.nope` é erro. **Não 'faz cast como as':** `as` pula a checagem, `satisfies` a aplica. **Não readonly:** isso é `as const` ou `Readonly<>`. **Não 'um alias de :':** uma anotação alarga para `Record<string, string>`, perdendo as chaves literais.",
       "options": [
-        "Checa o valor contra o tipo, mas mantém o tipo inferido mais estreito (routes.home continua conhecida como chave)",
-        "Faz cast do valor como `as`",
-        "Torna o objeto readonly",
-        "Nada; é um alias de `:`"
+        "Checa o valor, mas mantém o tipo inferido",
+        "Faz cast do valor, igual ao `as`",
+        "Torna o objeto inteiro readonly",
+        "Nada; é só um alias de `:`"
       ]
     },
     "q-ts-8": {
@@ -130,7 +125,7 @@
       "prompt": "Por que isto dá erro e qual é a correção?",
       "why": "`key: string` pode ser qualquer string, então não se sabe se `obj[key]` existe em `T`; restringir com `K extends keyof T` torna o acesso seguro e dá um retorno preciso `T[K]`. **Não 'use any':** generics conseguem indexar objetos depois de restringidos, e `any` descarta a segurança. **Não 'declare como object':** `object` também não tem chaves conhecidas. **Não obj.key:** isso lê uma propriedade literal chamada `key`.",
       "options": [
-        "`key` pode ser qualquer string; use `<T, K extends keyof T>(obj: T, key: K): T[K]`",
+        "`key` pode ser qualquer string; use `K extends keyof T`",
         "Generics não conseguem indexar objetos; use any",
         "obj deve ser declarado como object",
         "Você deve usar obj.key no lugar"
@@ -183,7 +178,7 @@
       "prompt": "O que faz `function isUser(x: unknown): x is User` ser diferente de retornar `boolean`?",
       "why": "Um type predicate `x is User` diz ao compilador para fazer o narrowing de `x` para `User` no ramo verdadeiro, no ponto da chamada; um retorno `boolean` simples não dá narrowing. **Não é uma checagem em runtime:** o TS confia na sua implementação e não emite nada, então um guard errado mente em silêncio. **Não lança erro:** ele retorna true/false; lançar erro é uma assertion function (`asserts x is User`). **Não 'nada':** o narrowing é o ponto principal. Valide dados não confiáveis com um schema (zod).",
       "options": [
-        "Quando retorna true, o TS faz o narrowing de x para User no ponto da chamada",
+        "Se retornar true, o TS estreita x para User na chamada",
         "O TS checa em runtime que x realmente é um User",
         "Lança erro se x não for um User",
         "Nada; o tipo de retorno continua sendo boolean"
@@ -213,7 +208,7 @@
         "`type Props = ComponentProps<'button'> & { isLoading?: boolean }`",
         "Listar cada atributo à mão",
         "`type Props = any`",
-        "`interface Props extends HTMLElement`"
+        "`interface Props extends HTMLElement { isLoading?: boolean }`"
       ]
     },
     "rts-q3": {
@@ -221,7 +216,7 @@
       "prompt": "Por que `const List = <T>(props: Props<T>) => …` quebra em um arquivo `.tsx` e qual é a correção?",
       "why": "Em `.tsx`, `<T>` no começo de uma arrow function é interpretado como uma tag JSX de abertura; `<T,>` ou `<T extends unknown>` resolve a ambiguidade. **Não 'arrow functions não podem ser genéricas':** podem, em arquivos `.ts` e com a correção. **Não 'componentes não aceitam props genéricas':** componentes genéricos são comuns (`List<T>`). **Não React.FC<T>:** `FC` não consegue expressar um componente genérico. Declarações de função não têm essa ambiguidade.",
       "options": [
-        "O parser lê `<T>` como uma tag JSX; escreva `<T,>` ou `<T extends unknown>`",
+        "`<T>` é lido como tag JSX; escreva `<T,>`",
         "Arrow functions não podem ser genéricas",
         "Componentes JSX não aceitam props genéricas",
         "Você precisa usar `React.FC<T>`"
@@ -230,18 +225,18 @@
     "rts-q4": {
       "title": "Passando setState para baixo",
       "prompt": "Qual é o tipo exato de um `setCount` vindo de `useState<number>` que você passa para um componente filho?",
-      "why": "`useState<number>` retorna um setter tipado como `Dispatch<SetStateAction<number>>`, em que `SetStateAction<number>` é `number | ((prev: number) => number)`, então o filho pode usar atualizações funcionais. **Não (n: number) => void:** compila para chamadas diretas, mas proíbe a forma com função atualizadora. **Não Function:** sem tipo, aceita qualquer coisa. **Não SetState<number>:** o React não exporta esse tipo.",
-      "options": ["`Dispatch<SetStateAction<number>>`", "`(n: number) => void`", "`Function`", "`SetState<number>`"]
+      "why": "`useState<number>` retorna um setter tipado como `Dispatch<SetStateAction<number>>`, em que `SetStateAction<number>` é `number | ((prev: number) => number)`, então o filho pode usar atualizações funcionais. **Não (newValue: number) => void:** compila para chamadas diretas, mas proíbe a forma com função atualizadora. **Não Function:** sem tipo, aceita qualquer coisa. **Não SetState<number>:** o React não exporta esse tipo.",
+      "options": ["`Dispatch<SetStateAction<number>>`", "`(newValue: number) => void`", "`Function`", "`SetState<number>`"]
     },
     "rts-q5": {
       "title": "Trabalho assíncrono no useEffect",
       "prompt": "Por que `useEffect(async () => { setData(await load()); }, [])` está errado e qual é a correção?",
       "why": "O React trata o valor de retorno do efeito como seu cleanup, e uma função async sempre retorna uma Promise (o TypeScript também reclama); defina uma função async dentro do efeito, chame-a e retorne um cleanup de verdade que aborte ou ignore resultados tardios. **Não 'efeitos não podem chamar setState':** podem. **Não 'await não é permitido em .tsx':** é permitido dentro de funções async. **Não 'o React espera a promise':** o React a ignora, e uma resposta tardia não tratada pode atualizar o estado depois do unmount.",
       "options": [
-        "Uma função async retorna uma Promise, mas o efeito deve retornar nada ou uma função de cleanup; defina uma função async dentro do efeito e chame-a",
-        "Efeitos não podem chamar setState",
-        "await não é permitido em arquivos .tsx",
-        "Está tudo certo; o React espera a promise"
+        "Retorna uma Promise; defina e chame uma função async dentro",
+        "Efeitos não podem chamar setState; use uma ref",
+        "await não é permitido em arquivos .tsx; use .then",
+        "Está tudo certo; o React espera a promise retornada"
       ]
     },
     "rts-f1": {
@@ -265,7 +260,7 @@
       "prompt": "Com os tipos do React 18+, `<Card title=\"x\">hi</Card>` compila?",
       "why": "Desde o `@types/react` 18, `FC<P>` não envolve mais `P` em `PropsWithChildren`, então passar children para um componente cujas props não os declaram é erro; adicione `children: React.ReactNode` (ou envolva com `PropsWithChildren<P>`) quando o componente realmente os renderiza. **Não 'FC sempre inclui children implicitamente':** essa era a tipagem do React 17, removida porque deixava componentes aceitarem em silêncio children que ignoravam. **Não tipado como any:** não existe `children` implícito nenhum. **Não 'nunca recebem children':** podem receber, assim que `children` estiver no tipo das props.",
       "options": [
-        "Não: `FC` não adiciona mais `children`; declare `children: React.ReactNode` (ou use `PropsWithChildren<P>`)",
+        "Não: `FC` não adiciona mais `children`; declare-o nas props",
         "Sim: `FC` sempre inclui `children` implicitamente",
         "Sim, mas `children` é tipado como `any`",
         "Não: componentes de função nunca podem receber children em TypeScript"
@@ -282,7 +277,7 @@
       "prompt": "Nos tipos do React 19, qual é o tipo de `inputRef` e por que você escreve `inputRef.current?.focus()`?",
       "why": "Passar `null` para `useRef<HTMLInputElement>` escolhe a overload `useRef<T>(initialValue: T | null): RefObject<T | null>`, então `current` é honestamente `HTMLInputElement | null` e precisa passar por narrowing; o React 19 também tornou `RefObject.current` mutável e deprecou `MutableRefObject`. **Não RefObject<HTMLInputElement> com current readonly:** essa era a tipagem do React 18 para essa chamada. **Não MutableRefObject<HTMLInputElement>:** está deprecado, e o nó realmente é `null` antes da montagem. **Não HTMLInputElement:** `useRef` sempre retorna uma caixa `{ current }`.",
       "options": [
-        "`RefObject<HTMLInputElement | null>`: `current` é `null` até o React anexar o nó (e depois do unmount)",
+        "`RefObject<HTMLInputElement | null>`: `current` é `null` antes do mount",
         "`RefObject<HTMLInputElement>` com um `current` readonly",
         "`MutableRefObject<HTMLInputElement>`, então `?.` é desnecessário",
         "`HTMLInputElement`: `useRef` retorna o nó diretamente"
@@ -291,12 +286,12 @@
     "tsr-q4": {
       "title": "Uma ref que guarda o id de um timer",
       "prompt": "Você guarda o id de um intervalo em uma ref para que um botão Stop possa limpá-lo. Qual declaração passa na checagem de tipos em um projeto que também tem `@types/node` instalado?",
-      "why": "Com `@types/node` carregado, o `setInterval` global retorna `NodeJS.Timeout` em vez de `number`, então `ReturnType<typeof setInterval>` continua correto qualquer que seja a tipagem que prevaleça (chamar `window.setInterval` explicitamente também dá `number`). A ref é um dado mutável, não um nó do DOM, então atribuir a `current` é justamente o objetivo. **Não number | null:** falha assim que as tipagens do Node sobrepõem as do DOM. **Não HTMLElement | null:** um id de timer não é um nó do DOM. **Não null:** a ref só poderia guardar `null`.",
+      "why": "Com `@types/node` carregado, o `setInterval` global retorna `NodeJS.Timeout` em vez de `number`, então `ReturnType<typeof setInterval>` continua correto qualquer que seja a tipagem que prevaleça (chamar `window.setInterval` explicitamente também dá `number`). A ref é um dado mutável, não um nó do DOM, então atribuir a `current` é justamente o objetivo. **Não number | null:** falha assim que as tipagens do Node sobrepõem as do DOM. **Não HTMLElement | null:** um id de timer não é um nó do DOM. **Não typeof setInterval | null:** esse é o tipo da própria função, não do id que ela retorna.",
       "options": [
         "`useRef<ReturnType<typeof setInterval> | null>(null)`",
         "`useRef<number | null>(null)`",
         "`useRef<HTMLElement | null>(null)`",
-        "`useRef<null>(null)`"
+        "`useRef<typeof setInterval | null>(null)`"
       ]
     },
     "tsr-q5": {
@@ -315,7 +310,7 @@
       "prompt": "Um `<Input<T>>` genérico quer o seu próprio `value?: T`. Por que usar `Omit` no `value` nativo em vez de apenas fazer a interseção?",
       "why": "Intersectar dois tipos de objeto intersecta os tipos de uma propriedade que eles compartilham, então `ComponentProps<'input'> & { value?: T }` exigiria um `value` que fosse ao mesmo tempo um valor nativo de input e um `T` (muitas vezes `never` na prática); `Omit` remove primeiro a chave nativa, para que a sua a substitua. **Não 'mais rápido em runtime':** tipos são apagados. **Não 'interseções não podem conter propriedades opcionais':** podem. **Não 'T seria inferido como any':** a inferência não é afetada; o problema é o tipo da propriedade.",
       "options": [
-        "Uma interseção combinaria os dois tipos de `value` (`(string | number | readonly string[]) & T`) em vez de substituí-lo",
+        "Uma interseção combinaria os dois tipos de `value`",
         "`Omit` deixa o componente mais rápido em runtime",
         "Interseções não podem conter propriedades opcionais",
         "Sem `Omit`, `T` seria inferido como `any`"
@@ -332,7 +327,7 @@
       "prompt": "Sem nenhum membro `?: never`, isto compila?",
       "why": "O literal é atribuível ao primeiro membro estruturalmente, e a checagem de propriedades em excesso contra uma união só sinaliza chaves que não aparecem em nenhum dos membros, então `zero` passa; dar a cada membro as outras flags como `?: never` faz qualquer segunda flag ser erro de tipo, que é como se codifica 'exatamente um de'. **Não 'precisa casar com exatamente um membro':** uniões não são exclusivas. **Não 'zero é uma propriedade em excesso':** `zero` existe em um membro, então não é excesso. **Não 'literais true resolveriam':** o tipo da flag é irrelevante; o problema são as chaves `never` ausentes.",
       "options": [
-        "Sim: em uma união, uma propriedade só é \"em excesso\" se nenhum membro a declara; adicione `isNegative?: never; zero?: never` etc. para proibir a mistura",
+        "Sim: em uma união, uma propriedade só é \"em excesso\" se nenhum membro a declara",
         "Não: um valor de união precisa casar com exatamente um membro",
         "Não: `zero` é reportada como propriedade em excesso",
         "Sim, mas só porque `boolean` é amplo demais; literais `true` resolveriam"
@@ -355,7 +350,7 @@
       "prompt": "Por que `this.state.label` dá erro aqui mesmo que `CounterState` declare `label`?",
       "why": "Um campo de classe sem anotação recebe o tipo do seu inicializador, não o da classe base, então `state` estreita para `{ count: number }` (ainda atribuível a `Readonly<CounterState>`, então sem erro na declaração) e `label` desaparece; anotar `state: CounterState` mantém o formato completo. `this.props` e `setState` ainda usam os generics. **Não 'os generics estão trocados':** a ordem é `Component<Props, State>`. **Não 'campos opcionais não são permitidos':** são permitidos. **Não 'precisa ser definido no construtor':** um campo de classe é a forma idiomática; só precisa da anotação.",
       "options": [
-        "O campo `state` é tipado a partir do inicializador (`{ count: number }`), o que redeclara o tipo herdado; anote-o: `state: CounterState = { count: 0 }`",
+        "`state` é tipado pelo inicializador; anote-o como `CounterState`",
         "`Component` recebe `<State, Props>`, então os generics estão trocados",
         "Campos opcionais não são permitidos no state de componentes de classe",
         "`state` precisa ser definido no construtor, nunca como campo de classe"
@@ -370,15 +365,15 @@
     "tsr-q13": {
       "title": "Passando um componente como prop",
       "prompt": "Uma rota `<Private component={Profile} />` renderiza `<Component name=\"settings\" />` quando o usuário está logado. Como a prop `component` deve ser tipada?",
-      "why": "`ComponentType<P>` é um componente de função ou de classe que aceita props `P`, então a rota pode renderizá-lo como `<Component {...props} />` e o TS checa as props que você passa. **Não React.ReactNode:** isso é uma saída já renderizada (`<Profile />`), à qual você não pode dar novas props. **Não React.JSX.Element:** o mesmo, um elemento e não um componente. **Não () => void:** um componente retorna algo renderizável e recebe props.",
-      "options": ["`React.ComponentType<ProfileProps>`", "`React.ReactNode`", "`React.JSX.Element`", "`() => void`"]
+      "why": "`ComponentType<P>` é um componente de função ou de classe que aceita props `P`, então a rota pode renderizá-lo como `<Component {...props} />` e o TS checa as props que você passa. **Não React.ReactElement<ProfileProps>:** isso é uma saída já renderizada (`<Profile />`), à qual você não pode dar novas props. **Não React.JSX.Element:** o mesmo, um elemento e não um componente. **Não (props: ProfileProps) => void:** um componente retorna algo renderizável, não `void`.",
+      "options": ["`React.ComponentType<ProfileProps>`", "`React.ReactElement<ProfileProps>`", "`React.JSX.Element`", "`(props: ProfileProps) => void`"]
     },
     "tsr-q14": {
       "title": "forwardRef engole generics",
       "prompt": "Em `onPick`, `v` sai como `unknown`. Qual é a correção no React 19?",
       "why": "`forwardRef` retorna um `ForwardRefExoticComponent<P>` não genérico, então `T` é fixado uma única vez (em `unknown`) quando ele é chamado; no React 19, componentes de função recebem `ref` como uma prop comum, então uma função genérica simples mantém a inferência a cada uso. **Não forwardRef<number>:** isso fixa um único tipo para todo uso e os generics dele são `<Element, Props>` de qualquer forma. **Não as any:** remove toda a checagem. **Não T extends {}:** a constraint não impede que o generic seja apagado.",
       "options": [
-        "Abandone o `forwardRef` e receba `ref` como prop normal: `function Input<T>({ ref, ...props }: Props<T> & { ref?: Ref<HTMLInputElement> })`",
+        "Abandone o `forwardRef` e receba `ref` como prop normal",
         "Escreva `forwardRef<number>` no ponto de uso",
         "Faça cast do resultado: `forwardRef(...) as any`",
         "Adicione `T extends {}` à função interna"

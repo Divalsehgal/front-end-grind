@@ -27,10 +27,10 @@
       "prompt": "¿Qué situación pide el patrón Builder?",
       "why": "Builder sustituye los constructores telescópicos (`new Query(a, b, undefined, undefined, c)`) por pasos encadenados legibles y un `build()` final que puede validar; piensa en los query builders de Knex/Prisma y en los builders de datos de prueba. **No exactamente una instancia:** eso es Singleton. **No interfaces incompatibles:** eso es Adapter. **No reaccionar a cambios:** eso es Observer.",
       "options": [
-        "Un objeto con muchas partes opcionales, ensamblado paso a paso y validado al final (queries, peticiones HTTP, fixtures de test)",
-        "Necesitas exactamente una instancia en toda la app",
-        "Dos interfaces incompatibles deben trabajar juntas",
-        "Varios objetos deben reaccionar cuando uno cambia"
+        "Un objeto con muchas partes opcionales, montado paso a paso",
+        "Necesitas exactamente una instancia compartida en toda la app",
+        "Dos interfaces incompatibles deben funcionar juntas",
+        "Varios objetos deben reaccionar cuando uno de ellos cambia"
       ]
     },
     "pt-f1": {
@@ -97,10 +97,10 @@
       "prompt": "¿Cómo añades un nuevo estilo de botón sin tener que editar cada vez los internos del componente `Button`?",
       "why": "Open/Closed significa abierto a extensión, cerrado a modificación: un mapa de configuración de variantes o la composición (`icon`, `children`, `className`) permite enchufar estilos nuevos sin tocar internos ya probados. **No otra rama if:** eso es modificar cada vez. **No copiar y pegar PurpleButton:** duplica lógica que acabará divergiendo. **No !important global:** se salta el componente y rompe la cascada para todos.",
       "options": [
-        "Aceptar una `variant` de un mapa de configuración, o composición (`icon`, `children`, `className`) para que el nuevo comportamiento se enchufe desde fuera",
-        "Añadir otra rama `if (props.isPurple)`",
-        "Copiar y pegar Button en PurpleButton",
-        "Usar !important en una hoja de estilos global"
+        "Un mapa de config de `variant` o composición, extensible desde fuera",
+        "Añadir otra rama `if (props.isPurple)` dentro de Button",
+        "Copiar y pegar Button en un nuevo componente PurpleButton",
+        "Sobrescribir sus estilos con `!important` en una hoja global"
       ]
     },
     "pr-q3": {
@@ -119,10 +119,10 @@
       "prompt": "¿Cuál es inversión de dependencias?",
       "why": "En B la lógica de alto nivel recibe su dependencia (`api`) como parámetro, así que depende de una abstracción que se puede intercambiar (fetch, axios, GraphQL) o simular en los tests. **No A:** fija `fetch` y la URL en el código, así que la dependencia es concreta e inamovible. **No son equivalentes:** solo B se puede testear sin mockear globales. **No necesita un framework:** pasar un argumento ya es inyección de dependencias; Context y las props lo hacen en React.",
       "options": [
-        "B: el código de alto nivel depende de una abstracción (`api`) que se le pasa, así que se puede intercambiar o mockear",
-        "A: usa la abstracción fetch del navegador",
-        "Ambos son equivalentes",
-        "Ninguno; la DI necesita un framework"
+        "B: recibe su dependencia `api` como parámetro",
+        "A: usa `fetch`, que ya es una abstracción",
+        "Ambos, ya que los dos dependen de algún cliente HTTP",
+        "Ninguno; eso requiere un contenedor de DI o un framework"
       ]
     },
     "pr-q5": {

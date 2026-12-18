@@ -14,7 +14,7 @@ export const narrowing: Topic = {
       title: 'What does `x is User` give you over boolean?',
       prompt: 'What makes `function isUser(x: unknown): x is User` different from returning `boolean`?',
       options: [
-        'When it returns true, TS narrows x to User at the call site',
+        'If it returns true, TS narrows x to User at the call site',
         'TS checks at runtime that x really is a User',
         'It throws if x is not a User',
         'Nothing; the return type is still boolean',

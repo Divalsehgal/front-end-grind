@@ -63,7 +63,12 @@
       "prompt": "Na montagem e depois de um clique, o que é logado?",
       "why": "Sem array de dependências, o effect roda depois de todo render commitado: `effect 0` após a montagem e `effect 1` após o re-render do clique. **Não \"só effect 0\":** isso é `[]`. **Não \"só effect 1\":** o render da montagem também é commitado e roda os effects. **Não \"effect 0 duas vezes\":** a segunda execução enxerga o `count` (1) do novo render. (No StrictMode em dev, os effects de montagem rodam duas vezes, mas isso é uma checagem só de desenvolvimento.)",
       "explanation": "`useEffect` permite que um componente se sincronize com algo fora do React (uma subscription, um timer, o título do documento) **depois** que o React fez o commit de um render na tela. O array de dependências decide quais commits o disparam, e há três formas que você precisa conhecer:\n\n- **Sem array**: o effect roda depois de todo commit, o primeiro e todo re-render.\n- **`[]`**: roda apenas depois do primeiro commit, e o cleanup roda no unmount.\n- **`[a, b]`**: roda depois do primeiro commit e de novo sempre que `a` ou `b` mudaram desde o último render (comparados com `Object.is`).\n\nCada render tem suas próprias props, state e função de effect. Um effect \"enxerga\" os valores do render ao qual pertence, e é por isso que dá para raciocinar sobre ele um render por vez: liste os renders que acontecem e pergunte quais deles rodam o effect.\n\nAntes de um effect rodar de novo, o React chama o cleanup retornado pela execução anterior. Sem array, isso significa cleanup → effect a cada atualização.\n\nErros comuns:\n\n- Esquecer o array por descuido e refazer o fetch de dados a cada render.\n- Definir state dentro de um effect sem array, o que renderiza, que roda o effect de novo: um loop infinito.\n- Estranhar logs duplicados em desenvolvimento. O StrictMode do React monta, desmonta e remonta componentes de propósito para expor cleanups ausentes; em produção os effects rodam uma vez.\n\nSe um effect apenas calcula algo a partir de props ou state, provavelmente você nem precisa de um effect: calcule durante o render.",
-      "options": ["`effect 0` e depois `effect 1`", "Apenas `effect 0`", "Apenas `effect 1`", "`effect 0` duas vezes"]
+      "options": [
+        "`effect 0` e depois `effect 1`",
+        "Apenas `effect 0`, na montagem",
+        "Apenas `effect 1`, após o clique",
+        "`effect 0` duas vezes (montagem e clique)"
+      ]
     },
     "h-10": {
       "title": "Array de dependências vazio: montagem e desmontagem",
@@ -116,7 +121,7 @@
       "title": "Cleanup no unmount",
       "prompt": "Do primeiro render até o clique no botão \"hide\", o que é logado no total?",
       "why": "`Widget` monta no primeiro render (`show` é true), então seu effect loga `mount`; o clique define `show` como false, `Widget` sai da árvore e o React roda seu cleanup: `unmount`. **Não \"só mount\":** desmontar sempre roda os cleanups. **Não \"só unmount\":** o log de mount já aconteceu no primeiro render. **Não nada:** effects com `[]` ainda rodam uma vez.",
-      "options": ["Apenas `mount`", "Apenas `unmount`", "`mount` e depois `unmount`", "Nada"]
+      "options": ["Apenas `mount`, no primeiro render", "Apenas `unmount`, ao esconder", "`mount` e depois `unmount`", "Nada"]
     },
     "h-18": {
       "title": "Mutar uma ref re-renderiza?",
@@ -200,7 +205,7 @@
       "why": "Com `[]` o memo calcula uma vez na montagem e todo render posterior reaproveita o valor de `Math.random()` em cache, então o número nunca muda e o log dispara uma vez. **Não \"muda a cada clique; loga 6\":** isso é código sem memoização. **Não \"loga 5\":** se rodasse de novo, o número também mudaria. **Não \"cliques ímpares\":** nada alterna. (O React pode descartar caches de memo em casos raros, então não use useMemo para garantir correção.)",
       "options": [
         "O número muda a cada clique; loga 6 vezes",
-        "O número nunca muda após a montagem; loga 1 vez no total",
+        "O número nunca muda; loga 1 vez no total",
         "O número nunca muda; loga 5 vezes",
         "O número muda só nos cliques ímpares"
       ]
@@ -232,12 +237,7 @@
       "title": "Despachando uma action desconhecida",
       "prompt": "O que acontece quando o botão é clicado?",
       "why": "`'reset'` não casa com nenhum `case`, então o reducer cai no `default` e lança um erro; o React roda os reducers durante o render, então o erro aparece como erro de render (capturado por um Error Boundary, se existir). **Não \"renderiza 0 em silêncio\":** o throw não é engolido. **Não undefined:** o reducer nunca retorna. **Não \"clique ignorado\":** dispatch sempre enfileira a action.",
-      "options": [
-        "Renderiza `0` em silêncio",
-        "Lança um erro \"Unknown action\" durante o render",
-        "Renderiza `undefined`",
-        "Nada acontece, o clique é ignorado"
-      ]
+      "options": ["Renderiza `0` em silêncio", "Lança um erro \"Unknown action\"", "Renderiza `undefined`", "Nada acontece, o clique é ignorado"]
     },
     "h-34": {
       "title": "Três dispatches em um handler",
@@ -279,7 +279,7 @@
       "prompt": "Por que `useLayoutEffect` é usado aqui em vez de `useEffect`?",
       "why": "`useLayoutEffect` roda depois das mutações do DOM mas antes da pintura, então medir e chamar `setTop` re-renderiza de forma síncrona e o usuário nunca vê a caixa na posição errada. **Não \"roda antes do render\":** ele roda depois do commit, como todos os effects. **Não \"não há diferença\":** com `useEffect` a primeira pintura mostra `marginTop: 0`, e depois um salto visível. **Não \"obrigatório com useRef\":** refs funcionam com qualquer effect.",
       "options": [
-        "Roda depois das mutações do DOM e antes da pintura, então a posição medida nunca pisca",
+        "Roda antes da pintura, então a posição nunca pisca",
         "`useLayoutEffect` roda antes do render, então é mais rápido",
         "Não há diferença, é puramente estilístico",
         "`useLayoutEffect` é obrigatório sempre que `useRef` é usado"
@@ -308,7 +308,7 @@
       "why": "`useDeferredValue` retorna o valor anterior durante renders urgentes e agenda um re-render interrompível de menor prioridade com o novo valor, então o input continua responsivo enquanto `deferredQuery` fica atrasado e depois alcança. **Não \"pular até a digitação parar\":** ele re-renderiza assim que o React tem tempo livre, não depois de uma pausa. **Não um debounce de timer fixo:** não há atraso, o tempo se adapta ao dispositivo. **Não síncrono a cada tecla:** o oposto do seu propósito.",
       "options": [
         "Pular completamente o re-render de `List` até a digitação parar",
-        "Deixar `deferredQuery` ficar atrás de `query` e alcançá-lo em um render interrompível de menor prioridade",
+        "Deixar `deferredQuery` atrasar e se atualizar em um render de baixa prioridade",
         "Aplicar debounce no valor de `query` com um timer fixo (por exemplo, 300ms)",
         "Forçar a renderização síncrona de `List` a cada tecla"
       ]
@@ -330,7 +330,7 @@
       "why": "Passar `deferredText` permite que o React renderize primeiro a atualização urgente do input e re-renderize `ExpensiveList` em uma passada interrompível de menor prioridade, então a digitação continua responsiva (envolva `ExpensiveList` em `memo` para que o render urgente possa pulá-lo). **Não \"nunca re-renderiza\":** ele re-renderiza, só que depois. **Não cachear saídas:** isso é `memo`/`useMemo`. **Não um Server Component:** hooks não mudam onde um componente roda.",
       "options": [
         "Garante que `ExpensiveList` nunca re-renderize",
-        "A digitação continua responsiva porque a lista re-renderiza depois, em uma passada interrompível",
+        "A digitação segue responsiva; a lista re-renderiza depois",
         "Faz cache automático das saídas anteriores de `ExpensiveList`",
         "Converte `ExpensiveList` em um Server Component"
       ]
@@ -351,7 +351,7 @@
       "prompt": "Qual é o propósito do terceiro argumento que pode ser passado opcionalmente a `useSyncExternalStore` (não mostrado aqui)?",
       "why": "O terceiro argumento opcional é `getServerSnapshot`: ele fornece o valor durante a renderização no servidor e a hidratação, onde `window` não existe, e deve ser igual no servidor e no cliente. **Não um atraso de debounce:** é o store quem decide quando notificar. **Não um comparador de igualdade:** o React compara snapshots com `Object.is` (selectors ficam no shim `useSyncExternalStoreWithSelector`). **Não \"só dois argumentos\":** o terceiro existe para SSR.",
       "options": [
-        "Fornece um valor de fallback para usar durante a renderização no servidor / hidratação (`getServerSnapshot`)",
+        "O valor usado no SSR e na hidratação (`getServerSnapshot`)",
         "Define um atraso de debounce em milissegundos",
         "Especifica um comparador de igualdade customizado",
         "Não existe terceiro argumento; `useSyncExternalStore` aceita apenas dois"
@@ -433,7 +433,7 @@
       "prompt": "Por que usar o índice do array como `key` é um problema em uma lista na qual itens podem ser inseridos no topo?",
       "why": "O React associa os filhos por key entre renders; com keys de índice, inserir no topo desloca todas as keys, então o React pareia cada instância existente com o item errado: ele re-renderiza todas as linhas com props novas e mantém state e DOM (valores de input, foco) por posição. Use um id estável vindo dos dados. **Não \"mais lento para comparar\":** o custo de comparar número vs string é irrelevante. **Não \"lança erro para keys numéricas\":** keys numéricas são permitidas. **Não \"desativa o React.memo\":** o memo funciona, só vê props diferentes por posição.",
       "options": [
-        "As keys se deslocam, então o React reaproveita as instâncias de componente erradas: state e DOM (por exemplo, valores de input) ficam grudados nas linhas erradas",
+        "As keys se deslocam e state e DOM ficam nas linhas erradas",
         "Keys de índice são mais lentas de comparar do que strings",
         "O React lança um erro para keys numéricas",
         "Keys de índice desativam o React.memo"
@@ -444,9 +444,9 @@
       "prompt": "Quando envolver um handler em `useCallback` realmente evita trabalho?",
       "why": "`useCallback` apenas mantém a mesma referência de função, o que só ajuda quando algo compara referências: as props de um filho com `React.memo` ou o array de dependências de um effect/memo. **Não \"sempre mais rápido\":** fora isso ele é trabalho e memória extras a cada render. **Não \"só handlers de DOM\":** elementos do DOM não ligam para a identidade do handler. **Não \"sem props\":** irrelevante; o que importa é quem recebe a função. `useCallback(fn, deps)` equivale a `useMemo(() => fn, deps)`. Com o React Compiler ativado, componentes e callbacks são memoizados automaticamente, então o `useCallback` manual fica principalmente para o código que o compilador ignora.",
       "options": [
-        "Quando ele é passado para um filho com `React.memo`, ou usado em um array de dependências",
+        "Ao passá-la a um filho com `React.memo` ou usá-la em dependências",
         "Sempre: ele deixa todo render mais rápido",
-        "Apenas para event handlers em elementos do DOM",
+        "Apenas para event handlers ligados a elementos do DOM",
         "Quando o componente não tem props"
       ]
     },
@@ -465,7 +465,7 @@
       "prompt": "O valor de um context é `{ value, setValue }`. Um `<SaveButton>` só usa `setValue`. Por que ele re-renderiza sempre que `value` muda, e o que resolve isso?",
       "why": "Context não tem selectors: quando o objeto fornecido muda, todo consumidor re-renderiza, até mesmo um que só lê `setValue`. Divida em um context de State e um context de Actions cujo valor é memoizado (setters são estáveis), de modo que consumidores só de actions nunca re-renderizem. **Não \"botões sempre re-renderizam; useCallback\":** a causa é o valor do context, e useCallback no botão não muda nada. **Não \"setValue muda de identidade\":** os setters de `useState` são estáveis. **Não \"só o Provider re-renderiza\":** os consumidores re-renderizam diretamente quando o valor muda.",
       "options": [
-        "Todo consumidor re-renderiza quando o valor do context muda; divida em um context de State e um context de Actions memoizado",
+        "Todo consumidor re-renderiza; divida em contexts de State e de Actions memoizado",
         "Botões sempre re-renderizam; envolva em useCallback",
         "Porque setValue muda de identidade a cada render; não há correção",
         "O context só re-renderiza o Provider; precisa ser um re-render do pai"
@@ -487,7 +487,7 @@
       "prompt": "Por que `obj.count = 1; setState(obj)` não re-renderiza?",
       "why": "O React decide se o state mudou com `Object.is`; depois de mutar, `obj` é a mesma referência, então `setState(obj)` aborta (bail out). Crie um objeto novo: `setState({ ...obj, count: 1 })`. **Não \"só primitivos\":** o state pode ser qualquer valor. **Não \"lança erro no strict mode\":** o JS permite mutar um objeto não congelado, e o StrictMode não congela o state. **Não \"re-render atrasado\":** não há re-render nenhum. A mutação também quebra o memo e a depuração com viagem no tempo.",
       "options": [
-        "O React compara o state com Object.is; a referência não mudou, então ele aborta",
+        "O Object.is vê a mesma referência, então o React aborta",
         "setState só aceita primitivos",
         "Mutação direta lança erro no strict mode",
         "Ele re-renderiza, mas só depois de um atraso"

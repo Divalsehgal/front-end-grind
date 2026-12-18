@@ -20,6 +20,11 @@ describe('content structure', () => {
     expect(new Set(q.options).size).toBe(q.options.length);
     for (const a of answers) expect(a >= 0 && a < q.options.length).toBe(true);
     expect(q.why.trim()).not.toBe('');
+    // The reasoning belongs in `why`, shown after a pick: a right option far longer than the rest gives itself away.
+    if (typeof q.answer === 'number') {
+      const longestOther = Math.max(...q.options.filter((_, i) => i !== q.answer).map((o) => o.length));
+      expect(q.options[q.answer].length, 'right option is the giveaway-long one').toBeLessThanOrEqual(longestOther * 1.3);
+    }
   });
 
   it.each(of('order').map((e) => [e.key, e.q] as const))('%s has at least 3 distinct items', (_, q) => {

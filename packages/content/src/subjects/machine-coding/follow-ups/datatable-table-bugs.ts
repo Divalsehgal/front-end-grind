@@ -80,7 +80,7 @@ useEffect(() => {
   }
 };`,
     options: [
-      'Nothing: timer is a new local set to 0 on every call, so no earlier timeout is ever cancelled',
+      'Nothing: `timer` is a new local that is still 0',
       'The timeout scheduled by the previous call to loadMoreData',
       'Every pending timeout on the page',
       'It throws, because 0 is not a valid timer id',
@@ -102,7 +102,7 @@ useEffect(() => {
   <tfoot><tr><td>{isFetching ? 'loading...' : ''}</td></tr></tfoot>
 )}`,
     options: [
-      'Only when currentPage reaches 95, so it keeps "loading" empty pages long after all rows are shown',
+      'Only at page 95, so it keeps loading empty pages',
       'After page 5, when all 95 rows are shown',
       'After page 4, so the last 15 rows never appear',
       'Immediately, because currentPage starts at 1',
@@ -129,7 +129,7 @@ const observer = new IntersectionObserver(([entry]) => {
 observer.observe(lastElementRef.current);
 window.addEventListener('scroll', handleScroll);`,
     options: [
-      'Keep only the IntersectionObserver on a sentinel row, and make "load more" a no-op unless idle with rows left',
+      'Keep only the observer; ignore load-more unless idle with rows left',
       'Keep only the scroll listener, throttled, because it is more reliable',
       'Keep both, but debounce loadMoreData by 200ms',
       'Keep both: the isFetching check already prevents duplicate loads',
@@ -151,7 +151,7 @@ window.addEventListener('scroll', handleScroll);`,
     })
   : displayData;`,
     options: [
-      'The 20 loaded rows reordered; as more pages load, pricier rows appear above the ones already seen',
+      'Only the 20 loaded rows, reordered among themselves',
       'The 20 most expensive rows of all 500',
       'All 500 rows sorted, because sortedData is recomputed every render',
       'An error, because displayData is state and cannot be copied',

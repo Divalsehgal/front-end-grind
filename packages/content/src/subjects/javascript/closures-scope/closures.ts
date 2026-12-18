@@ -95,7 +95,7 @@ console.log(caller(), name);`,
     title: 'Closure memory leaks: which pattern actually leaks in an SPA?',
     prompt: 'Which pattern most commonly leaks memory in a long-lived SPA?',
     options: [
-      'A listener/interval added on mount that closes over large data and is never removed on unmount',
+      'A listener or interval that is never removed on unmount',
       'Creating a new inline arrow function on every render',
       'Declaring functions inside other functions',
       'Returning arrow functions from hooks',

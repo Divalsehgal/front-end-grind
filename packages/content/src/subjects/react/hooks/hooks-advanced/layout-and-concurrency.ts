@@ -45,7 +45,7 @@ export const layoutAndConcurrencyQuestions: Question[] = [
   return <div ref={ref} style={{ marginTop: top }}>box</div>;
 }`,
     options: [
-      'It runs after DOM mutations but before paint, so the measured position never flickers',
+      'It runs before paint, so the position never flickers',
       "`useLayoutEffect` runs before render, so it's faster",
       'There is no difference — this is purely stylistic',
       '`useLayoutEffect` is required whenever `useRef` is used',
@@ -120,7 +120,7 @@ export const layoutAndConcurrencyQuestions: Question[] = [
 }`,
     options: [
       'Skip re-rendering `List` entirely until typing stops',
-      'Let `deferredQuery` lag behind `query` and catch up in a lower-priority, interruptible render',
+      'Let `deferredQuery` lag and catch up in a low-priority render',
       'Debounce the `query` value using a fixed timer (e.g., 300ms)',
       'Force synchronous rendering of `List` on every keystroke',
     ],
@@ -173,7 +173,7 @@ export const layoutAndConcurrencyQuestions: Question[] = [
 }`,
     options: [
       'It guarantees `ExpensiveList` never re-renders',
-      'Typing stays responsive because the list re-renders later, in an interruptible pass',
+      'Typing stays responsive; the list re-renders later',
       "It automatically caches `ExpensiveList`'s previous outputs",
       'It converts `ExpensiveList` into a Server Component',
     ],

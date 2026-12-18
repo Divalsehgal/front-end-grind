@@ -48,7 +48,7 @@ function App() {
   return <div>{width}</div>;
 }`,
     options: [
-      'It provides a fallback value to use during server-side rendering / hydration (`getServerSnapshot`)',
+      'The value used during SSR and hydration (`getServerSnapshot`)',
       'It sets a debounce delay in milliseconds',
       'It specifies a custom equality comparator',
       'There is no third argument; `useSyncExternalStore` only accepts two',

@@ -32,7 +32,7 @@ If an effect only computes something from props or state, you probably don't nee
 
   return <button onClick={() => setCount(c => c + 1)}>{count}</button>;
 }`,
-    options: ['`effect 0` then `effect 1`', '`effect 0` only', '`effect 1` only', '`effect 0` twice'],
+    options: ['`effect 0` then `effect 1`', '`effect 0` only, on mount', '`effect 1` only, after the click', '`effect 0` twice (mount and click)'],
     answer: 0,
     why: "With no dependency array, the effect runs after every committed render: `effect 0` after mount and `effect 1` after the click's re-render. **Not 'effect 0 only':** that is `[]`. **Not 'effect 1 only':** the mount render also commits and runs effects. **Not 'effect 0 twice':** the second run sees the new render's `count` (1). (In StrictMode dev, mount effects run twice, but that is a dev-only check.)",
   },
@@ -208,7 +208,7 @@ function Widget() {
   }, []);
   return <p>widget</p>;
 }`,
-    options: ['`mount` only', '`unmount` only', '`mount` then `unmount`', 'Nothing'],
+    options: ['`mount` only, on the first render', '`unmount` only, on hide', '`mount` then `unmount`', 'Nothing'],
     answer: 2,
     why: "`Widget` mounts on the first render (`show` is true), so its effect logs `mount`; the click sets `show` false, `Widget` leaves the tree, and React runs its cleanup: `unmount`. **Not 'mount only':** unmounting always runs cleanups. **Not 'unmount only':** the mount log already happened on the first render. **Not nothing:** effects with `[]` still run once.",
   },

@@ -22,17 +22,17 @@
       "prompt": "Você precisa obter repetidamente o menor elemento de uma coleção que muda (inserir + remover o mínimo). Qual estrutura usar?",
       "why": "Um heap binário mantém o mínimo na raiz e restaura a ordem em O(log n) após uma inserção ou remoção do mínimo, que é exatamente essa carga de trabalho (agendamento, Dijkstra, top-k, mesclagem de k listas). **Não é array ordenado:** ler o mínimo é O(1), mas cada inserção desloca elementos, O(n). **Não é hash map:** não há ordem nenhuma, achar o mínimo é uma varredura O(n). **Não é lista ligada:** desordenada, achar o mínimo é O(n); mantida ordenada, inserir é O(n).",
       "options": [
-        "Um heap binário (fila de prioridade): inserção e remoção do mínimo em O(log n)",
+        "Um heap binário: inserção e remoção do mínimo em O(log n)",
         "Um array ordenado: mínimo em O(1), mas inserção em O(n)",
-        "Um hash map",
-        "Uma lista ligada"
+        "Um hash map: inserção e busca em O(1)",
+        "Uma lista ligada: inserção no início em O(1)"
       ]
     },
     "cx-q2": {
       "title": "Custos de um hash map",
       "prompt": "Qual é o tempo de busca médio e no pior caso de um hash map?",
       "why": "Um bom hash espalha as chaves entre os buckets, então a busca é O(1) em média; se todas as chaves colidirem no mesmo bucket, ela degrada para varrer esse bucket, O(n). **Não é sempre O(log n):** isso é uma árvore balanceada, não uma tabela hash. **Não é sempre O(1):** colisões tornam o pior caso linear (por isso alguns runtimes randomizam a semente do hash). **Não é O(n) em média:** só o caso patológico é linear. `Map`/`Set` do JS também preservam a ordem de inserção.",
-      "options": ["O(1) em média, O(n) no pior caso (tudo colide)", "Sempre O(log n)", "Sempre O(1)", "O(n) em média"]
+      "options": ["O(1) em média, O(n) no pior caso", "O(log n) em média e no pior caso", "O(1) em média e no pior caso", "O(n) em média, O(n²) no pior caso"]
     },
     "cx-q3": {
       "title": "Memoização vs tabulação",

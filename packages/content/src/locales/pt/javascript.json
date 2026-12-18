@@ -42,7 +42,7 @@
       "prompt": "Por que uma cadeia infinita de microtarefas pode travar a página, enquanto uma cadeia infinita de `setTimeout(fn, 0)` não trava?",
       "why": "Depois de cada tarefa, o event loop esvazia a fila de microtarefas até ela ficar VAZIA, inclusive as microtarefas enfileiradas durante o esvaziamento; por isso uma cadeia infinita nunca deixa o loop chegar à renderização nem aos eventos de entrada. Cada callback de `setTimeout` é uma tarefa separada, e o navegador pode renderizar entre as tarefas. **Não é 'timers rodam em outra thread':** os callbacks dos timers também rodam na thread principal, só a contagem regressiva acontece em outro lugar. **Não é '1 chamada por segundo':** timers aninhados são limitados a cerca de 4ms (o limite de 1s só vale para abas em segundo plano). **Não é prioridade de CPU do SO:** é a ordem do event loop, o scheduler do SO não participa.",
       "options": [
-        "O navegador esvazia toda a fila de microtarefas antes de renderizar ou pegar a próxima tarefa, então novas microtarefas o impedem de chegar à renderização",
+        "O navegador esvazia todas as microtarefas antes de renderizar, e novas não param de chegar",
         "Microtarefas rodam na thread principal, mas os timers rodam em uma thread separada",
         "setTimeout é limitado a 1 chamada por segundo quando aninhado",
         "Microtarefas têm prioridade maior de CPU no scheduler do SO"
@@ -53,7 +53,7 @@
       "prompt": "Quando um callback de `requestAnimationFrame` é executado?",
       "why": "Os callbacks de rAF rodam na etapa 'update the rendering', uma vez por frame, logo antes de style, layout e paint, depois da tarefa atual e de suas microtarefas. **Não é uma microtarefa:** ele espera o próximo frame, muitas vezes vários milissegundos. **Não é a fila de macrotarefas junto com o setTimeout:** é uma lista de callbacks separada por frame, não FIFO com os timers. **Não é uma thread do compositor:** é JS na thread principal. Fica pausado em abas em segundo plano.",
       "options": [
-        "Logo antes de o navegador pintar o próximo frame, depois das tarefas e microtarefas do ciclo atual",
+        "Uma vez por frame, logo antes de o navegador pintar",
         "Imediatamente, como uma microtarefa",
         "Na fila de macrotarefas, em ordem FIFO com o setTimeout",
         "Em uma thread de compositor em segundo plano"
@@ -63,7 +63,7 @@
       "title": "Cinco widgets, alguns falham: qual combinador de Promise usar?",
       "prompt": "Um dashboard carrega 5 widgets independentes. Se alguns falharem, os demais ainda devem renderizar, e cada falha mostra um erro. Qual combinador serve?",
       "why": "`Promise.allSettled` nunca rejeita e entrega um `{ status, value | reason }` para cada entrada, então você renderiza os sucessos e mostra um erro por falha. **Não é Promise.all:** rejeita na primeira falha e você perde os outros resultados. **Não é Promise.race:** resolve só com o primeiro a terminar. **Não é Promise.any:** resolve só com o primeiro sucesso (bom para mirrors e CDNs de fallback).",
-      "options": ["`Promise.allSettled`", "`Promise.all`", "`Promise.race`", "`Promise.any`"]
+      "options": ["`Promise.allSettled(widgets)`", "`Promise.all(widgets)`", "`Promise.race(widgets)`", "`Promise.any(widgets)`"]
     },
     "q-async-4": {
       "title": "Com o que Promise.any rejeita quando todas as entradas falham?",
@@ -81,22 +81,17 @@
       "prompt": "Busca enquanto digita: o usuário digita \"re\" e depois \"react\". A resposta de \"re\" chega DEPOIS da de \"react\" e sobrescreve os resultados. Qual a melhor correção?",
       "why": "O bug são respostas fora de ordem, então você precisa cancelar ou ignorar as requisições obsoletas: aborte o fetch anterior com `AbortController`, ou marque cada requisição com um id e descarte as respostas que não são da última. **Não é um debounce maior:** reduz as requisições, mas duas em andamento ainda podem voltar fora de ordem. **Não é throttle:** envia ainda mais requisições durante a digitação. **Não é Promise.race:** ele disputa as promises que você passa, não sabe qual resposta está obsoleta. React Query e SWR resolvem isso para você.",
       "options": [
-        "Abortar a requisição anterior com AbortController (ou ignorar respostas que não sejam do id da última requisição)",
-        "Aumentar o tempo do debounce",
+        "Abortar a requisição anterior com AbortController",
+        "Aumentar o tempo do debounce para 1 segundo",
         "Usar throttle em vez de debounce",
-        "Envolver o fetch em Promise.race"
+        "Envolver o fetch em Promise.race com um timeout"
       ]
     },
     "q-async-6": {
       "title": "await em um loop for vs Promise.all",
       "prompt": "Qual a diferença entre estes dois?",
       "why": "Cada `await` dentro do loop pausa antes de iniciar a próxima requisição, então A é sequencial (≈ soma dos tempos), enquanto `ids.map(fetchUser)` inicia todas as requisições imediatamente e `Promise.all` espera todas (≈ a mais lenta). **Não são idênticos após a transpilação:** a semântica é diferente, os transpiladores a preservam. **Não é 'A concorrente, B sequencial':** é o contrário. **Não é 'B mantém a ordem e A não':** ambos preservam a ordem de entrada. Sequencial é o certo quando as requisições dependem umas das outras ou você precisa limitar a taxa.",
-      "options": [
-        "A executa as requisições uma após a outra (total ≈ soma dos tempos); B as executa de forma concorrente (≈ a mais lenta)",
-        "São idênticos após a transpilação",
-        "A é concorrente; B é sequencial",
-        "B mantém a ordem, mas A não"
-      ]
+      "options": ["A é sequencial; B é concorrente", "São idênticos após a transpilação", "A é concorrente; B é sequencial", "B mantém a ordem, mas A não"]
     },
     "promise-all": {
       "title": "Polyfill de Promise.all",
@@ -114,7 +109,7 @@
       "title": "O que cada combinador retorna",
       "prompt": "Qual combinador resolve para um array de objetos `{ status, value | reason }`?",
       "why": "`Promise.allSettled` resolve para um `{ status: 'fulfilled', value }` ou `{ status: 'rejected', reason }` por entrada e nunca rejeita. **Não é Promise.all:** um array de valores simples, ou o primeiro erro. **Não é Promise.any:** um único valor, o primeiro sucesso (ou `AggregateError`). **Não é Promise.race:** um único valor ou erro, o que resolver primeiro.",
-      "options": ["`Promise.allSettled`", "`Promise.all`", "`Promise.any`", "`Promise.race`"]
+      "options": ["`Promise.allSettled(promises)`", "`Promise.all(promises)`", "`Promise.any(promises)`", "`Promise.race(promises)`"]
     },
     "el-q2": {
       "title": "Por que promises superam callbacks",
@@ -192,7 +187,7 @@
       "prompt": "Qual padrão mais comumente causa vazamento de memória em uma SPA de longa duração?",
       "why": "Um closure mantém vivo tudo o que referencia; se um objeto de longa duração (`window`, `document`, um store, um interval) ainda guarda o listener depois do unmount, os dados do componente e o DOM desanexado nunca podem ser coletados. Faça a limpeza no retorno do effect ou com um signal de `AbortController`. **Não são arrows inline a cada render:** cada arrow antiga fica inalcançável no render seguinte e é coletada; custa alocações (e acertos de memo), não memória. **Não são funções aninhadas:** elas são coletadas normalmente quando nada as referencia. **Não é retornar arrows de hooks:** tudo bem, a menos que algo de longa duração continue segurando-as.",
       "options": [
-        "Um listener/interval adicionado na montagem que fecha sobre dados grandes e nunca é removido no unmount",
+        "Um listener ou interval que nunca é removido no unmount",
         "Criar uma nova arrow function inline a cada render",
         "Declarar funções dentro de outras funções",
         "Retornar arrow functions de hooks"
@@ -431,25 +426,20 @@
       "title": "Escrever em uma propriedade aninhada de um objeto congelado",
       "prompt": "`const cfg = Object.freeze({ a: { b: 1 } }); cfg.a.b = 2;` O que acontece?",
       "why": "`Object.freeze` é raso: ele trava as propriedades próprias de `cfg`, mas `cfg.a` é um objeto separado e não congelado, então escrever em `cfg.a.b` funciona. **Não é TypeError em strict mode:** só escritas nas propriedades próprias de um objeto congelado (por exemplo `cfg.a = {}`) lançam erro. **Não é 'continua 1 em silêncio':** esse é o comportamento do modo sloppy para escritas em propriedades congeladas, o que não é o caso. **Não é 'cfg é descongelado':** o congelamento é permanente. Use um deepFreeze recursivo para dados aninhados.",
-      "options": ["cfg.a.b vira 2: freeze é raso", "TypeError em strict mode", "cfg.a.b continua 1 em silêncio", "cfg é descongelado"]
+      "options": ["cfg.a.b vira 2", "TypeError em strict mode", "cfg.a.b continua 1 em silêncio", "cfg é descongelado"]
     },
     "q-obj-3": {
       "title": "O que o instanceof realmente verifica?",
       "prompt": "O que `x instanceof F` realmente verifica?",
       "why": "`instanceof` percorre a cadeia de prototypes de `x` (`Object.getPrototypeOf` repetidamente) procurando o objeto `F.prototype` atual (customizável via `Symbol.hasInstance`). **Não é 'criado por new F':** reatribua `F.prototype` e as instâncias antigas falham; `Object.create(F.prototype)` passa sem `new`. **Não é x.constructor === F:** `constructor` é uma propriedade comum e sobrescrevível, e não é consultada. **Não é 'F tem a propriedade x':** esse é o operador `in`.",
-      "options": [
-        "Se `F.prototype` aparece em qualquer ponto da cadeia de prototypes de `x`",
-        "Se x foi criado chamando new F",
-        "Se x.constructor === F",
-        "Se F tem uma propriedade x"
-      ]
+      "options": ["Se `x` herda de `F.prototype`", "Se x foi criado chamando new F", "Se x.constructor === F", "Se F tem uma propriedade x"]
     },
     "q-obj-4": {
       "title": "Quando os class fields de uma subclasse são inicializados?",
       "prompt": "Quando os class fields de uma subclasse são inicializados?",
       "why": "Em uma classe derivada, os fields são definidos em `this` logo depois de `super()` retornar, antes do resto do corpo do constructor da subclasse executar. **Não é antes do constructor do pai:** `this` não existe até o pai criá-lo, e por isso um pai que chama um método sobrescrito vê os fields como `undefined`. **Não é de forma lazy:** fields são eager por instância. **Não é depois do constructor inteiro:** o código depois de `super()` já pode lê-los.",
       "options": [
-        "Logo depois de super() retornar, antes do resto do constructor da subclasse",
+        "Logo depois de super() retornar",
         "Antes de o constructor do pai executar",
         "De forma lazy, no primeiro acesso",
         "Depois de o constructor inteiro terminar"
@@ -507,7 +497,7 @@
       "prompt": "Por que o Vue 3 consegue detectar `obj.newKey = 1` e o Vue 2 não?",
       "why": "Os traps de um Proxy (`get`, `set`, `has`, `deleteProperty`) enxergam operações em QUALQUER chave do objeto envolvido, incluindo chaves adicionadas depois; o Vue 2 usava getters/setters de `Object.defineProperty` por chave que existia na configuração inicial, então chaves novas precisavam de `Vue.set`. **Não é polling:** o Vue nunca faz polling. **Não são getters em Object.prototype:** isso afetaria todos os objetos e ainda perderia chaves próprias novas. **Não é dirty checking:** comparar snapshots era a abordagem do AngularJS 1; o Vue registra cada leitura e escrita no momento em que acontece.",
       "options": [
-        "O Vue 3 envolve objetos em um Proxy, cujos traps enxergam operações em QUALQUER chave; o Vue 2 usava `Object.defineProperty` por chave existente",
+        "O Vue 3 usa um Proxy que intercepta qualquer chave; o Vue 2 definia getters por chave existente",
         "O Vue 3 faz polling dos objetos a cada frame",
         "O Vue 3 usa getters em Object.prototype",
         "O Vue 3 compara cada objeto com um snapshot após cada evento (dirty checking), como o AngularJS"
@@ -518,7 +508,7 @@
       "prompt": "No constructor de uma subclasse, o que acontece se você usar `this` antes de chamar `super()`?",
       "why": "Em uma classe derivada, o constructor do pai aloca o objeto, então até `super()` retornar o `this` não está inicializado e tocar nele lança ReferenceError. **Não é 'um objeto vazio':** ainda não existe objeto. **Não é 'chama super() por você':** só um constructor omitido recebe um `super(...args)` implícito. **Não é 'TypeError só em strict mode':** corpos de classe são sempre strict, e o erro é um ReferenceError.",
       "options": [
-        "ReferenceError: a instância não existe até o constructor do pai criá-la",
+        "ReferenceError: ainda não há instância",
         "Funciona, `this` é um objeto vazio",
         "Chama super() por você em silêncio",
         "TypeError apenas em strict mode"
@@ -590,7 +580,7 @@
       "prompt": "Em `index.js`: `import myCounter from './counter'; myCounter += 1;` O que acontece?",
       "why": "Bindings importados são somente leitura: atribuir a `myCounter` lança TypeError ('Assignment to constant variable'), tenha o exportador usado `let` ou não. **Não é 'vira 11 só no index.js':** quem importa não consegue criar uma cópia local atribuindo. **Não é 'counter.js muda também':** só o módulo exportador pode mudar suas próprias variáveis. **Não é 'funciona com um aviso':** código de módulo é strict, então lança erro. Bindings nomeados com `export let` são live; `export default counter` exporta o valor naquele momento.",
       "options": [
-        "TypeError: atribuição a uma variável constante. Imports são live bindings somente leitura",
+        "TypeError: imports são somente leitura",
         "myCounter vira 11 só no index.js",
         "O counter do counter.js vira 11 também",
         "Funciona, mas registra um aviso"
@@ -632,7 +622,7 @@
       "prompt": "Por que usar um `WeakMap` para guardar dados em cache por nó do DOM?",
       "why": "As chaves do WeakMap são mantidas de forma fraca: quando o nó é removido e nada mais o referencia, o nó e sua entrada de cache podem ser coletados pelo garbage collector. **Não é 'mais rápido que Map':** não é significativamente mais rápido. **Não é iterável em ordem de inserção:** WeakMaps não são iteráveis de forma alguma (as entradas podem sumir a qualquer momento). **Não é 'apagada assim que sai do DOM':** um nó desanexado que alguma variável ainda referencia continua sendo uma chave viva, e mesmo um inalcançável só some quando o garbage collector roda. Um Map comum manteria os nós removidos vivos para sempre.",
       "options": [
-        "Suas chaves são mantidas de forma fraca: quando o nó é removido e não é referenciado, a entrada pode ser coletada pelo garbage collector",
+        "Chaves fracas: a entrada de um nó sem referências pode ser coletada",
         "É mais rápido que Map",
         "Pode ser iterado em ordem de inserção",
         "Apaga a entrada no momento em que o nó é removido do DOM"
@@ -643,7 +633,7 @@
       "prompt": "Um click handler executa um cálculo de 400ms e a UI congela. Qual correção mantém a página responsiva?",
       "why": "Os 400ms de trabalho de CPU bloqueiam a thread principal onde quer que rodem, então ou você tira o trabalho da thread (Web Worker) ou o divide em pedaços que cedem a vez (`scheduler.yield()`, `setTimeout`) para que entrada e renderização possam rodar no meio. **Não é envolver em uma Promise:** o executor roda de forma síncrona na thread principal. **Não é async:** o corpo ainda roda de forma síncrona até um await, e o trabalho em si não tem await. **Não é rAF:** roda o trabalho inteiro logo antes do paint, atrasando aquele frame. Tarefas acima de 50ms prejudicam o INP.",
       "options": [
-        "Movê-lo para um Web Worker, ou dividi-lo em pedaços que cedem a vez (scheduler.yield / setTimeout) entre eles",
+        "Usar um Web Worker ou dividir em pedaços que cedem a vez",
         "Envolvê-lo em uma Promise",
         "Marcar a função como async",
         "Usar requestAnimationFrame para o cálculo inteiro"
@@ -660,7 +650,7 @@
       "prompt": "O que um `import()` dinâmico oferece em relação a um import estático?",
       "why": "`import()` retorna uma promise e os bundlers emitem o módulo como um chunk separado, buscado sob demanda, então ele fica fora do bundle inicial (React.lazy se baseia nisso). **Não é execução mais rápida:** depois de carregado, o código roda igual. **Não é tree shaking:** imports estáticos é que permitem o tree shaking; imports dinâmicos o dificultam. **Não é síncrono:** é sempre assíncrono.",
       "options": [
-        "O módulo é buscado sob demanda como um chunk separado, então não está no bundle inicial",
+        "É buscado sob demanda como um chunk separado",
         "Execução mais rápida depois de carregado",
         "Tree shaking (imports estáticos não sofrem tree shaking)",
         "Carregamento síncrono"

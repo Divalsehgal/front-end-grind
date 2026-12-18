@@ -12,7 +12,7 @@ export const additions: Record<'type-system' | 'generics-utility', Question[]> =
       code: `type A = { id: string } & { id: number };
 type B = { kind: 'a'; x: number } & { kind: 'b' };`,
       options: [
-        '`A` stays an object type whose `id` is `never`; `B` reduces to `never` entirely',
+        '`A` stays an object type with `id: never`; `B` is `never`',
         'Both become `never`',
         "`A['id']` is `string | number`; `B['kind']` is `'a' | 'b'`",
         'Both are compile errors at the declaration',

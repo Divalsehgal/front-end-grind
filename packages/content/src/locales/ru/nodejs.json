@@ -24,7 +24,7 @@
       "prompt": "Что выведет этот код, если запустить его как CommonJS-скрипт в Node.js?",
       "why": "Порядок такой: синхронный код, затем очередь `process.nextTick` (Node опустошает её раньше промисов), затем микрозадачи промисов, затем фазы цикла. В главном модуле порядок `setTimeout(0)` и `setImmediate` недетерминирован: он зависит от того, наступил ли уже срок 1-мс таймера к моменту входа цикла в фазу timers. **Не «промис раньше nextTick»:** у nextTick приоритет над очередью промисов. **Не «nextTick раньше синхронного кода»:** ничто асинхронное не выполняется, пока не завершится текущий скрипт. **Не «таймеры раньше nextTick/промиса»:** обе очереди микрозадач опустошаются до любой фазы цикла. В ES-модуле promise выводится раньше nextTick, потому что само тело модуля выполняется как микрозадача.",
       "options": [
-        "sync, nextTick, promise, затем timeout и immediate в любом порядке",
+        "sync, nextTick, promise, timeout/immediate (по-разному)",
         "sync, promise, nextTick, timeout, immediate",
         "nextTick, sync, promise, immediate, timeout",
         "sync, timeout, immediate, nextTick, promise"

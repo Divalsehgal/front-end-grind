@@ -141,7 +141,7 @@ function Parent() {
 }`,
     options: [
       'Number changes each click; logs 6 times',
-      'Number never changes after mount; logs 1 time total',
+      'Number never changes; logs 1 time total',
       'Number never changes; logs 5 times',
       'Number changes only on odd clicks',
     ],

@@ -83,7 +83,7 @@ At every moment, any client version still in use talks to a backend that underst
       prompt:
         "A user has had your SPA open for two hours. You deploy, and the deploy deletes the previous build's files. They now click a route they haven't opened before, which is a lazy chunk. What happens?",
       options: [
-        'The old entry code requests the chunk by its old hashed name, gets a 404, and the dynamic import rejects',
+        'It requests the old chunk name, gets a 404, and the import rejects',
         'The browser notices the deploy and loads the new chunk instead',
         'The page reloads automatically with the new version',
         'Nothing visible: the CDN serves the new chunk under the old name',
@@ -97,7 +97,7 @@ At every moment, any client version still in use talks to a backend that underst
       title: 'Old tab, visited route',
       prompt: 'Same situation, but the user goes back to a page they already opened before the deploy. What happens?',
       options: [
-        'It works: that module was already loaded and stays in memory for the life of the page',
+        'It works: the module is already loaded in memory',
         'It fails with a 404 like any other chunk',
         'It loads the new version of the page',
         'It works only if the asset is still in the disk cache',
@@ -111,7 +111,7 @@ At every moment, any client version still in use talks to a backend that underst
       title: 'Why retrying is not enough',
       prompt: 'A lazy import fails because a deploy deleted the old chunk. Why does a retry wrapper around `import()` not fix it?',
       options: [
-        'Every retry asks for the same old URL, which still returns 404; only loading the new HTML gives the code the new file names',
+        'Every retry requests the same old URL, which still 404s',
         'Retries are not allowed for dynamic imports',
         'The retry succeeds but loads a corrupted file',
         'It does fix it, as long as there are at least three retries',
@@ -126,7 +126,7 @@ At every moment, any client version still in use talks to a backend that underst
       prompt:
         'Your `vite:preloadError` handler calls `location.reload()`. Why store a timestamp in `sessionStorage` and skip the reload if the last one was a few seconds ago?',
       options: [
-        'If the chunk is missing even in the new build (a broken deploy), each reload would fail again and reload forever',
+        'If the new build is broken too, it would reload forever',
         'Browsers block more than one reload per minute',
         "To keep the user's form data across reloads",
         'sessionStorage makes the reload faster',
@@ -155,7 +155,7 @@ At every moment, any client version still in use talks to a backend that underst
       title: 'Preloading before hydration',
       prompt: "A prerendered Vite + React app awaits the current route's lazy chunks before calling `hydrateRoot`. What does that buy?",
       options: [
-        "Hydration can finish in one pass: the lazy page doesn't suspend, so it becomes interactive as soon as the code runs",
+        "Hydration finishes in one pass, since the lazy page doesn't suspend",
         'Lazy components cannot be rendered to HTML at all without it',
         'It makes the HTML smaller',
         'It prevents the server HTML from being shown before JavaScript loads',
@@ -169,10 +169,10 @@ At every moment, any client version still in use talks to a backend that underst
       title: 'A new version during checkout',
       prompt: 'Your shop detects that a new version is live while a user is on the payment step of checkout. What should the app do?',
       options: [
-        'Nothing yet: let them finish, and switch to the new version with a full page load on a later navigation, e.g. after the order confirmation',
+        'Let them finish; switch versions on a later navigation',
         'Reload immediately so they pay with the latest code',
         'Log them out so they start a fresh session',
-        'Block the payment until they refresh',
+        'Block the payment until they refresh the page',
       ],
       answer: 0,
       why: 'The checkout\'s code is already loaded and keeps working, so interrupting gains nothing and risks losing the order. Switch at a safe moment instead: the next navigation outside the flow, or after confirmation. Keeping the cart on the server and the API backwards-compatible covers the rest. **Not "reload immediately":** it can lose form state mid-payment. **Not "log out":** that hurts the user and doesn\'t change the code. **Not "block the payment":** that\'s only justified for a critical fix, enforced by the server.',

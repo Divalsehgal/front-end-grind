@@ -10,7 +10,7 @@ export const authTopic: Topic = {
       title: 'Where to keep tokens',
       prompt: 'Which setup is the recommended one for a single-page app?',
       options: [
-        'Short-lived access token in memory, refresh token in an `HttpOnly; Secure; SameSite` cookie',
+        'Access token in memory, refresh token in an `HttpOnly` cookie',
         'Both tokens in localStorage',
         'Access token in localStorage, refresh token in memory',
         'One long-lived token in a normal cookie that JavaScript can read',
@@ -24,7 +24,7 @@ export const authTopic: Topic = {
       title: 'Does memory storage stop XSS?',
       prompt: 'Your access token lives only in React state. An attacker finds an XSS bug. What can they still do?',
       options: [
-        'Send requests as the user from inside the page while it is open',
+        'Send requests as the user while the page is open',
         'Read the HttpOnly refresh cookie',
         'Nothing, because the token is not in storage',
         'Keep using the stolen access token for months',

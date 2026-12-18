@@ -14,7 +14,7 @@ export const serverAbuse: Topic = {
       title: 'Why SSRF is dangerous',
       prompt: 'Your server runs `await fetch(req.body.url)` to preview links. Why is that dangerous?',
       options: [
-        'The server can reach internal services (databases, `169.254.169.254` cloud metadata) that the attacker cannot reach directly',
+        "The server can reach internal services the attacker can't",
         'It makes the page load slower',
         "The attacker can read your users' cookies",
         "The attacker can run JavaScript in your users' browsers",

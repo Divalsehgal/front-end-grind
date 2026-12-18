@@ -22,17 +22,22 @@
       "prompt": "Necesitas obtener repetidamente el elemento más pequeño de una colección que cambia (insertar + extraer el mínimo). ¿Qué estructura usas?",
       "why": "Un heap binario mantiene el mínimo en la raíz y restablece el orden en O(log n) tras insertar o extraer el mínimo, que es justo esta carga de trabajo (planificación, Dijkstra, top-k, mezcla de k listas). **No un array ordenado:** leer el mínimo es O(1), pero cada inserción desplaza elementos, O(n). **No un hash map:** no tiene ningún orden, así que encontrar el mínimo es un recorrido O(n). **No una lista enlazada:** sin ordenar cuesta O(n) encontrar el mínimo; ordenada, cuesta O(n) insertar.",
       "options": [
-        "Un heap binario (cola de prioridad): inserción y extracción del mínimo en O(log n)",
+        "Un heap binario: inserción y extracción del mínimo en O(log n)",
         "Un array ordenado: mínimo en O(1) pero inserción en O(n)",
-        "Un hash map",
-        "Una lista enlazada"
+        "Un hash map: inserción y búsqueda en O(1)",
+        "Una lista enlazada: inserción en la cabeza en O(1)"
       ]
     },
     "cx-q2": {
       "title": "Costes de un hash map",
       "prompt": "¿Cuál es el tiempo de búsqueda medio y en el peor caso de un hash map?",
       "why": "Un buen hash reparte las claves entre los buckets, así que la búsqueda es O(1) de media; si todas las claves colisionan en un solo bucket, degenera en recorrer ese bucket, O(n). **No O(log n) siempre:** eso es un árbol balanceado, no una tabla hash. **No O(1) siempre:** las colisiones hacen que el peor caso sea lineal (por eso algunos runtimes aleatorizan las semillas del hash). **No O(n) de media:** solo el caso patológico es lineal. Además, `Map`/`Set` de JS conservan el orden de inserción.",
-      "options": ["O(1) de media, O(n) en el peor caso (todo colisiona)", "O(log n) siempre", "O(1) siempre", "O(n) de media"]
+      "options": [
+        "O(1) en promedio, O(n) en el peor caso",
+        "O(log n) en promedio y en el peor caso",
+        "O(1) en promedio y en el peor caso",
+        "O(n) en promedio, O(n²) en el peor caso"
+      ]
     },
     "cx-q3": {
       "title": "Memoización vs tabulación",

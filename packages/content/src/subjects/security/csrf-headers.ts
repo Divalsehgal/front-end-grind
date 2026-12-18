@@ -19,7 +19,7 @@ export const csrfHeaders: Topic = {
       title: 'CORS is not CSRF protection',
       prompt: '"We set a strict CORS policy, so we are safe from CSRF." Why is this wrong?',
       options: [
-        'CORS controls who can READ the response; a CSRF attack only needs the request to be SENT',
+        'CORS limits reading the response; CSRF only needs the request sent',
         'A CORS preflight blocks every cross-site POST before it is sent',
         'CORS only applies to GET requests',
         'It is not wrong: strict CORS blocks CSRF',
@@ -33,7 +33,7 @@ export const csrfHeaders: Topic = {
       title: 'Match the header',
       prompt: 'Which header stops another site from loading your page in an iframe (clickjacking)?',
       options: [
-        "`Content-Security-Policy: frame-ancestors 'none'` (or the older `X-Frame-Options: DENY`)",
+        "`Content-Security-Policy: frame-ancestors 'none'`",
         '`X-Content-Type-Options: nosniff`',
         '`Strict-Transport-Security: max-age=31536000`',
         '`Referrer-Policy: strict-origin-when-cross-origin`',

@@ -64,7 +64,7 @@ If a hook is skipped on one render, every later hook reads the wrong slot (state
       title: 'Reconciliation and keys',
       prompt: 'Why is using the array index as `key` a problem for a list where items can be inserted at the top?',
       options: [
-        'Keys shift, so React reuses the wrong component instances: state and DOM (e.g. input values) stick to the wrong rows',
+        'Keys shift, so state and DOM stick to the wrong rows',
         'Index keys are slower to compare than strings',
         'React throws an error for numeric keys',
         'Index keys disable React.memo',
@@ -78,9 +78,9 @@ If a hook is skipped on one render, every later hook reads the wrong slot (state
       title: 'When useCallback helps',
       prompt: 'When does wrapping a handler in `useCallback` actually prevent work?',
       options: [
-        'When it is passed to a `React.memo` child, or used in a dependency array',
+        'When passed to a `React.memo` child or used in deps',
         'Always: it makes every render faster',
-        'Only for event handlers on DOM elements',
+        'Only for event handlers attached to DOM elements',
         'When the component has no props',
       ],
       answer: 0,
@@ -118,7 +118,7 @@ export const stateManagement: Topic = {
       prompt:
         'A context value is `{ value, setValue }`. A `<SaveButton>` only uses `setValue`. Why does it re-render whenever `value` changes, and what fixes it?',
       options: [
-        'Every consumer re-renders when the context value changes; split into a State context and a memoized Actions context',
+        'All consumers re-render; split into State and memoized Actions contexts',
         'Buttons always re-render; wrap it in useCallback',
         'Because setValue changes identity on every render; there is no fix',
         'Context only re-renders the Provider; it must be a parent re-render',
@@ -146,9 +146,9 @@ export const stateManagement: Topic = {
       title: 'Mutate, then setState: why nothing updates',
       prompt: 'Why does `obj.count = 1; setState(obj)` not re-render?',
       options: [
-        'React compares state with Object.is; the reference is unchanged, so it bails out',
+        'Object.is sees the same reference, so React bails out',
         'setState only accepts primitives',
-        'Direct mutation throws in strict mode',
+        'Direct mutation throws an error in strict mode',
         'It does re-render, but only after a delay',
       ],
       answer: 0,

@@ -104,7 +104,7 @@ function App() {
     </button>
   );
 }`,
-      options: ['Renders `0` silently', 'Throws an "Unknown action" error during render', 'Renders `undefined`', 'Nothing happens, click is ignored'],
+      options: ['Renders `0` silently', 'Throws an "Unknown action" error', 'Renders `undefined`', 'Nothing happens, click is ignored'],
       answer: 1,
       why: "`'reset'` matches no `case`, so the reducer hits `default` and throws; React runs reducers during render, so the error surfaces as a render error (caught by an Error Boundary if one exists). **Not 'renders 0 silently':** the throw isn't swallowed. **Not undefined:** the reducer never returns. **Not 'click ignored':** dispatch always queues the action.",
     },

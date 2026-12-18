@@ -24,7 +24,7 @@ export const caching: Topic = {
       title: 'Next.js caching strategy: a price change that must show immediately',
       prompt: "An admin changes a product's price and it must show immediately. Which do you use?",
       options: [
-        "Cache the fetch with a tag (`cache: 'force-cache', next: { tags: ['product-123'] }`) and call `revalidateTag('product-123')` after the update",
+        "`revalidateTag('product-123')` after the update",
         'Lower `revalidate` to 1 second',
         '`export const revalidate = 3600`',
         'Add `Cache-Control: max-age=0` to the page',
@@ -38,7 +38,7 @@ export const caching: Topic = {
       title: 'Reading Cache-Control',
       prompt: 'What does `Cache-Control: public, s-maxage=60, stale-while-revalidate=300` do?',
       options: [
-        'CDNs cache it for 60s; for 300s after that they may serve the stale copy while refetching in the background',
+        'CDNs cache 60s, then serve stale up to 300s more',
         'Browsers cache it for 60s and CDNs for 300s',
         'Nothing is cached; it only sets a timeout',
         'The browser must revalidate every 60s',

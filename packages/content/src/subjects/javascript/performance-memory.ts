@@ -28,7 +28,7 @@ export const performance: Topic = {
       title: 'Why cache per-DOM-node data in a WeakMap?',
       prompt: 'Why use a `WeakMap` to cache data per DOM node?',
       options: [
-        'Its keys are held weakly: when the node is removed and unreferenced, the entry can be garbage-collected',
+        'Its keys are held weakly, so entries for unreferenced nodes can be collected',
         'It is faster than Map',
         'It can be iterated in insertion order',
         'It deletes the entry the moment the node is removed from the DOM',
@@ -42,7 +42,7 @@ export const performance: Topic = {
       title: 'A 400ms click handler freezes the UI: what fixes it?',
       prompt: 'A click handler runs a 400ms computation and the UI freezes. Which fix keeps the page responsive?',
       options: [
-        'Move it to a Web Worker, or split it into chunks that yield (scheduler.yield / setTimeout) between them',
+        'Move it to a Web Worker, or split it into chunks that yield',
         'Wrap it in a Promise',
         'Mark the function async',
         'Use requestAnimationFrame for the whole computation',
@@ -65,7 +65,7 @@ export const performance: Topic = {
       title: 'What does a dynamic import() buy you?',
       prompt: 'What does a dynamic `import()` give you over a static import?',
       options: [
-        'The module is fetched on demand as a separate chunk, so it is not in the initial bundle',
+        'It is fetched on demand as a separate chunk',
         'Faster execution once loaded',
         'Tree shaking (static imports cannot be tree-shaken)',
         'Synchronous loading',

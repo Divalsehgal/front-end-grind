@@ -10,7 +10,7 @@ export const reactTsQuestions: Question[] = [
     prompt: 'With React 18+ types, does `<Card title="x">hi</Card>` compile?',
     code: `const Card: React.FC<{ title: string }> = ({ title }) => <div>{title}</div>;`,
     options: [
-      'No: `FC` no longer adds `children`; declare `children: React.ReactNode` (or use `PropsWithChildren<P>`)',
+      'No: `FC` no longer adds `children`; declare it in the props',
       'Yes: `FC` always includes `children` implicitly',
       'Yes, but `children` is typed as `any`',
       'No: function components can never receive children in TypeScript',
@@ -38,7 +38,7 @@ export const reactTsQuestions: Question[] = [
 useEffect(() => { inputRef.current?.focus(); }, []);
 return <input ref={inputRef} />;`,
     options: [
-      '`RefObject<HTMLInputElement | null>`: `current` is `null` until React attaches the node (and after unmount)',
+      '`RefObject<HTMLInputElement | null>`: `current` is `null` before mount',
       '`RefObject<HTMLInputElement>` with a readonly `current`',
       '`MutableRefObject<HTMLInputElement>`, so `?.` is unnecessary',
       '`HTMLInputElement`: `useRef` returns the node directly',
@@ -58,10 +58,10 @@ timerRef.current = setInterval(tick, 1000);`,
       '`useRef<ReturnType<typeof setInterval> | null>(null)`',
       '`useRef<number | null>(null)`',
       '`useRef<HTMLElement | null>(null)`',
-      '`useRef<null>(null)`',
+      '`useRef<typeof setInterval | null>(null)`',
     ],
     answer: 0,
-    why: "With `@types/node` loaded, the global `setInterval` returns `NodeJS.Timeout` rather than `number`, so `ReturnType<typeof setInterval>` stays correct whichever typings win (calling `window.setInterval` explicitly also gives `number`). The ref is mutable data, not a DOM node, so assigning to `current` is the whole point. **Not number | null:** fails as soon as Node's typings shadow the DOM ones. **Not HTMLElement | null:** a timer id is not a DOM node. **Not null:** the ref could then only ever hold `null`.",
+    why: "With `@types/node` loaded, the global `setInterval` returns `NodeJS.Timeout` rather than `number`, so `ReturnType<typeof setInterval>` stays correct whichever typings win (calling `window.setInterval` explicitly also gives `number`). The ref is mutable data, not a DOM node, so assigning to `current` is the whole point. **Not number | null:** fails as soon as Node's typings shadow the DOM ones. **Not HTMLElement | null:** a timer id is not a DOM node. **Not typeof setInterval | null:** that is the type of the function itself, not of the id it returns.",
   },
   {
     kind: 'quiz',
@@ -94,7 +94,7 @@ export function useUser() {
     prompt: 'A generic `<Input<T>>` wants its own `value?: T`. Why `Omit` the native `value` instead of just intersecting?',
     code: `type InputProps<T> = Omit<ComponentProps<'input'>, 'value'> & { value?: T };`,
     options: [
-      'An intersection would combine both `value` types (`(string | number | readonly string[]) & T`) instead of replacing it',
+      'It would intersect both `value` types, not replace one',
       '`Omit` makes the component faster at runtime',
       "Intersections can't contain optional properties",
       'Without `Omit`, `T` would be inferred as `any`',

@@ -91,7 +91,7 @@ On a deploy, stale edge copies of unhashed URLs (like the HTML) must be dropped:
       id: 'dl-q1',
       title: 'Header for a hashed chunk',
       prompt: 'Which `Cache-Control` header suits `/assets/index-BFP5p68h.js`, a content-hashed file from a Vite build?',
-      options: ['public, max-age=31536000, immutable', 'no-cache', 'no-store', 'public, max-age=300'],
+      options: ['public, max-age=31536000, immutable', 'public, no-cache', 'private, no-store', 'public, max-age=300, must-revalidate'],
       answer: 0,
       why: 'The URL is tied to the file contents, so it can never serve different code: caching it for a year (31536000 s) without revalidating is safe, and a deploy publishes new code under new names. **Not `no-cache`:** that forces a round trip per file on every visit for nothing. **Not `no-store`:** every visit would re-download every chunk. **Not `max-age=300`:** it expires after 5 minutes and gets revalidated for no reason, since the file can never change.',
     },
@@ -116,7 +116,7 @@ On a deploy, stale edge copies of unhashed URLs (like the HTML) must be dropped:
       prompt:
         "Yesterday you visited a site whose HTML is `no-cache` (with an `ETag`) and whose hashed assets are `max-age=31536000, immutable`. Nothing has been deployed since. What network traffic does today's visit cause?",
       options: [
-        'One conditional request for the HTML, answered with 304; the JS and CSS come from the browser cache without any request',
+        'A 304 for the HTML; assets come from cache with no request',
         'Nothing at all: everything comes from the cache',
         'The HTML is re-downloaded in full, and so is every asset',
         'A 304 for the HTML and a 304 for each asset',
@@ -130,7 +130,7 @@ On a deploy, stale edge copies of unhashed URLs (like the HTML) must be dropped:
       title: 'Long-caching the HTML',
       prompt: 'A team sets `Cache-Control: public, max-age=31536000` on `index.html` too, to make repeat visits faster. What goes wrong?',
       options: [
-        "Returning visitors keep the old HTML, which points at the old chunks, so they don't see new deploys for up to a year",
+        'Returning visitors keep old HTML and miss deploys for up to a year',
         'Nothing, because the JS filenames are hashed',
         'The browser refuses to cache HTML for that long',
         'Only the CDN is affected; browsers always revalidate HTML',
@@ -145,7 +145,7 @@ On a deploy, stale edge copies of unhashed URLs (like the HTML) must be dropped:
       prompt:
         'A host serves `index.html` with a `Last-Modified` date but no `Cache-Control` or `Expires`. After a deploy, some users still get the old page for a while. Why?',
       options: [
-        'Browsers may apply heuristic freshness: reuse it without asking for a fraction of the time since it was last modified',
+        'Browsers may apply heuristic freshness from `Last-Modified`',
         'Without Cache-Control the browser never caches, so the CDN must be at fault',
         'Last-Modified forces the browser to cache for 24 hours',
         'The hashed JS files are stale',
@@ -160,10 +160,10 @@ On a deploy, stale edge copies of unhashed URLs (like the HTML) must be dropped:
       prompt:
         "You edit only `Checkout.tsx`, which is its own lazy chunk loaded with `import('./pages/Checkout')` from the entry chunk. After the rebuild, which file names change?",
       options: [
-        'The Checkout chunk, and the entry chunk that references it by file name; unrelated chunks keep their names',
-        'Only the Checkout chunk',
-        'Every chunk, because the build ran again',
-        'None until you bump the package version',
+        'The Checkout chunk and the entry chunk that imports it',
+        'Only the Checkout chunk; the entry keeps its name',
+        'Every chunk, because each build gets new hashes',
+        'None, until you bump the version in package.json',
       ],
       answer: 0,
       why: 'The Checkout chunk\'s contents changed, so its hash changes. The entry\'s compiled code contains the string `import(\'./Checkout-<hash>.js\')`, so its contents (and hash) change too. Chunks that don\'t reference it keep their names, so returning users re-download only those files. **Not "only Checkout":** the importer embeds the new name. **Not "every chunk":** hashes come from contents, not from build time. **Not "package version":** the version isn\'t part of the hash.',

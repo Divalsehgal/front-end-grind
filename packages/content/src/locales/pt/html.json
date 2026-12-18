@@ -24,10 +24,10 @@
       "prompt": "Um índice de blog lista prévias de posts, e cada uma poderia ser distribuída (syndicated) por conta própria. Qual marcação se encaixa melhor?",
       "why": "Cada prévia é autocontida e poderia ser distribuída por conta própria, que é exatamente o que um `<article>` representa; a lista como um todo é um grupo temático com um título, que é uma `<section>`. **Não um div com class=article:** uma classe não carrega nenhuma semântica para tecnologias assistivas. **Não um único article em volta de todos os posts:** os posts individuais é que são as unidades autocontidas. **Não aside:** ele serve para conteúdo tangencial (barras laterais, destaques). Uma `<section>` com nome também vira um landmark de região.",
       "options": [
-        "`<section>` com um título, contendo um `<article>` por post",
-        "Um `<div>` por post com `class=\"article\"`",
-        "Um único `<article>` envolvendo todos os posts",
-        "Um `<aside>` por post"
+        "Uma `<section>` com título e um `<article>` por post",
+        "Uma `<div>` por post com `class=\"article\"` para o estilo",
+        "Um único `<article>` envolvendo todos os posts, com título",
+        "Um `<aside>` por post dentro de uma `<section>`"
       ]
     },
     "doc-q3": {
@@ -68,8 +68,8 @@
       "prompt": "Qual é a forma mais limpa de dar a um dialog modal seu nome acessível quando ele já tem um `<h2>` visível?",
       "why": "`aria-labelledby` reaproveita o `<h2>` visível como nome do dialog, então ele nunca se desvia do que os usuários videntes veem; adicione `aria-describedby` para o texto do corpo. **Não um label duplicado e oculto:** texto duplicado acaba dessincronizado. **Não title:** é anunciado de forma pouco confiável e mostra uma tooltip ao passar o mouse. **Não role=heading no dialog:** isso substitui o role de dialog, não dá nome a ele.",
       "options": [
-        "`aria-labelledby` apontando para o id do `<h2>`",
-        "Um label duplicado visualmente oculto",
+        "`aria-labelledby` apontando para o `<h2>`",
+        "Uma cópia visualmente oculta do texto do título",
         "`title=\"...\"` no dialog",
         "`role=\"heading\"` no dialog"
       ]
@@ -79,10 +79,10 @@
       "prompt": "Qual uso de `tabindex` está correto?",
       "why": "`tabindex=\"0\"` coloca um controle customizado na ordem natural do Tab (ordem do DOM), e `-1` o torna focável apenas via `.focus()` (dialogs, roving tabindex, alvos de skip link). **Não tabindex=5:** valores positivos criam uma ordem separada e frágil que pula na frente de tudo; corrija a ordem do DOM. **Não '-1 remove da árvore de acessibilidade':** ele só remove da ordem do Tab; `aria-hidden` remove da árvore. **Não 'botões precisam de 0':** botões, links e inputs nativos já são focáveis.",
       "options": [
-        "`tabindex=\"0\"` adiciona um controle customizado à ordem natural do Tab; `tabindex=\"-1\"` o torna focável apenas via script",
-        "`tabindex=\"5\"` é a melhor forma de corrigir uma ordem de foco confusa",
-        "`tabindex=\"-1\"` remove um elemento da árvore de acessibilidade",
-        "Botões precisam de `tabindex=\"0\"` para serem focáveis"
+        "`tabindex=\"0\"` o adiciona à ordem do Tab; `tabindex=\"-1\"` só permite foco via script",
+        "Valores positivos como `tabindex=\"5\"` são a melhor forma de corrigir uma ordem de foco confusa",
+        "`tabindex=\"-1\"` remove um elemento da ordem do Tab e também da árvore de acessibilidade",
+        "Botões precisam de `tabindex=\"0\"` ou não conseguem receber foco pelo teclado"
       ]
     },
     "a11y-q4": {
@@ -90,10 +90,10 @@
       "prompt": "Um script exibe \"Salvo!\" em um toast. Usuários videntes veem; usuários de leitor de tela não ouvem nada. Qual a correção?",
       "why": "Uma live region (`aria-live=\"polite\"` ou `role=\"status\"`) faz os leitores de tela anunciarem mudanças de conteúdo dentro dela, e ela precisa já existir no DOM antes de o texto ser inserido, senão a mudança não é percebida. **Não focar o toast:** rouba o foco e atrapalha o que o usuário estava fazendo. **Não alert():** bloqueia a página e é um modal brusco para uma mensagem de sucesso. **Não aria-hidden=false:** não faz nada, o toast nunca esteve escondido da árvore de acessibilidade, só não era anunciado.",
       "options": [
-        "Renderizar os toasts dentro de um container com `aria-live=\"polite\"` (ou `role=\"status\"`) que exista antes de a mensagem ser inserida",
-        "Dar ao toast `tabindex=\"0\"` e focá-lo",
-        "Usar `alert()` no lugar",
-        "Adicionar `aria-hidden=\"false\"`"
+        "Inseri-lo em uma região `aria-live=\"polite\"` que já exista",
+        "Dar ao toast `tabindex=\"0\"` e mover o foco para ele quando aparecer",
+        "Trocar o toast por um diálogo nativo `alert()`",
+        "Adicionar `aria-hidden=\"false\"` ao elemento do toast"
       ]
     },
     "a11y-q5": {
@@ -144,10 +144,10 @@
       "prompt": "Você constrói um toggle switch a partir de um `<button>` estilizado como uma pílula. O que o torna acessível?",
       "why": "`role=\"switch\"` anuncia um controle liga/desliga, `aria-checked` precisa refletir o estado atual, e ele precisa de um nome; construí-lo sobre um `<button>` real dá foco e Enter/Espaço de graça. **Não aria-pressed em um div sem tabindex:** não dá para alcançá-lo pelo teclado. **Não só a cor:** invisível para leitores de tela e falha com usuários com deficiência de visão de cores. **Não role=checkbox em um span com click:** não é focável e não tem ativação por teclado.",
       "options": [
-        "`role=\"switch\"` com `aria-checked` mantido em sincronia, mais um nome visível ou via `aria-label`",
-        "`aria-pressed` em um div sem tabindex",
-        "Apenas a mudança visual de cor ligado/desligado",
-        "`role=\"checkbox\"` em um span com um handler de clique"
+        "`role=\"switch\"` com `aria-checked` sincronizado e um nome",
+        "`aria-pressed` em uma `<div>` sem tabindex",
+        "Uma mudança clara de cor entre ligado/desligado e nada mais",
+        "`role=\"checkbox\"` em um `<span>` com um handler de clique"
       ]
     },
     "a11y-accordion": {
@@ -212,9 +212,9 @@
       "prompt": "Como um grupo de radio buttons (\"Tipo de conta: Pessoal / Empresarial\") deve ser marcado?",
       "why": "`<fieldset>` + `<legend>` dá ao grupo um nome que é anunciado quando o foco entra ('Tipo de conta, Pessoal, radio button 1 de 2'), e cada radio precisa do seu próprio `<label>`; compartilhar um `name` dá navegação nativa pelas setas do teclado. **Não um div com um título:** o título não está associado ao grupo. **Não um select:** é outro controle, não uma marcação para radios. **Não ul role=radiogroup sem labels:** o role não dá nome a nada e os radios ficam sem nomes acessíveis.",
       "options": [
-        "`<fieldset>` com um `<legend>`, cada radio dentro do seu próprio `<label>`",
-        "Um `<div>` com um título",
-        "Um `<select>`",
+        "`<fieldset>` + `<legend>`, cada radio em seu `<label>`",
+        "Uma `<div>` com um título acima dos radios",
+        "Um `<select>` com uma `<option>` por tipo",
         "`<ul>` com `role=\"radiogroup\"` e sem labels"
       ]
     },
@@ -234,10 +234,10 @@
       "prompt": "Como mostrar \"(selecione uma opção)\" em um `<select>` obrigatório que não pode ser enviado como uma escolha?",
       "why": "Uma option com `value=\"\"` faz o `required` falhar até o usuário escolher uma opção real, `selected` a mostra inicialmente, e `disabled` + `hidden` impedem que ela seja escolhida de novo. **Não um atributo placeholder:** `<select>` não suporta um. **Não um label sobre o select:** é frágil visualmente e não afeta a validação. **Não value=none:** um valor não vazio satisfaz o `required`, então '(selecione uma opção)' poderia ser enviado. No React, controle-o com um `value=\"\"` controlado.",
       "options": [
-        "`<option value=\"\" disabled selected hidden>(selecione uma opção)</option>` como primeira option",
-        "`<select placeholder=\"(selecione uma opção)\">`",
-        "Um label posicionado sobre o select",
-        "`<option>(selecione uma opção)</option>` com value \"none\""
+        "Uma primeira `<option value=\"\" disabled selected hidden>`",
+        "`<select placeholder=\"(selecione uma opção)\" required>`",
+        "Um `<label>` posicionado de forma absoluta sobre o select",
+        "Uma primeira `<option value=\"none\">(selecione uma opção)</option>`"
       ]
     },
     "semantic-form": {
@@ -257,10 +257,10 @@
       "prompt": "Você tem uma lista de 1.000 linhas que são adicionadas e removidas com frequência. Qual a melhor forma de tratar os cliques?",
       "why": "Delegação de eventos (event delegation): os cliques fazem bubbling, então um único listener no container captura todas as linhas, `event.target.closest('li')` descobre qual linha foi, e linhas adicionadas depois simplesmente funcionam, sem precisar religar nada. **Não um listener por linha:** 1.000 listeners para anexar, remover e vazar a cada mudança. **Não onclick inline:** mesmo custo por linha, além de handlers no escopo global e problemas com CSP. **Não um MutationObserver:** maquinário extra para recriar a abordagem por linha. Observe que `focus`/`blur` não fazem bubbling (use `focusin`/`focusout`).",
       "options": [
-        "Um listener no container da lista, depois usar event.target.closest(\"li\") para achar a linha",
+        "Um listener no contêiner + `event.target.closest(\"li\")`",
         "Um listener por linha, reanexado após cada render",
-        "Um atributo onclick inline em cada linha",
-        "Um MutationObserver que anexa listeners"
+        "Um atributo `onclick` inline em cada linha `<li>`",
+        "Um MutationObserver que anexa listeners às linhas novas"
       ]
     },
     "q-dom-2": {
@@ -269,8 +269,8 @@
       "why": "Os eventos do DOM se propagam em três fases: captura (capture) de `window` até o pai do alvo, a fase do alvo (target) e depois o bubbling de volta até `window`; `{ capture: true }` escuta na descida. **Não bubble e depois capture:** a captura sempre vem primeiro. **Não 'só bubble, a menos que haja preventDefault':** preventDefault cancela a ação padrão, não afeta as fases. **Não o alvo primeiro:** o evento desce antes de chegar ao alvo.",
       "options": [
         "Capture (window → alvo), target, bubble (alvo → window)",
-        "Bubble e depois capture",
-        "Só bubble, a menos que você chame preventDefault",
+        "Bubble (alvo → window), depois capture (window → alvo)",
+        "Só bubble, a menos que você chame `preventDefault()`",
         "Target primeiro, depois capture, depois bubble"
       ]
     },
@@ -279,10 +279,10 @@
       "prompt": "Por que isto é lento?",
       "why": "Cada leitura de `offsetHeight` depois de uma escrita de estilo força o navegador a calcular o layout de forma síncrona, então o loop alterna leitura/escrita e dispara um reflow a cada iteração (layout thrashing). Agrupe as leituras, depois as escritas (ou escreva dentro de `requestAnimationFrame`). **Não aceleração por hardware:** o custo é de layout, não de composição. **Não concatenação de strings:** é trivialmente barata. **Não for...of:** o overhead do loop é desprezível perto de layouts forçados.",
       "options": [
-        "Cada leitura de offsetHeight depois de uma escrita de estilo força um layout síncrono (reflow): leitura e escrita se alternam a cada iteração",
-        "style.height não tem aceleração por hardware",
-        "Concatenação de strings é lenta",
-        "for...of é mais lento que um for comum"
+        "Cada leitura de `offsetHeight` após escrever um estilo força um layout síncrono",
+        "Definir `style.height` não é acelerado por hardware, então repinta na CPU",
+        "Montar a string `px` por concatenação dentro do loop é lento",
+        "`for...of` é muito mais lento que um `for` com índice"
       ]
     },
     "q-dom-4": {
@@ -290,10 +290,10 @@
       "prompt": "Qual afirmação sobre `<script defer>` vs `<script async>` está correta?",
       "why": "Ambos os atributos baixam sem bloquear o parser; `defer` executa depois que o parsing termina, na ordem do documento, enquanto `async` executa assim que o download termina, na ordem em que chegarem. **Não 'async mantém a ordem':** é o contrário. **Não 'defer bloqueia o parsing':** isso é um `<script>` comum. **Não idênticos:** ordem e momento de execução diferem. Use defer para o código da aplicação, async para scripts independentes como analytics; `type=\"module\"` é deferred por padrão.",
       "options": [
-        "Ambos baixam em paralelo; defer executa na ordem do documento depois do parsing, async executa assim que baixa (ordem não garantida)",
-        "async mantém a ordem; defer não",
-        "defer bloqueia o parsing do HTML",
-        "São idênticos para scripts externos"
+        "Ambos baixam em paralelo; `defer` executa em ordem após o parsing, `async` ao chegar",
+        "Ambos baixam em paralelo; `async` mantém a ordem do documento, `defer` não",
+        "`defer` bloqueia o parsing do HTML até executar; `async` não",
+        "São idênticos para scripts externos: ambos executam ao terminar de baixar"
       ]
     },
     "q-dom-5": {
@@ -307,9 +307,9 @@
       "prompt": "Por que o `localStorage` é um lugar ruim para um token de autenticação?",
       "why": "O localStorage é totalmente legível por qualquer script da origem, então um único payload de XSS pode exfiltrar o token; um cookie `HttpOnly` não pode ser lido por JS de jeito nenhum. **Não 'limpo ao recarregar':** ele persiste até ser removido (esse é o escopo de aba do sessionStorage, e até esse sobrevive a recarregamentos). **Não 1KB:** são cerca de 5MB por origem. **Não 'enviado em toda requisição':** isso são os cookies; o localStorage nunca é enviado automaticamente.",
       "options": [
-        "Qualquer script da página (incluindo um payload de XSS) consegue lê-lo; um cookie httpOnly não pode ser lido por JS",
-        "Ele é limpo a cada recarregamento da página",
-        "Ele é limitado a 1KB",
+        "Qualquer script, inclusive um payload de XSS, consegue lê-lo",
+        "É apagado a cada recarga da página, deslogando o usuário",
+        "É limitado a 1KB, pouco demais para um JWT",
         "Ele é enviado ao servidor em toda requisição"
       ]
     },
@@ -330,10 +330,10 @@
       "prompt": "Você usa o Google Fonts. Qual hint inicia antecipadamente o handshake de DNS + TCP + TLS sem baixar nada?",
       "why": "`preconnect` executa DNS, TCP e TLS para uma origem com antecedência, sem buscar nada; fontes precisam de `crossorigin` porque são buscadas em modo CORS. **Não preload as=font:** baixa um arquivo específico, não apenas aquece a conexão. **Não script async:** trata da execução de scripts, não do estabelecimento de conexão. **Não prefetch:** busca um recurso para uma navegação futura, com baixa prioridade.",
       "options": [
-        "`<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>`",
-        "`<link rel=\"preload\" as=\"font\">`",
-        "`<script async>`",
-        "`<link rel=\"prefetch\">`"
+        "`<link rel=\"preconnect\" href=\"…\" crossorigin>`",
+        "`<link rel=\"preload\" href=\"…\" as=\"font\">`",
+        "`<script async src=\"…\">`",
+        "`<link rel=\"prefetch\" href=\"…\">`"
       ]
     },
     "br-q2": {
@@ -341,10 +341,10 @@
       "prompt": "Como se comporta `<script type=\"module\" src=\"app.js\">` no head?",
       "why": "Scripts de módulo são deferred por padrão: baixam em paralelo e executam depois do parsing, em ordem (e ganham strict mode, `import` e escopo próprio). **Não bloqueiam o parser:** só scripts clássicos sem defer/async bloqueiam. **Não como async:** só se você adicionar `async` ao módulo. **Não depois de window.onload:** scripts deferred executam antes de `DOMContentLoaded`, bem antes do load.",
       "options": [
-        "Baixa em paralelo e executa depois que o documento é interpretado, como `defer`",
-        "Bloqueia o parsing até baixar e executar",
-        "Executa assim que baixa, como `async`",
-        "Só executa depois de `window.onload`"
+        "Baixa em paralelo e executa após o parsing, como `defer`",
+        "Bloqueia o parsing até baixar e executar, como um script clássico",
+        "Executa assim que termina de baixar, como `async`",
+        "Espera e só executa depois que `window.onload` dispara"
       ]
     },
     "sw-o1": {
@@ -368,9 +368,9 @@
       "prompt": "Sua lista infinita rola dentro de um `<div style=\"overflow:auto\">`, mas o observer no sentinel nunca dispara. Por quê?",
       "why": "Sem `root`, o observer mede em relação ao viewport, não ao seu container de scroll, então `rootMargin` (e os thresholds) ficam relativos à caixa errada; passe o div com scroll como `root` (e adicione `rootMargin` para carregar antes). **Não só imagens:** ele observa qualquer elemento. **Não threshold precisa ser 1:** o padrão 0 dispara no primeiro pixel visível; 1 dificulta o disparo. **Não 'elementos adicionados pelo React':** observers funcionam em qualquer nó do DOM depois que `observe()` é chamado. Observers são melhores que `onScroll` + `getBoundingClientRect`: assíncronos, sem layout forçado.",
       "options": [
-        "Sem `root`, o observer observa o viewport; passe o div com scroll como `root`",
-        "IntersectionObserver só funciona em imagens",
-        "O threshold precisa ser 1",
+        "Ele observa o viewport; passe a div com scroll como `root`",
+        "IntersectionObserver só funciona com imagens e iframes",
+        "O threshold precisa ser 1 para o sentinel disparar",
         "Observers não disparam para elementos adicionados pelo React"
       ]
     },

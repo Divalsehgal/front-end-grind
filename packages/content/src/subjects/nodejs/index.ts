@@ -36,7 +36,7 @@ Promise.resolve().then(() => console.log('promise'));
 process.nextTick(() => console.log('nextTick'));
 console.log('sync');`,
           options: [
-            'sync, nextTick, promise, then timeout and immediate in either order',
+            'sync, nextTick, promise, timeout/immediate (any order)',
             'sync, promise, nextTick, timeout, immediate',
             'nextTick, sync, promise, immediate, timeout',
             'sync, timeout, immediate, nextTick, promise',

@@ -24,10 +24,10 @@ export const genericsUtility: Topic = {
       prompt: 'What does `satisfies` give you over a type annotation?',
       code: "const routes = { home: '/', user: '/user/:id' } satisfies Record<string, string>;",
       options: [
-        'It checks the value against the type but keeps the narrower inferred type (routes.home is still known as a key)',
-        'It casts the value like `as`',
-        'It makes the object readonly',
-        'Nothing; it is an alias for `:`',
+        'Checks the value but keeps the inferred type',
+        'It casts the value, just like `as`',
+        'It makes the whole object readonly',
+        'Nothing; it is just an alias for `:`',
       ],
       answer: 0,
       why: "`satisfies` checks the value against the type but keeps the narrower inferred type, so `routes.home` is still a known key and `routes.nope` is an error. **Not 'casts like as':** `as` skips the check, `satisfies` enforces it. **Not readonly:** that is `as const` or `Readonly<>`. **Not an alias for ':':** an annotation widens to `Record<string, string>`, losing the literal keys.",
@@ -51,7 +51,7 @@ export const genericsUtility: Topic = {
   return obj[key]; // error
 }`,
       options: [
-        '`key` could be any string; use `<T, K extends keyof T>(obj: T, key: K): T[K]`',
+        '`key` may be any string; use `K extends keyof T`',
         'Generics cannot index objects; use any',
         'obj must be declared as object',
         'You must use obj.key instead',

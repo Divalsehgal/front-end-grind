@@ -10,7 +10,7 @@ export const combinatorsPolyfillsQuestions: Question[] = [
     id: 'el-q1',
     title: 'What each combinator returns',
     prompt: 'Which combinator resolves to an array of `{ status, value | reason }` objects?',
-    options: ['`Promise.allSettled`', '`Promise.all`', '`Promise.any`', '`Promise.race`'],
+    options: ['`Promise.allSettled(promises)`', '`Promise.all(promises)`', '`Promise.any(promises)`', '`Promise.race(promises)`'],
     answer: 0,
     why: "`Promise.allSettled` resolves to one `{ status: 'fulfilled', value }` or `{ status: 'rejected', reason }` per input and never rejects. **Not Promise.all:** an array of plain values, or the first error. **Not Promise.any:** a single value, the first success (or `AggregateError`). **Not Promise.race:** a single value or error, whichever settles first.",
   },

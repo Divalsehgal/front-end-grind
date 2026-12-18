@@ -10,7 +10,7 @@ export const typeSystem: Topic = {
       title: 'unknown vs any: what is allowed before narrowing?',
       prompt: 'What can you do with a value of type `unknown` without narrowing it first?',
       options: [
-        'Only assign it to unknown/any, or compare it with ===; property access and calls are errors',
+        'Only assign it to unknown/any or compare it with ===',
         'Anything, like any',
         'Call it, but not read properties',
         'Nothing at all, not even pass it to a function',
@@ -40,12 +40,7 @@ function area(s: Shape) {
       id: 'q-ts-3',
       title: 'interface vs type: what can only an interface do?',
       prompt: 'Which can ONLY an interface do?',
-      options: [
-        'Declaration merging (two declarations with the same name combine)',
-        'Describe a union like "a" | "b"',
-        'Use mapped or conditional types',
-        'Be extended by a class',
-      ],
+      options: ['Merge two declarations of the same name', 'Describe a union like "a" | "b"', 'Use mapped or conditional types', 'Be extended by a class'],
       answer: 0,
       why: "Only interfaces merge: two `interface Window {}` declarations combine, which is how libraries let you augment globals and modules; a duplicate `type` is an error. **Not unions:** only type aliases can be unions. **Not mapped/conditional types:** also type-alias-only. **Not 'extended by a class':** a class can `implements` either an interface or an object-shaped type alias.",
     },
@@ -58,7 +53,7 @@ function area(s: Shape) {
 const raw = { name: 'Ann', password: 'x' };
 const u: User = raw;              // (1)
 const v: User = { name: 'Bo', password: 'y' }; // (2)`,
-      options: ['(1) compiles, (2) errors (excess property check on fresh object literals)', 'Both compile', 'Both error', '(1) errors, (2) compiles'],
+      options: ['(1) compiles, (2) errors', 'Both compile', 'Both error', '(1) errors, (2) compiles'],
       answer: 0,
       why: 'TS is structural, so `raw` (which has at least `name: string`) is a valid `User` in (1); excess property checks run only on fresh object literals written directly at the assignment, so `password` errors in (2). **Not both compile:** misses the excess property check. **Not both error:** extra properties on a non-literal are fine. **Not (1) errors, (2) compiles:** exactly backwards.',
     },
@@ -68,7 +63,7 @@ const v: User = { name: 'Bo', password: 'y' }; // (2)`,
       title: 'Why do many teams pick string unions over enums?',
       prompt: 'Why do many teams prefer `type Status = "idle" | "loading"` (or an `as const` object) over `enum Status`?',
       options: [
-        'Unions are erased at compile time (zero runtime code) and work with plain strings; enums emit runtime objects, and numeric enums still accept any `number`-typed value',
+        'Unions emit no runtime code; enums emit objects',
         'Enums are deprecated in TypeScript 5',
         'Unions are faster at runtime',
         'Enums cannot be used in switch statements',

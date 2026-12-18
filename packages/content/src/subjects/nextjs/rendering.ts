@@ -27,7 +27,7 @@ export const renderingTopic: Topic = {
   return <span>Viewed at: {new Date().toLocaleTimeString()}</span>;
 }`,
       options: [
-        'Render a placeholder first, then set the time in `useEffect` (two-pass rendering)',
+        'Render a placeholder, then set the time in `useEffect`',
         'Add `"use server"` to the file',
         'Wrap it in `Suspense`',
         'Call `toLocaleTimeString()` inside `useMemo`',
@@ -40,12 +40,7 @@ export const renderingTopic: Topic = {
       id: 'nx-r3',
       title: 'Where to put "use client"',
       prompt: 'A product card is static except for a like button. Where should `"use client"` go?',
-      options: [
-        'On the `LikeButton` only, rendered inside a Server Component card',
-        'On the `ProductCard`',
-        'On the page',
-        'In `layout.tsx` so every page is interactive',
-      ],
+      options: ['On the `LikeButton` only', 'On the `ProductCard`', 'On the page', 'In `layout.tsx` so every page is interactive'],
       answer: 0,
       why: 'Everything under a `"use client"` boundary ships JS and hydrates, so put the boundary at the leaf: the card stays a Server Component (zero JS) and renders the `LikeButton` Client Component with serializable props. **Not on ProductCard:** the whole static card would ship and hydrate for one button. **Not on the page:** even more of the tree becomes client JS. **Not in layout.tsx:** turns every page into a client bundle and loses most RSC benefits.',
     },
@@ -72,12 +67,7 @@ The browser never downloads JS for server-only components, and because it stream
       id: 'nx-r4',
       title: 'ssr: false',
       prompt: "What do you give up with `dynamic(() => import('./Chart'), { ssr: false })`?",
-      options: [
-        "The chart isn't in the server HTML: no SEO for it and a later first paint of that part",
-        'Client-side interactivity',
-        'The ability to use browser APIs',
-        'Code splitting',
-      ],
+      options: ["The chart's server HTML (and its SEO)", 'Client-side interactivity', 'The ability to use browser APIs', 'Code splitting'],
       answer: 0,
       why: "`ssr: false` skips server rendering for that component, so its markup isn't in the initial HTML: crawlers don't see it and it paints only after its JS loads. **Not interactivity:** it is a normal Client Component once loaded. **Not browser APIs:** client-only is exactly why you'd use it for window/canvas code. **Not code splitting:** `dynamic(import())` is code splitting.",
     },

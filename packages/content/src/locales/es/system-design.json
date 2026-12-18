@@ -40,29 +40,29 @@
       "title": "Elige la estrategia de renderizado",
       "prompt": "Un sitio de marketing con páginas que cambian cada semana y que debe posicionar bien en buscadores. ¿Cuál es la mejor opción por defecto?",
       "why": "Un contenido que cambia semanalmente y necesita SEO es ideal para HTML estático servido desde un CDN: el TTFB más rápido, totalmente rastreable, y ISR regenera las páginas de forma programada o bajo demanda sin un build completo. **No CSR puro:** los crawlers y los usuarios reciben un cascarón vacío hasta que se ejecuta el JS, malo para SEO y LCP. **No SSR por petición:** funciona, pero paga tiempo de servidor en cada visita por un contenido que cambia cada semana. **No polling desde el cliente:** resuelve la frescura de datos en vivo, no el primer render ni el SEO.",
-      "options": ["SSG/ISR (HTML estático, regenerado de forma programada o bajo demanda)", "CSR puro", "SSR en cada petición", "Polling desde el cliente"]
+      "options": [
+        "SSG/ISR (HTML estático, regenerado periódicamente)",
+        "CSR puro (una SPA renderizada en el cliente)",
+        "SSR en cada petición (HTML nuevo en cada visita)",
+        "Polling en el cliente para buscar contenido nuevo"
+      ]
     },
     "sd-q2": {
       "title": "Paginación por offset vs por cursor",
       "prompt": "Un feed de noticias infinito recibe posts nuevos arriba constantemente. ¿Qué paginación usas?",
       "why": "Un cursor (`?after=<lastId>`) apunta a una posición estable de la lista, así que los posts nuevos insertados arriba no desplazan lo que devuelve la página siguiente. **No offset:** cada inserción desplaza todas las páginas, así que el usuario ve duplicados o se salta elementos, y los offsets profundos son lentos en las bases de datos. **No cargarlo todo:** un feed sin límite no se puede traer de una vez. **No muestreo aleatorio:** un feed debe estar ordenado y completo. Los offsets sirven para tablas con números de página cuyos datos cambian poco.",
       "options": [
-        "Basada en cursor (`?after=<lastId>`): estable incluso cuando llegan elementos nuevos",
+        "Basada en cursor (`?after=<lastId>`)",
         "Basada en offset (`?page=3&limit=20`)",
-        "Cargar todo de una vez",
-        "Muestreo aleatorio"
+        "Cargarlo todo de una vez y paginar en el cliente",
+        "Muestreo aleatorio de posts recientes"
       ]
     },
     "sd-q3": {
       "title": "Actualizaciones en tiempo real",
       "prompt": "Relaciona: chat en vivo (en ambos sentidos) · marcador deportivo en vivo (solo servidor → cliente) · estado de un pedido que cambia cada pocos minutos.",
       "why": "El chat necesita ambos sentidos con baja latencia (WebSocket); el marcador solo fluye del servidor al cliente (SSE: un flujo HTTP unidireccional con reconexión automática); un estado que cambia cada pocos minutos no justifica una conexión persistente (polling). **No Polling · WebSocket · SSE:** el polling es demasiado lento y derrochador para un chat. **No SSE · polling · WebSocket:** SSE no puede enviar mensajes del cliente, y un socket para actualizaciones raras es excesivo. **No WebSocket para los tres:** funciona, pero añade gestión de conexiones donde bastan herramientas más simples. Elige la herramienta menos compleja que cumpla la latencia necesaria.",
-      "options": [
-        "WebSocket · Server-Sent Events · sondeo (polling)",
-        "Sondeo (polling) · WebSocket · SSE",
-        "SSE · sondeo (polling) · WebSocket",
-        "WebSocket para los tres"
-      ]
+      "options": ["WebSocket · SSE · sondeo (polling)", "Sondeo (polling) · WebSocket · SSE", "SSE · sondeo (polling) · WebSocket", "WebSocket para los tres"]
     },
     "sd-q4": {
       "title": "Estado del servidor vs estado del cliente",
@@ -123,7 +123,7 @@
       "title": "Cabecera para un chunk con hash",
       "prompt": "¿Qué cabecera `Cache-Control` conviene para `/assets/index-BFP5p68h.js`, un archivo con hash de contenido de un build de Vite?",
       "why": "La URL está ligada al contenido del archivo, así que nunca puede servir código distinto: cachearla un año (31536000 s) sin revalidar es seguro, y un despliegue publica el código nuevo con nombres nuevos. **No `no-cache`:** obliga a un viaje de ida y vuelta por archivo en cada visita sin necesidad. **No `no-store`:** cada visita volvería a descargar todos los chunks. **No `max-age=300`:** caduca a los 5 minutos y se revalida sin motivo, ya que el archivo nunca puede cambiar.",
-      "options": ["public, max-age=31536000, immutable", "no-cache", "no-store", "public, max-age=300"]
+      "options": ["public, max-age=31536000, immutable", "public, no-cache", "private, no-store", "public, max-age=300, must-revalidate"]
     },
     "dl-q2": {
       "title": "Qué significa realmente `no-cache`",
@@ -141,7 +141,7 @@
       "prompt": "Ayer visitaste un sitio cuyo HTML es `no-cache` (con un `ETag`) y cuyos assets con hash son `max-age=31536000, immutable`. Desde entonces no se ha desplegado nada. ¿Qué tráfico de red provoca la visita de hoy?",
       "why": "El HTML debe revalidarse (`no-cache`) y, como no ha cambiado, el servidor responde `304` sin cuerpo. Los assets siguen frescos durante un año, así que se usan directamente de la caché de memoria o de disco. **No \"nada en absoluto\":** `no-cache` siempre cuesta esa comprobación. **No \"todo se vuelve a descargar\":** el ETag abarata la comprobación del HTML, y los assets frescos no necesitan petición. **No \"304 por cada asset\":** los assets frescos e inmutables no se revalidan en absoluto.",
       "options": [
-        "Una petición condicional para el HTML, respondida con 304; el JS y el CSS salen de la caché del navegador sin ninguna petición",
+        "Un 304 para el HTML; los assets salen de la caché sin petición",
         "Nada en absoluto: todo sale de la caché",
         "El HTML se descarga entero otra vez, y también cada asset",
         "Un 304 para el HTML y un 304 por cada asset"
@@ -152,7 +152,7 @@
       "prompt": "Un equipo pone también `Cache-Control: public, max-age=31536000` en `index.html` para acelerar las visitas repetidas. ¿Qué sale mal?",
       "why": "El HTML es lo que le dice al navegador qué archivos con hash cargar. Si el navegador puede reutilizarlo un año sin preguntar, sigue cargando los chunks antiguos, y no puedes purgar la caché del navegador de un usuario desde el servidor. **No \"nada\":** el hashing solo ayuda si el HTML que nombra los archivos está fresco. **No \"se niega\":** los navegadores respetan un `max-age` largo en el HTML. **No \"los navegadores siempre revalidan el HTML\":** siguen las cabeceras; una navegación normal reutiliza el HTML fresco en caché.",
       "options": [
-        "Los visitantes recurrentes conservan el HTML antiguo, que apunta a los chunks antiguos, así que no ven los nuevos despliegues durante hasta un año",
+        "Quienes vuelven conservan el HTML viejo y no ven deploys durante hasta un año",
         "Nada, porque los nombres de los archivos JS llevan hash",
         "El navegador se niega a cachear HTML durante tanto tiempo",
         "Solo afecta al CDN; los navegadores siempre revalidan el HTML"
@@ -163,7 +163,7 @@
       "prompt": "Un servidor sirve `index.html` con una fecha `Last-Modified` pero sin `Cache-Control` ni `Expires`. Tras un despliegue, algunos usuarios siguen recibiendo la página antigua durante un tiempo. ¿Por qué?",
       "why": "Cuando una respuesta cacheable no tiene frescura explícita, HTTP permite a las cachés estimar una; la heurística habitual es el 10 % del tiempo transcurrido desde `Last-Modified`. Una página modificada por última vez hace 10 días puede reutilizarse alrededor de un día sin preguntar. Pon un `Cache-Control: no-cache` explícito en el HTML para evitarlo. **No \"nunca cachea\":** la ausencia de cabeceras no significa que no sea cacheable. **No \"24 horas\":** no existe una regla fija de 24 horas. **No JS obsoleto:** el HTML antiguo apunta a los archivos con hash antiguos, que es el síntoma, no la causa.",
       "options": [
-        "Los navegadores pueden aplicar frescura heurística: reutilizarlo sin preguntar durante una fracción del tiempo transcurrido desde su última modificación",
+        "Los navegadores pueden aplicar frescura heurística a partir de `Last-Modified`",
         "Sin Cache-Control el navegador nunca cachea, así que la culpa debe de ser del CDN",
         "Last-Modified obliga al navegador a cachear durante 24 horas",
         "Los archivos JS con hash están obsoletos"
@@ -174,10 +174,10 @@
       "prompt": "Editas solo `Checkout.tsx`, que es su propio chunk lazy cargado con `import('./pages/Checkout')` desde el chunk de entrada. Tras reconstruir, ¿qué nombres de archivo cambian?",
       "why": "El contenido del chunk de Checkout cambió, así que su hash cambia. El código compilado de la entrada contiene la cadena `import('./Checkout-<hash>.js')`, así que su contenido (y su hash) también cambia. Los chunks que no lo referencian conservan sus nombres, de modo que los usuarios recurrentes solo vuelven a descargar esos archivos. **No \"solo Checkout\":** quien importa incrusta el nombre nuevo. **No \"todos los chunks\":** los hashes salen del contenido, no del momento del build. **No \"la versión del paquete\":** la versión no forma parte del hash.",
       "options": [
-        "El chunk de Checkout y el chunk de entrada que lo referencia por nombre de archivo; los chunks no relacionados conservan sus nombres",
-        "Solo el chunk de Checkout",
-        "Todos los chunks, porque el build se ejecutó otra vez",
-        "Ninguno hasta que subas la versión del paquete"
+        "El chunk de Checkout y el chunk de entrada que lo importa",
+        "Solo el chunk de Checkout; el de entrada conserva su nombre",
+        "Todos los chunks, porque cada build genera hashes nuevos",
+        "Ninguno, hasta que subas la versión en package.json"
       ]
     },
     "dl-o1": {
@@ -252,7 +252,7 @@
       "prompt": "Un usuario lleva dos horas con tu SPA abierta. Despliegas, y el despliegue borra los archivos del build anterior. Ahora hace clic en una ruta que no había abierto antes, que es un chunk lazy. ¿Qué ocurre?",
       "why": "La entrada en ejecución solo conoce los nombres de archivo de su propio build, así que pide `Page-<oldhash>.js`, que ya no existe. El import se rechaza (`ChunkLoadError` en webpack, un `TypeError` con `import()` nativo) y, sin tratamiento, el usuario ve un error o una zona en blanco. **No \"el navegador se da cuenta\":** los navegadores no saben nada de los despliegues. **No \"se recarga automáticamente\":** solo si escribiste un handler para ello. **No \"el CDN sirve el chunk nuevo\":** un contenido distinto vive bajo un nombre distinto; nada asocia nombres antiguos con archivos nuevos.",
       "options": [
-        "El código antiguo de la entrada pide el chunk por su nombre con hash antiguo, recibe un 404 y el import dinámico se rechaza",
+        "Pide el chunk con su nombre antiguo, recibe un 404 y el import se rechaza",
         "El navegador detecta el despliegue y carga en su lugar el chunk nuevo",
         "La página se recarga automáticamente con la versión nueva",
         "Nada visible: el CDN sirve el chunk nuevo bajo el nombre antiguo"
@@ -263,7 +263,7 @@
       "prompt": "La misma situación, pero el usuario vuelve a una página que ya había abierto antes del despliegue. ¿Qué ocurre?",
       "why": "Una vez cargado un módulo, la página lo conserva en su module map; volver a importarlo no toca la red. Por eso las pestañas antiguas siguen funcionando casi siempre tras un despliegue y solo fallan con el código que aún no habían cargado. **No 404:** no hay petición. **No \"la versión nueva\":** la pestaña sigue ejecutando su código antiguo. **No \"solo si está en la caché de disco\":** el módulo ya está en memoria, así que la caché HTTP no importa.",
       "options": [
-        "Funciona: ese módulo ya estaba cargado y se queda en memoria mientras viva la página",
+        "Funciona: el módulo ya está cargado en memoria",
         "Falla con un 404 como cualquier otro chunk",
         "Carga la versión nueva de la página",
         "Solo funciona si el asset sigue en la caché de disco"
@@ -274,7 +274,7 @@
       "prompt": "Un import lazy falla porque un despliegue borró el chunk antiguo. ¿Por qué un envoltorio de reintentos alrededor de `import()` no lo arregla?",
       "why": "La URL está grabada en el código antiguo y el archivo que hay detrás ya no existe, así que reintentar repite el mismo fallo. Los reintentos ayudan con errores transitorios de red; tras un despliegue necesitas HTML nuevo (una recarga) o mantener los assets antiguos en el servidor. **No \"no está permitido\":** puedes volver a llamar a `import()`. **No \"archivo corrupto\":** no hay archivo. **No \"tres reintentos\":** el número no importa.",
       "options": [
-        "Cada reintento pide la misma URL antigua, que sigue devolviendo 404; solo cargar el HTML nuevo le da al código los nombres de archivo nuevos",
+        "Cada reintento pide la misma URL vieja, que sigue dando 404",
         "Los reintentos no están permitidos en los imports dinámicos",
         "El reintento tiene éxito pero carga un archivo corrupto",
         "Sí lo arregla, siempre que haya al menos tres reintentos"
@@ -285,7 +285,7 @@
       "prompt": "Tu handler de `vite:preloadError` llama a `location.reload()`. ¿Por qué guardar una marca de tiempo en `sessionStorage` y omitir la recarga si la última fue hace unos segundos?",
       "why": "Una recarga arregla el caso normal (HTML nuevo → nombres de chunk nuevos). Si el propio build nuevo está roto, el error se repite justo después de la recarga y, sin protección, la página se recarga sin parar. `sessionStorage` sobrevive a una recarga en la misma pestaña, así que la siguiente carga de página puede ver que acaba de intentarlo y dejar que el error llegue a un error boundary. **No \"los navegadores bloquean las recargas\":** no lo hacen. **No \"datos del formulario\":** la marca de tiempo no guarda nada para el usuario. **No \"más rápido\":** no afecta a la carga.",
       "options": [
-        "Si el chunk falta incluso en el build nuevo (un despliegue roto), cada recarga volvería a fallar y recargaría para siempre",
+        "Si el nuevo build también está roto, recargaría sin fin",
         "Los navegadores bloquean más de una recarga por minuto",
         "Para conservar los datos del formulario del usuario entre recargas",
         "sessionStorage hace la recarga más rápida"
@@ -308,7 +308,7 @@
       "prompt": "Una app Vite + React prerenderizada espera (await) a los chunks lazy de la ruta actual antes de llamar a `hydrateRoot`. ¿Qué se gana con eso?",
       "why": "Si el chunk de la página aún no está cargado, el componente lazy se suspende durante la hidratación: esa parte no se puede hidratar (y no es interactiva) hasta que llega el chunk y React reintenta. Esperar antes a los chunks, mientras los enlaces `modulepreload` ya han empezado a descargarlos en paralelo, permite que la hidratación se complete de una sola vez. **No \"no se pueden renderizar a HTML\":** el prerender los renderiza cargando antes todas las páginas. **No \"HTML más pequeño\":** ocurre en el navegador, después de que llegó el HTML. **No \"impide que se muestre el HTML\":** el HTML es visible de inmediato; ese es el objetivo del prerenderizado.",
       "options": [
-        "La hidratación puede terminar en una sola pasada: la página lazy no se suspende, así que es interactiva en cuanto se ejecuta el código",
+        "La hidratación termina en una pasada, porque la página lazy no se suspende",
         "Sin ello, los componentes lazy no se pueden renderizar a HTML en absoluto",
         "Hace el HTML más pequeño",
         "Impide que se muestre el HTML del servidor antes de que cargue el JavaScript"
@@ -319,7 +319,7 @@
       "prompt": "Tu tienda detecta que hay una versión nueva en producción mientras un usuario está en el paso de pago del checkout. ¿Qué debería hacer la app?",
       "why": "El código del checkout ya está cargado y sigue funcionando, así que interrumpir no aporta nada y arriesga perder el pedido. Cambia en un momento seguro: la siguiente navegación fuera del flujo, o tras la confirmación. Mantener el carrito en el servidor y la API retrocompatible cubre el resto. **No \"recargar de inmediato\":** puede perder el estado del formulario en pleno pago. **No \"cerrar sesión\":** perjudica al usuario y no cambia el código. **No \"bloquear el pago\":** solo se justifica para una corrección crítica, aplicada desde el servidor.",
       "options": [
-        "Nada por ahora: dejar que termine y pasar a la versión nueva con una carga de página completa en una navegación posterior, p. ej. tras la confirmación del pedido",
+        "Dejar que terminen; cambiar de versión en una navegación posterior",
         "Recargar de inmediato para que pague con el código más reciente",
         "Cerrarle la sesión para que empiece una sesión nueva",
         "Bloquear el pago hasta que actualice la página"

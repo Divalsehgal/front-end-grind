@@ -22,7 +22,7 @@
       "prompt": "En los principios FIRST, ¿qué significa la I y qué descarta?",
       "why": "FIRST es Fast · Isolated · Repeatable · Self-validating · Timely; Isolated significa que ningún test depende de otro ni de estado mutable compartido, así que el orden y el paralelismo dan igual. **No Integrated:** llamar a APIs reales vuelve los tests lentos y no repetibles. **No Immutable:** los tests modifican el DOM constantemente, simplemente limpian después. **No Incremental tras publicar:** eso contradice Timely (se escriben junto al código).",
       "options": [
-        "Isolated: los tests no dependen unos de otros ni de estado mutable compartido, así que pueden ejecutarse en cualquier orden o en paralelo",
+        "Isolated: los tests no dependen entre sí ni de estado compartido",
         "Integrated: cada test debería llamar a la API real",
         "Immutable: los tests no pueden modificar el DOM",
         "Incremental: escribir los tests después de publicar la funcionalidad"
@@ -32,19 +32,14 @@
       "title": "shallow vs mount",
       "prompt": "¿Por qué el ecosistema ha dejado atrás el renderizado `shallow()` de Enzyme?",
       "why": "`shallow()` sustituye los componentes hijos por stubs, así que los tests verifican los internos del componente: se rompen con refactors inofensivos y aun así no detectan bugs en cómo se integran las partes. Testing Library renderiza el árbol completo en jsdom y prueba lo que ve el usuario. **No es demasiado lento:** shallow es en realidad más rápido. **No son los componentes de clase:** los renderiza sin problema. **No necesita un navegador real:** Enzyme se ejecuta en jsdom.",
-      "options": [
-        "El renderizado shallow prueba detalles de implementación (los componentes hijos son stubs), así que los tests se rompen con los refactors y aun así no detectan bugs reales de integración",
-        "Es demasiado lento",
-        "No puede renderizar componentes de clase",
-        "Requiere un navegador real"
-      ]
+      "options": ["Prueba detalles de implementación", "Es demasiado lento", "No puede renderizar componentes de clase", "Requiere un navegador real"]
     },
     "ts-q3": {
       "title": "Qué mockear",
       "prompt": "En un test de integración de un formulario de checkout, ¿qué deberías mockear?",
       "why": "Mockea los bordes que no controlas, aquí la red (los handlers de MSW interceptan `fetch`), y deja reales tus propios componentes y hooks para que el test ejercite cómo se integran. **No todos los componentes hijos:** entonces ya no es un test de integración. **No los hooks de estado de React:** mockear los internos de React no prueba nada real. **No la API de producción:** es lenta, inestable y podría crear pedidos reales.",
       "options": [
-        "La frontera de red (p. ej., handlers de MSW), no tus propios componentes ni hooks",
+        "La frontera de red (p. ej., handlers de MSW)",
         "Todos los componentes hijos",
         "Los hooks de estado de React",
         "Nada; llamar siempre a la API de producción"
@@ -72,7 +67,7 @@
       "prompt": "¿Por qué es mejor `userEvent.type(input, 'hello')` que `fireEvent.change(input, { target: { value: 'hello' } })`?",
       "why": "`userEvent` reproduce la secuencia real del navegador por cada carácter (focus, keydown, keypress, input, keyup) y respeta `maxlength`, `disabled` y pointer-events, así que detecta bugs que un único evento sintético se salta. **No es que fireEvent esté obsoleto:** sigue existiendo, solo que despacha un único evento. **No es que userEvent sea síncrono:** la v14 es asíncrona, haces `await user.type(...)` desde `userEvent.setup()`. **No es que fireEvent se salte los handlers de React:** el listener raíz de React sí lo recibe.",
       "options": [
-        "userEvent simula interacciones reales (focus, keydown, input, keyup por cada carácter), y detecta bugs que fireEvent se salta",
+        "userEvent simula cada pulsación como un usuario real",
         "fireEvent está obsoleto",
         "userEvent se ejecuta de forma síncrona",
         "fireEvent no dispara los handlers de React"
@@ -98,7 +93,7 @@
       "prompt": "¿Qué práctica hace que los tests de Playwright sean MENOS inestables?",
       "why": "Las aserciones web-first (`await expect(locator).toBeEnabled()`) reintentan hasta que se cumple la condición, así que esperan exactamente lo necesario. **No waitForTimeout(3000):** las pausas fijas son lentas cuando la app es rápida y siguen siendo inestables cuando es lenta. **No los nombres de clase generados:** cambian en cada build. **No un estado de login compartido y mutable:** los tests quedan acoplados a los efectos secundarios de los demás; usa `storageState` por test y datos aislados.",
       "options": [
-        "Aserciones web-first como `await expect(page.getByRole('button', { name: 'Pay' })).toBeEnabled()`, que esperan automáticamente",
+        "Aserciones web-first como `await expect(locator).toBeEnabled()`",
         "`await page.waitForTimeout(3000)` antes de cada paso",
         "Seleccionar elementos por nombres de clase CSS generados",
         "Compartir un único estado de navegador con sesión iniciada que todos los tests modifican"

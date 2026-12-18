@@ -11,7 +11,7 @@ export const asyncPatternsQuestions: Question[] = [
     title: 'Microtask starvation: why do endless microtasks freeze the page?',
     prompt: 'Why can an endless chain of microtasks freeze the page while an endless chain of `setTimeout(fn, 0)` does not?',
     options: [
-      'The browser drains the whole microtask queue before it renders or takes the next task, so new microtasks keep it from ever reaching rendering',
+      'The browser drains every microtask before it can render, and new ones keep arriving',
       'Microtasks run on the main thread but timers run on a separate thread',
       'setTimeout is throttled to 1 call per second when nested',
       'Microtasks have a higher CPU priority in the OS scheduler',
@@ -25,7 +25,7 @@ export const asyncPatternsQuestions: Question[] = [
     title: 'Where does requestAnimationFrame run?',
     prompt: 'When does a `requestAnimationFrame` callback run?',
     options: [
-      'Right before the browser paints the next frame, after tasks and microtasks of the current turn',
+      'Once per frame, just before the browser paints',
       'Immediately, as a microtask',
       'In the macrotask queue, in FIFO order with setTimeout',
       'On a background compositor thread',
@@ -38,7 +38,7 @@ export const asyncPatternsQuestions: Question[] = [
     id: 'q-async-3',
     title: 'Five widgets, some fail: which Promise combinator?',
     prompt: 'A dashboard loads 5 independent widgets. If some fail, the rest should still render, and each failure shows an error. Which combinator fits?',
-    options: ['`Promise.allSettled`', '`Promise.all`', '`Promise.race`', '`Promise.any`'],
+    options: ['`Promise.allSettled(widgets)`', '`Promise.all(widgets)`', '`Promise.race(widgets)`', '`Promise.any(widgets)`'],
     answer: 0,
     why: '`Promise.allSettled` never rejects and gives a `{ status, value | reason }` for every input, so you can render the successes and show an error per failure. **Not Promise.all:** rejects on the first failure and you lose the other results. **Not Promise.race:** settles with only the first one to finish. **Not Promise.any:** resolves with only the first success (good for mirrors and fallback CDNs).',
   },
@@ -62,10 +62,10 @@ export const asyncPatternsQuestions: Question[] = [
     title: 'Search-as-you-type shows results for an older query',
     prompt: 'Search-as-you-type: the user types "re" then "react". The "re" response arrives AFTER the "react" one and overwrites the results. Best fix?',
     options: [
-      'Abort the previous request with AbortController (or ignore responses that are not the latest request id)',
-      'Increase the debounce delay',
+      'Abort the previous request with AbortController',
+      'Increase the debounce delay to 1 second',
       'Use throttle instead of debounce',
-      'Wrap the fetch in Promise.race',
+      'Wrap the fetch in Promise.race with a timeout',
     ],
     answer: 0,
     why: "The bug is out-of-order responses, so you must cancel or ignore stale requests: abort the previous fetch with `AbortController`, or tag each request with an id and drop responses that aren't the latest. **Not a longer debounce:** fewer requests, but two in flight can still return out of order. **Not throttle:** sends even more requests during typing. **Not Promise.race:** races promises you pass it, it can't know which response is stale. React Query and SWR handle this for you.",
@@ -79,12 +79,7 @@ export const asyncPatternsQuestions: Question[] = [
 for (const id of ids) results.push(await fetchUser(id));
 // B
 const results = await Promise.all(ids.map(fetchUser));`,
-    options: [
-      'A runs requests one after another (total ≈ sum of times); B runs them concurrently (≈ the slowest one)',
-      'They are identical after transpilation',
-      'A is concurrent; B is sequential',
-      'B keeps order but A does not',
-    ],
+    options: ['A is sequential; B is concurrent', 'They are identical after transpilation', 'A is concurrent; B is sequential', 'B keeps order but A does not'],
     answer: 0,
     why: "Each `await` inside the loop pauses before starting the next request, so A is sequential (≈ sum of times), while `ids.map(fetchUser)` starts every request immediately and `Promise.all` waits for all (≈ the slowest). **Not identical after transpilation:** the semantics differ, transpilers preserve them. **Not 'A concurrent, B sequential':** backwards. **Not 'B keeps order but A doesn't':** both preserve input order. Sequential is right when requests depend on each other or you must rate-limit.",
   },

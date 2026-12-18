@@ -570,7 +570,7 @@
       "prompt": "O que `clearTimeout(timer)` cancela?",
       "why": "Cada chamada tem o seu próprio `timer`; o id da chamada anterior se foi. Para cancelar um timeout depois, guarde o id em algum lugar que sobreviva à chamada (`timerRef.current`) e limpe-o também na cleanup de um efeito para que não dispare depois da desmontagem. **Não, o timeout da chamada anterior:** esse id estava na variável local de outra chamada. **Não, todos os timeouts pendentes:** `clearTimeout` limpa apenas o id que você passa. **Não, lança erro:** ids desconhecidos ou inválidos são ignorados silenciosamente.",
       "options": [
-        "Nada: timer é uma nova variável local com 0 a cada chamada, então nenhum timeout anterior é cancelado",
+        "Nada: `timer` é uma variável local nova que ainda vale 0",
         "O timeout agendado pela chamada anterior de loadMoreData",
         "Todos os timeouts pendentes da página",
         "Lança erro, porque 0 não é um id de timer válido"
@@ -581,7 +581,7 @@
       "prompt": "95 linhas, 20 por página, `currentPage` começa em 1 e `totalItems` é `data.length`. Quando o carregamento para?",
       "why": "A condição compara uma contagem de páginas com uma contagem de linhas. Depois da página 5 todas as linhas são exibidas, mas `5 < 95`, então cada interseção agenda mais um carregamento de um segundo com uma fatia vazia, e como reobservar um elemento visível dispara na hora, ele entra em loop enquanto o fim da lista está na tela. Derive o fim em uma única unidade: `hasMore = displayData.length < data.length` (ou `currentPage < Math.ceil(total / perPage)`), e pare de observar quando for false. **Não, depois da página 5:** isso é o que o autor quis dizer, não o que o código verifica. **Não, depois da página 4:** o bug carrega demais, não de menos. **Não, imediatamente:** `1 < 95` é verdadeiro.",
       "options": [
-        "Somente quando currentPage chega a 95, então continua “carregando” páginas vazias muito depois de todas as linhas serem exibidas",
+        "Só na página 95, então continua carregando páginas vazias",
         "Depois da página 5, quando as 95 linhas são exibidas",
         "Depois da página 4, então as últimas 15 linhas nunca aparecem",
         "Imediatamente, porque currentPage começa em 1"
@@ -592,7 +592,7 @@
       "prompt": "Tanto um scroll listener quanto um IntersectionObserver chamam `loadMoreData`. Qual é a melhor correção?",
       "why": "O observer já avisa quando a sentinela entra na área visível, de forma assíncrona e sem leituras de layout. Dois gatilhos podem chamar `loadMoreData` antes do re-render que define `isFetching`, e as duas closures ainda enxergam `false`, então duas cargas começam. Coloque a proteção onde ela enxergue o estado atual (um reducer que ignora `loadMore` a menos que esteja ocioso, ou uma ref). **Não, o scroll listener:** ele lê o layout a cada evento de scroll e, se a primeira página não preenche a tela, nada rola, então nunca carrega. **Não, debounce:** adiciona latência e esconde a race em vez de removê-la. **Não, a checagem de isFetching:** ela lê o estado capturado em cada closure, que não muda até o React re-renderizar.",
       "options": [
-        "Manter apenas o IntersectionObserver em uma linha sentinela e fazer “carregar mais” não fazer nada a menos que esteja ocioso e ainda haja linhas",
+        "Manter só o observer; o load-more só age se ocioso e com linhas restantes",
         "Manter apenas o scroll listener, com throttle, porque é mais confiável",
         "Manter os dois, mas com debounce de 200ms em loadMoreData",
         "Manter os dois: a checagem de isFetching já evita cargas duplicadas"
@@ -603,7 +603,7 @@
       "prompt": "20 de 500 linhas estão carregadas e o usuário ordena Cost de forma decrescente. O que ele vê?",
       "why": "Ordene primeiro, pagine depois: ordene o conjunto de dados inteiro e fatie (no cliente), ou envie a ordenação ao servidor e recomece na página 1. O comparador `<` também tem seus próprios bugs: strings numéricas são comparadas como texto (\"10\" < \"9\"), datas fora do formato ISO são comparadas como texto e maiúsculas/minúsculas importam (\"Z\" < \"a\"). **Não, as 20 mais caras:** só as linhas carregadas participam da ordenação. **Não, as 500 ordenadas:** recalcular continua ordenando apenas `displayData`. **Não, um erro:** espalhar o estado em um novo array é a forma correta de ordenar sem mutar.",
       "options": [
-        "As 20 linhas carregadas reordenadas; conforme mais páginas carregam, linhas mais caras aparecem acima das que já foram vistas",
+        "Só as 20 linhas carregadas, reordenadas entre si",
         "As 20 linhas mais caras das 500",
         "As 500 linhas ordenadas, porque sortedData é recalculado a cada render",
         "Um erro, porque displayData é estado e não pode ser copiado"
@@ -636,7 +636,7 @@
       "prompt": "O App monta opções `{ key, label }`, mas o Dropdown lê `option.value`. Que valor `onChange` recebe quando um recurso é escolhido?",
       "why": "O React descarta um atributo cujo valor é `undefined`, e uma `<option>` sem atributo `value` informa seu texto como valor. Então funciona enquanto label e id por acaso são iguais, e quebra assim que diferem (\"Virtual Machines\" vs `vm`, ou um label traduzido). O TypeScript não pegou: `useState([])` infere `never[]` e `res.json()` retorna `any`, então os dois formatos compilam. Correção: um único tipo `Option` compartilhado, mapeie para `{ value: r, label: r }` e tipe o estado como `useState<Option[]>([])`. **Não, undefined:** o DOM recorre ao texto. **Não, o índice:** `key` é só do React e nunca chega ao DOM. **Não, uma string vazia:** só a opção de placeholder tem `value=\"\"`.",
       "options": [
-        "O texto do label: uma option sem atributo value usa seu texto, então só funciona por acidente",
+        "O texto do label, então só funciona por acaso",
         "undefined, então a requisição vai para /api/resources/undefined",
         "O índice, porque o React repassa key como valor",
         "Uma string vazia para todas as opções"
@@ -669,7 +669,7 @@
       "prompt": "Qual é o problema com `totalItems`?",
       "why": "Tudo o que você pode calcular a partir de props ou estado deve ser calculado durante o render. Aqui, o primeiro render depois de novos `data` ainda mostra a contagem antiga, e depois o efeito corrige com um segundo render. A paginação que precisa reiniciar com novos dados (`currentPage` nunca é resetado aqui!) pertence ao evento que muda o filtro, ou remonte a tabela com `key={filter}`. (`data?.length` ao lado de `data.slice` também é inconsistente: se `data` pudesse ser undefined, `slice` lançaria erro de qualquer forma.) **Não, o padrão recomendado:** a documentação do React lista isso em “You might not need an effect”. **Não, uma ref:** uma ref não atualizaria a UI e ainda duplicaria os dados. **Não, useMemo:** `.length` é gratuito; memoize apenas cálculos caros.",
       "options": [
-        "É derivado de props, então calcule no render (data.length); o efeito adiciona um render extra em que ele fica dessincronizado",
+        "É derivado das props: calcule `data.length` no render",
         "Nada: copiar props para o estado com um efeito é o padrão recomendado",
         "Deveria ser uma ref, para evitar re-render",
         "Deveria ser envolvido em useMemo"

@@ -14,7 +14,7 @@ export const reactTsQuestions2: Question[] = [
 
 const p: SignProps = { value: 1, isPositive: true, zero: true };`,
     options: [
-      'Yes: for a union, a property is only "excess" if no member declares it; add `isNegative?: never; zero?: never` etc. to forbid mixing',
+      'Yes: a union property is only excess if no member declares it',
       'No: a union value must match exactly one member',
       'No: `zero` is reported as an excess property',
       'Yes, but only because `boolean` is too wide; `true` literals would fix it',
@@ -61,7 +61,7 @@ class Counter extends Component<CounterProps, CounterState> {
   render() { return <p>{this.state.label}</p>; }
 }`,
     options: [
-      'The `state` field is typed from its initializer (`{ count: number }`), which redeclares the inherited type; annotate it: `state: CounterState = { count: 0 }`',
+      '`state` gets its type from the initializer; annotate it as `CounterState`',
       '`Component` takes `<State, Props>`, so the generics are swapped',
       'Optional fields are not allowed in class component state',
       '`state` must be set in the constructor, never as a class field',
@@ -89,9 +89,9 @@ class Counter extends Component<CounterProps, CounterState> {
     title: 'Passing a component as a prop',
     difficulty: 'medium',
     prompt: 'A `<Private component={Profile} />` route renders `<Component name="settings" />` when logged in. How should the `component` prop be typed?',
-    options: ['`React.ComponentType<ProfileProps>`', '`React.ReactNode`', '`React.JSX.Element`', '`() => void`'],
+    options: ['`React.ComponentType<ProfileProps>`', '`React.ReactElement<ProfileProps>`', '`React.JSX.Element`', '`(props: ProfileProps) => void`'],
     answer: 0,
-    why: "`ComponentType<P>` is a function or class component that accepts props `P`, so the route can render it as `<Component {...props} />` and TS checks the props you pass. **Not React.ReactNode:** that is already-rendered output (`<Profile />`), which you can't give new props. **Not React.JSX.Element:** same, an element rather than a component. **Not () => void:** a component returns something renderable and takes props.",
+    why: "`ComponentType<P>` is a function or class component that accepts props `P`, so the route can render it as `<Component {...props} />` and TS checks the props you pass. **Not React.ReactElement<ProfileProps>:** that is already-rendered output (`<Profile />`), which you can't give new props. **Not React.JSX.Element:** same, an element rather than a component. **Not (props: ProfileProps) => void:** a component returns something renderable, not `void`.",
   },
   {
     kind: 'quiz',
@@ -102,7 +102,7 @@ class Counter extends Component<CounterProps, CounterState> {
     code: `const Input = forwardRef(<T,>(props: { value?: T; onPick?: (v: T) => void }, ref: Ref<HTMLInputElement>) => …);
 <Input value={1} onPick={(v) => v.toFixed()} />`,
     options: [
-      'Drop `forwardRef` and take `ref` as a normal prop: `function Input<T>({ ref, ...props }: Props<T> & { ref?: Ref<HTMLInputElement> })`',
+      'Drop `forwardRef` and take `ref` as a normal prop',
       'Write `forwardRef<number>` at the call site',
       'Cast the result: `forwardRef(...) as any`',
       'Add `T extends {}` to the inner function',

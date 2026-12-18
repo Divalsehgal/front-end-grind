@@ -9,7 +9,7 @@ export const mutations: Topic = {
       id: 'nx-m1',
       title: 'Server Action or Route Handler?',
       prompt: 'A mobile app needs to create orders through your Next.js backend. What should you build?',
-      options: ['A Route Handler (`app/api/orders/route.ts`)', 'A Server Action', 'A Server Component', 'A Client Component with fetch'],
+      options: ['A Route Handler', 'A Server Action', 'A Server Component', 'A Client Component with fetch'],
       answer: 0,
       why: "An external client like a mobile app needs a real HTTP endpoint with a stable URL, methods, status codes and headers, which is what a Route Handler (`app/api/orders/route.ts`) is. **Not a Server Action:** its endpoint id is generated per build and meant to be called by your own React UI. **Not a Server Component:** it renders UI, it can't accept a POST. **Not a Client Component with fetch:** that is a caller, it still needs an endpoint to call.",
     },

@@ -30,10 +30,10 @@
       "prompt": "Un modal tiene `z-index: 9999` pero aparece DEBAJO de un header con `z-index: 10`. ¿Cuál es la causa probable?",
       "why": "`z-index` solo compite dentro del mismo contexto de apilamiento; un ancestro con `transform`, `opacity < 1`, `filter`, o posicionado + `z-index` atrapa a sus hijos al nivel del propio ancestro, así que 9999 dentro de un contexto bajo sigue perdiendo contra 10 fuera. **No «solo flex items»:** z-index funciona en elementos posicionados y en items de flex/grid. **No el orden del DOM:** el orden en el código solo desempata valores de z-index iguales dentro del mismo contexto de apilamiento; nunca gana a uno mayor. **No sticky:** sticky es solo otro valor de posicionamiento y por sí mismo no supera a un z-index mayor. Solución: renderizar el modal con un portal en `<body>`, o usar la top layer (`<dialog>.showModal()` o el atributo `popover`), que se pinta por encima de cualquier z-index.",
       "options": [
-        "El modal está dentro de un padre que crea su propio contexto de apilamiento (p. ej. `transform`, `opacity < 1`, o `position` + `z-index`), y ese padre queda por debajo del header",
-        "z-index solo funciona en flex items",
+        "Un ancestro crea un contexto de apilamiento que queda debajo del header",
+        "`z-index` solo funciona en flex items, y el modal no lo es",
         "El header va después en el DOM, y los elementos posteriores siempre se pintan encima",
-        "El header usa `position: sticky`"
+        "El header usa `position: sticky`, que siempre se pinta encima"
       ]
     },
     "css-q5": {
@@ -41,10 +41,10 @@
       "prompt": "¿Cuál es la diferencia entre `display: flex` y `display: inline-flex`?",
       "why": "`display` tiene un tipo externo (block vs inline: cómo se coloca la caja entre sus hermanos) y un tipo interno (flex: cómo distribuye a sus hijos); `flex` es de nivel bloque, `inline-flex` es de nivel inline, y los hijos se comportan igual. **No «desactiva el wrapping»:** `flex-wrap` funciona igual en ambos. **No «vertical»:** la dirección la marca `flex-direction`, no el tipo externo. **No «ninguna diferencia»:** el ancho y el flujo del propio contenedor son distintos. Lo mismo vale para `grid` vs `inline-grid`.",
       "options": [
-        "Ambos distribuyen a los hijos con flexbox; flex hace el contenedor de nivel bloque (ancho completo), inline-flex lo hace de nivel inline (ancho del contenido, se coloca dentro del texto)",
-        "inline-flex desactiva el wrapping",
-        "inline-flex distribuye los hijos en vertical",
-        "No hay ninguna diferencia"
+        "`flex` hace el contenedor de bloque, `inline-flex` de línea",
+        "`inline-flex` desactiva el wrapping, así que los items quedan en una línea",
+        "`inline-flex` coloca a sus hijos en vertical, como una columna",
+        "No hay diferencia; `inline-flex` es solo un alias"
       ]
     },
     "css-f1": {
@@ -79,10 +79,10 @@
       "prompt": "¿Cuál de estas es tarea de un POSTprocesador?",
       "why": "Un postprocesador transforma CSS que ya existe, y Autoprefixer (añade prefijos de proveedor) y cssnano (minifica) son plugins de PostCSS que hacen justo eso. **No variables/mixins de SCSS, anidamiento de Less, funciones de Stylus:** los tres son funciones de autoría de preprocesadores que compilan un lenguaje más cómodo a CSS. Tailwind v4 es su propio compilador y usa Lightning CSS para prefijar y minificar.",
       "options": [
-        "Añadir prefijos de proveedor (Autoprefixer) y minificar (cssnano)",
-        "Variables y mixins en SCSS",
-        "Anidar selectores en Less",
-        "Funciones en Stylus"
+        "Prefijos de proveedor (Autoprefixer) y minificado (cssnano)",
+        "Compilar las variables y los mixins de SCSS a CSS plano",
+        "Expandir los selectores anidados escritos en Less",
+        "Evaluar funciones personalizadas escritas en Stylus"
       ]
     },
     "arch-f1": {
@@ -95,24 +95,29 @@
       "prompt": "¿Por qué animar `transform: translateX()` en lugar de `left`?",
       "why": "`transform` (y `opacity`) se pueden animar en una capa del compositor mediante la GPU, sin layout ni paint en cada frame, mientras que `left` cambia la geometría y fuerza layout + paint en cada frame, lo que provoca tirones. **No «está obsoleto»:** `left` es perfectamente válido. **No «funciona sin position»:** cierto, pero irrelevante para la fluidez. **No «tope de 30fps»:** los navegadores no limitan nada; simplemente pierden frames cuando el layout es costoso. `will-change: transform` promueve una capa por adelantado (con moderación, las capas cuestan memoria).",
       "options": [
-        "transform puede gestionarlo el compositor en la GPU (sin layout ni paint por frame); left dispara layout en cada frame",
-        "left está obsoleto",
-        "transform funciona sin position",
-        "Los navegadores limitan las animaciones de left a 30fps"
+        "`transform` corre en el compositor; `left` fuerza layout en cada frame",
+        "`left` está obsoleto para animar y los navegadores lo ralentizan",
+        "transform funciona sin poner `position` en el elemento",
+        "Los navegadores limitan las animaciones de `left` a 30fps para ahorrar batería"
       ]
     },
     "fx-q2": {
       "title": "clip-path vs mask-image",
       "prompt": "Quieres que un texto se desvanezca suavemente hasta transparente por abajo. ¿Qué propiedad usas?",
       "why": "`mask-image` usa una imagen o un gradiente como canal alfa, así que un gradiente hacia `transparent` da un desvanecido suave. **No clip-path:** hace cortes vectoriales duros, cada píxel está dentro o fuera por completo. **No opacity: 0.5:** atenúa todo el elemento de forma uniforme, no solo la parte de abajo. **No overflow: hidden:** recorta en seco el contenido que se desborda, sin desvanecido.",
-      "options": ["`mask-image: linear-gradient(to bottom, black 50%, transparent)`", "`clip-path: inset(0 0 50% 0)`", "`opacity: 0.5`", "`overflow: hidden`"]
+      "options": [
+        "`mask-image` con un degradado hacia `transparent`",
+        "`clip-path: inset(0 0 50% 0)` en el bloque de texto",
+        "`opacity: 0.5` en el bloque de texto",
+        "`overflow: hidden` en el bloque de texto"
+      ]
     },
     "fx-q3": {
       "title": "Imágenes adaptables (responsive)",
       "prompt": "¿Qué markup permite que el navegador descargue una imagen más pequeña en pantallas pequeñas?",
       "why": "`srcset` lista archivos candidatos con sus anchos intrínsecos y `sizes` indica qué ancho tendrá la imagen al renderizarse, así que el navegador elige el archivo más pequeño que sirva para el viewport y la densidad de píxeles. **No max-width: 100%:** solo reduce visualmente la imagen grande ya descargada. **No loading=lazy:** aplaza la petición, pero igualmente descarga el archivo grande. **No ocultarla con una media query:** un `<img>` oculto normalmente se descarga igual. `<picture>` + `<source media>` sirve para la dirección de arte (recortes distintos).",
       "options": [
-        "`<img src=\"m.jpg\" srcset=\"s.jpg 480w, m.jpg 960w, l.jpg 1600w\" sizes=\"(max-width: 600px) 100vw, 50vw\" alt=\"…\">`",
+        "`<img>` con anchos en `srcset` y `sizes`",
         "`<img src=\"l.jpg\" style=\"max-width:100%\">`",
         "`<img src=\"l.jpg\" loading=\"lazy\">`",
         "Ocultar la imagen con una media query"

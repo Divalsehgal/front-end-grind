@@ -108,7 +108,7 @@ console.log(Math.max(...range), Array.from(range, (x) => x * 10));`,
 let counter = 10;
 export default counter;`,
       options: [
-        'TypeError: assignment to a constant variable. Imports are read-only live bindings',
+        'TypeError: imports are read-only',
         'myCounter becomes 11 only in index.js',
         "counter.js's counter becomes 11 too",
         'It works, but logs a warning',

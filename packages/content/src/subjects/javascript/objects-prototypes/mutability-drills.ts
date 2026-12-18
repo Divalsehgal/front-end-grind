@@ -20,7 +20,7 @@ export const mutabilityDrillsQuestions: Question[] = [
     title: 'Proxy vs defineProperty: why Vue 3 sees new keys',
     prompt: 'Why could Vue 3 detect `obj.newKey = 1` when Vue 2 could not?',
     options: [
-      'Vue 3 wraps objects in a Proxy, whose traps see operations on ANY key; Vue 2 used `Object.defineProperty` per existing key',
+      'Vue 3 uses a Proxy that traps every key; Vue 2 defined getters per existing key',
       'Vue 3 polls objects for changes every frame',
       'Vue 3 uses getters on Object.prototype',
       'Vue 3 dirty-checks every object against a snapshot after each event, like AngularJS',
@@ -34,7 +34,7 @@ export const mutabilityDrillsQuestions: Question[] = [
     title: 'Using `this` before super(): what happens?',
     prompt: 'In a subclass constructor, what happens if you use `this` before calling `super()`?',
     options: [
-      'ReferenceError: the instance does not exist until the parent constructor creates it',
+      'ReferenceError: there is no instance yet',
       'It works, `this` is an empty object',
       'It silently calls super() for you',
       'TypeError only in strict mode',

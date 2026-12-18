@@ -10,13 +10,13 @@ export const architecture: Topic = {
       title: 'Per-component rendering on a PDP',
       prompt: 'On a product detail page, which pairing is right?',
       options: [
-        'Description: ISR · Price/stock: no-store · Reviews: streamed in Suspense · Recommendations: client-side',
+        'Description: ISR · Price: no-store · Reviews: streamed · Recs: client',
         'Everything: no-store, to be safe',
         'Everything: ISR with a 10 minute revalidate',
-        'Description: client-side · Price: ISR · Reviews: no-store',
+        'Description: client-side · Price: ISR · Reviews: no-store · Recs: ISR',
       ],
       answer: 0,
-      why: "Choose per component by volatility: the description rarely changes (ISR), price and stock must be live (no-store), reviews are slow and non-critical (stream in Suspense so they don't block first paint), recommendations are personalised (client-side, so the shell stays cacheable). **Not everything no-store:** every request pays full render cost for mostly static content. **Not everything ISR 10min:** price and stock go stale. **Not description client-side, price ISR, reviews no-store:** each choice is inverted relative to its data's needs.",
+      why: "Choose per component by volatility: the description rarely changes (ISR), price and stock must be live (no-store), reviews are slow and non-critical (stream in Suspense so they don't block first paint), recommendations are personalised (client-side, so the shell stays cacheable). **Not everything no-store:** every request pays full render cost for mostly static content. **Not everything ISR 10min:** price and stock go stale. **Not description client-side, price ISR, reviews no-store, recs ISR:** each choice is inverted relative to its data's needs.",
     },
     {
       kind: 'flashcard',

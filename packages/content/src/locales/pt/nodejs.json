@@ -24,7 +24,7 @@
       "prompt": "O que isto imprime quando executado como script CommonJS no Node.js?",
       "why": "A ordem é: código síncrono, depois a fila do `process.nextTick` (o Node a esvazia antes das promises), depois as microtasks das promises e então as fases do loop. No módulo principal, `setTimeout(0)` vs `setImmediate` é não determinístico: depende de o timer de 1ms já ter vencido quando o loop entra na fase de timers. **Não é promise antes de nextTick:** o nextTick tem prioridade sobre a fila de promises. **Não é nextTick antes do síncrono:** nada assíncrono roda até o script atual terminar. **Não é timers antes de nextTick/promise:** as duas filas de estilo microtask são esvaziadas antes de qualquer fase do loop. Em um módulo ES, a promise é impressa antes do nextTick, porque o próprio corpo do módulo roda como uma microtask.",
       "options": [
-        "sync, nextTick, promise, depois timeout e immediate em qualquer ordem",
+        "sync, nextTick, promise, timeout/immediate (varia)",
         "sync, promise, nextTick, timeout, immediate",
         "nextTick, sync, promise, immediate, timeout",
         "sync, timeout, immediate, nextTick, promise"
