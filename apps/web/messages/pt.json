@@ -382,7 +382,7 @@
     "questionQualifier": "pergunta de entrevista de {subject}",
     "questionContextNamed": "{title}: uma pergunta gratuita de entrevista de {subject} sobre {topic}. Tente responder e depois confira a resposta e a explicação.",
     "questionContext": "Uma pergunta gratuita de entrevista de {subject} sobre {topic}. Tente responder e depois confira a resposta e a explicação.",
-    "subjectTitleLong": "{subject}: perguntas de entrevista e prática",
+    "subjectTitleLong": "{subject}: perguntas de entrevista com respostas",
     "subjectTitle": "{subject}: perguntas de entrevista",
     "subjectDescription": "{count, plural, one {# pergunta gratuita} other {# perguntas gratuitas}} de entrevista de {subject} com respostas e explicações.",
     "siteDescription": "Prática gratuita para entrevistas de frontend: JavaScript, TypeScript, React, Next.js, HTML, CSS, DSA, design de sistemas e mais. Quizzes, previsão de saída, exercícios de código e construção de UI. Sem login.",

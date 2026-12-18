@@ -64,7 +64,7 @@
       "back": "**Tu JavaScript se ejecuta en un solo hilo** (un event loop, una pila de llamadas (call stack)), pero Node en sí no es de un solo hilo: **libuv** mantiene un grupo de hilos (thread pool) para el trabajo bloqueante (fs, crypto, zlib, dns.lookup), el SO gestiona el I/O de red de forma asíncrona, y `worker_threads` te da hilos de JS adicionales para tareas intensivas en CPU.\n\nPor eso Node brilla en la orquestación limitada por I/O (APIs, BFFs, streaming de SSR) y sufre con cómputo pesado en el hilo principal."
     },
     "nd-q5": {
-      "title": "require cachea los módulos",
+      "title": "Requerir el mismo módulo dos veces",
       "prompt": "¿Qué imprime `main.js`?",
       "why": "Un módulo se evalúa una sola vez y se cachea por ruta resuelta, así que ambos `require` devuelven la misma función, que cierra sobre el mismo `x`: `f1()` da 11, `f2()` da 12, y `f1 === f2`. **No 11 11 false:** eso supone dos evaluaciones separadas. **No 11 11 true:** la misma función implica `x` compartida, así que la segunda llamada ve 11 y devuelve 12. **No 10 10 true:** `++x` es preincremento, devuelve el valor nuevo. Así funcionan los singletons a nivel de módulo (pools de BD, config); ESM cachea igual.",
       "options": ["11 12 true", "11 11 false", "11 11 true", "10 10 true"]
@@ -72,7 +72,7 @@
     "nd-q6": {
       "title": "CommonJS vs ESM",
       "prompt": "¿Qué afirmaciones sobre CommonJS vs módulos ES son verdaderas?",
-      "why": "El `import` de ESM es estático y se eleva (hoisting), por lo que los bundlers pueden hacer tree-shaking; sus exports son bindings de solo lectura en vivo, y admite top-level await; `require()` es una llamada ordinaria en tiempo de ejecución y los consumidores de CJS reciben el objeto `module.exports`, así que un valor que desestructuran es una copia que nunca sigue a reasignaciones posteriores. **No CJS carga de forma asíncrona:** `require` es síncrono, justo por eso no puede cargar ESM asíncrono. En Node se marca ESM con `\"type\": \"module\"` o `.mjs`; ESM puede importar CJS, CJS necesita `import()` (las versiones recientes de Node pueden hacer `require()` de ESM síncrono).",
+      "why": "El `import` de ESM es estático y se eleva (hoisting), por lo que los bundlers pueden hacer tree-shaking; sus exports son bindings de solo lectura en vivo, y admite top-level await; `require()` es una llamada ordinaria en tiempo de ejecución y los consumidores de CJS reciben el objeto `module.exports`, así que un valor que desestructuran es una copia que nunca sigue a reasignaciones posteriores. **No «CJS carga de forma asíncrona»:** `require` es síncrono, justo por eso no puede cargar ESM asíncrono. En Node se marca ESM con `\"type\": \"module\"` o `.mjs`; ESM puede importar CJS, CJS necesita `import()` (las versiones recientes de Node pueden hacer `require()` de ESM síncrono).",
       "options": [
         "Los imports de ESM son estáticos y se elevan, lo que permite el tree-shaking; require() es una llamada a función en tiempo de ejecución",
         "Los exports de ESM son bindings de solo lectura en vivo; CommonJS exporta una instantánea del valor",

@@ -64,7 +64,7 @@
       "back": "**Seu JavaScript roda em uma thread** (um event loop, uma call stack), mas o Node em si não é de thread única: a **libuv** mantém um pool de threads para trabalho bloqueante (fs, crypto, zlib, dns.lookup), o SO trata o I/O de rede de forma assíncrona, e `worker_threads` dão threads de JS extras para tarefas limitadas por CPU (CPU-bound).\n\nPor isso o Node brilha na orquestração limitada por I/O (I/O-bound: APIs, BFFs, streaming de SSR) e sofre com computação pesada na thread principal."
     },
     "nd-q5": {
-      "title": "require faz cache dos módulos",
+      "title": "Fazendo require do mesmo módulo duas vezes",
       "prompt": "O que o `main.js` imprime?",
       "why": "Um módulo é avaliado uma única vez e fica em cache pelo caminho resolvido, então as duas chamadas a `require` retornam a mesma função, que fecha sobre o mesmo `x`: `f1()` dá 11, `f2()` dá 12 e `f1 === f2`. **Não é 11 11 false:** isso supõe duas avaliações separadas. **Não é 11 11 true:** mesma função significa `x` compartilhado, então a segunda chamada vê 11 e retorna 12. **Não é 10 10 true:** `++x` é pré-incremento, retorna o novo valor. É assim que funcionam os singletons de módulo (pools de DB, config); o ESM faz cache da mesma forma.",
       "options": ["11 12 true", "11 11 false", "11 11 true", "10 10 true"]

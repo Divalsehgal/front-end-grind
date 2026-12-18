@@ -151,7 +151,7 @@
       "back": "```\n'use server';\nimport { revalidatePath } from 'next/cache';\n\nexport async function submitFeedback(prevState: unknown, formData: FormData) {\n  const feedback = formData.get('feedback');\n  if (!feedback) return { error: 'Feedback is required' };\n  await db.feedback.create({ data: { feedback: String(feedback) } });\n  revalidatePath('/product/[slug]', 'page');\n  return { success: true };\n}\n```\n\nComo ela retorna um resultado, ligue-a com `useActionState`: `const [state, formAction, isPending] = useActionState(submitFeedback, null)`, depois `<form action={formAction}>` e renderize `state?.error`. (Um `<form action={fn}>` simples descarta o valor retornado.) Para um botão de envio com estado pendente, use `useFormStatus()` em um componente filho."
     },
     "nx-c1": {
-      "title": "As camadas de cache",
+      "title": "Onde uma requisição do Next.js pode ser cacheada",
       "prompt": "Ordene as camadas de cache pelas quais uma requisição passa, da mais próxima do usuário até a fonte da verdade.",
       "why": "Cada camada pode atender a requisição e impedir que ela chegue à próxima. A invalidação precisa mirar a camada certa: revalidateTag limpa o data cache, e os headers HTTP controlam o comportamento do navegador/CDN.",
       "items": [
@@ -163,7 +163,7 @@
       ]
     },
     "nx-c2": {
-      "title": "Escolha a estratégia",
+      "title": "Estratégia de cache no Next.js: uma mudança de preço que precisa aparecer na hora",
       "prompt": "Um admin altera o preço de um produto e ele precisa aparecer imediatamente. O que você usa?",
       "why": "Marque o fetch em cache com uma tag e chame `revalidateTag('product-123')` após a atualização: a invalidação orientada a eventos é instantânea e só limpa as entradas com aquela tag. **Não é revalidate: 1:** ainda pode ficar desatualizado por até um segundo e regenera constantemente para todo visitante. **Não é revalidate = 3600:** até uma hora desatualizado. **Não é max-age=0 na página:** controla o cache do navegador, não o Data/Full Route Cache do Next.js que guarda o preço antigo. Use tags granulares. No Next 16, `revalidateTag` recebe um segundo argumento de perfil (`'max'` serve a entrada obsoleta uma vez enquanto a atualiza), então a partir de uma Server Action prefira `updateTag('product-123')`, que a expira na hora e garante read-your-own-writes.",
       "options": [
@@ -185,7 +185,7 @@
       ]
     },
     "nx-c4": {
-      "title": "Dados em tempo real",
+      "title": "Dados em tempo real no Next.js: estoque que nunca pode estar desatualizado",
       "prompt": "O estoque em uma página de produto precisa estar sempre ao vivo. Qual opção de fetch?",
       "why": "`cache: 'no-store'` tira a requisição do Data Cache e faz a rota renderizar a cada requisição, então toda visualização vê o estoque atual. **Não é revalidate: 300:** até cinco minutos desatualizado. **Não são tags:** tags permitem invalidação sob demanda de um valor em cache; ele continua em cache até algo invalidá-lo. **Não é 'nunca é cacheado':** o Next 15 não faz cache de fetch por padrão, mas em uma rota que de resto é estática o resultado é fixado no build, então seja explícito. Para atualizações a cada segundo, faça polling no cliente (SWR/TanStack Query).",
       "options": ["`cache: 'no-store'`", "`next: { revalidate: 300 }`", "`next: { tags: ['stock'] }`", "Nenhuma opção: o fetch nunca é cacheado"]

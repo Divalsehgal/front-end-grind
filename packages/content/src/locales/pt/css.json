@@ -8,25 +8,25 @@
   },
   "questions": {
     "css-q1": {
-      "title": "Especificidade",
+      "title": "Especificidade: qual seletor vence?",
       "prompt": "Qual seletor vence para a mesma propriedade (sem `!important`)?",
       "why": "A especificidade (specificity) é comparada coluna por coluna como (ids, classes/atributos/pseudoclasses, elementos), e A é o único seletor com um id: A = (1,1,1), então vence qualquer quantidade de classes. **Não é B (0,3,1):** três partes no nível de classe (`.nav`, `.item`, `:hover`) ainda perdem para um único id. **Não é C (0,0,4):** quatro seletores de elemento nunca superam nem uma classe. **Não é D (0,2,1):** duas classes no `a` continuam sendo zero ids. A ordem no código só decide um empate exato; estilos inline vencem todos os seletores e o `!important` vence ambos.",
       "options": ["A", "B", "C", "D"]
     },
     "css-q2": {
-      "title": "box-sizing",
+      "title": "box-sizing: qual a largura da caixa?",
       "prompt": "Com `width: 200px; padding: 20px; border: 5px solid`, qual é a largura da caixa em `content-box` vs `border-box`?",
       "why": "`content-box` (o padrão) trata `width` apenas como o conteúdo, então padding e borda são somados por fora: 200 + 2×20 + 2×5 = 250; `border-box` acomoda padding e borda dentro dos 200. **Não é 200px vs 250px:** isso inverte os dois modelos. **Não é 200px vs 200px:** só o `border-box` mantém a largura declarada. **Não é 240px vs 200px:** isso conta o padding, mas esquece os 10px de borda. É por isso que os resets definem `*, *::before, *::after { box-sizing: border-box }`.",
       "options": ["250px vs 200px", "200px vs 250px", "200px vs 200px", "240px vs 200px"]
     },
     "css-q3": {
-      "title": "rem vs em",
+      "title": "rem vs em: quando o em se acumula",
       "prompt": "O font-size da raiz é 16px. Um `.parent { font-size: 1.5em }` está dentro de um contêiner de `24px`. Qual é o valor de `.child { font-size: 1.5em }` dentro de `.parent`, e quanto seria `1.5rem`?",
       "why": "`em` em `font-size` é relativo ao font-size do pai e se acumula: `.parent` = 24 × 1,5 = 36, `.child` = 36 × 1,5 = 54. `rem` sempre usa a raiz: 16 × 1,5 = 24. **Não é 36px vs 24px:** 36 é o `.parent`, esquece a segunda multiplicação. **Não é 24px vs 24px:** isso trata `em` como se fosse `rem`. **Não é 54px vs 36px:** `rem` ignora por completo a cadeia de pais, então não pode ser 36. Use rem para uma escala tipográfica consistente e em para o que deve escalar junto com o componente.",
       "options": ["54px vs 24px", "36px vs 24px", "24px vs 24px", "54px vs 36px"]
     },
     "css-q4": {
-      "title": "Contextos de empilhamento",
+      "title": "Contextos de empilhamento: por que z-index: 9999 perde?",
       "prompt": "Um modal tem `z-index: 9999`, mas aparece POR BAIXO de um header com `z-index: 10`. Qual é a causa provável?",
       "why": "`z-index` só compete dentro do mesmo contexto de empilhamento (stacking context); um ancestral com `transform`, `opacity < 1`, `filter`, ou posicionado + `z-index` prende os filhos no nível do próprio ancestral, então 9999 dentro de um contexto baixo ainda perde para 10 fora dele. **Não é só em itens flex:** z-index funciona em elementos posicionados e em itens de flex/grid. **Não é a ordem no DOM:** a ordem no código só desempata valores de z-index iguais no mesmo contexto de empilhamento; nunca vence um maior. **Não é o sticky:** sticky é apenas mais um valor de posicionamento e, sozinho, não vence um z-index maior. Solução: mova o modal para `<body>` com um portal ou use a camada superior (top layer: `<dialog>.showModal()` ou o atributo `popover`), que fica acima de qualquer z-index.",
       "options": [
@@ -91,7 +91,7 @@
       "back": "Tokens são decisões de design com nome: cores, espaçamento, raios. Tokens **primitivos** nomeiam valores brutos (`slate-900`); tokens **semânticos** nomeiam a intenção (`text-main`, `surface`, `brand`).\n\nOs componentes usam apenas tokens semânticos (como variáveis CSS). O modo escuro vira então um único bloco que remapeia as variáveis (`.dark { --surface: #171a20 }`), sem mudanças em cada componente. Este app é construído exatamente assim."
     },
     "fx-q1": {
-      "title": "Por que animar transform",
+      "title": "Animar transform vs left",
       "prompt": "Por que animar `transform: translateX()` em vez de `left`?",
       "why": "`transform` (e `opacity`) pode ser animado em uma camada do compositor pela GPU, sem layout nem paint a cada frame, enquanto `left` altera a geometria e força layout + paint a cada frame, o que causa travadas (jank). **Não é obsoleto:** `left` é perfeitamente válido. **Não é funcionar sem position:** é verdade, mas irrelevante para a fluidez. **Não é um limite de 30fps:** os navegadores não impõem limite nenhum; eles apenas perdem frames quando o layout é caro. `will-change: transform` promove uma camada com antecedência (com moderação, camadas custam memória).",
       "options": [

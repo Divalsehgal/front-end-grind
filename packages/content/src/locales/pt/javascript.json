@@ -14,15 +14,15 @@
   },
   "questions": {
     "el-1": {
-      "title": "Síncrono vs microtarefa vs macrotarefa",
-      "why": "Primeiro todos os logs síncronos (1 7 9). As microtarefas rodam na ordem da fila: 3, 6, 8; o 5 só entra na fila quando o callback do 3 retorna. Depois os timers: 2 e, em seguida, 4 (enfileirado durante uma microtarefa, então vem depois do 2)."
+      "title": "Preveja a ordem: logs síncronos, microtarefas e timers",
+      "why": "Primeiro o código síncrono, depois toda a fila de microtarefas e, por fim, um timer de cada vez.\n\n- **Síncrono:** 1, 7 (uma função async roda de forma síncrona até o primeiro `await`), 9.\n- **Microtarefas, na ordem da fila:** 3, 6, 8. O `.then` que loga 5 só entra na fila quando o callback do 3 retorna, então roda depois do 8.\n- **Timers:** 2 e depois 4, que foi agendado depois (durante uma microtarefa)."
     },
     "el-2": {
       "title": "Onde uma função async pausa?",
       "why": "Uma função async roda de forma síncrona até o primeiro await. b() loga 3 de forma síncrona; o código depois de `await` retoma como microtarefa, depois do log síncrono 5."
     },
     "el-3": {
-      "title": "O executor da Promise roda de forma síncrona; resolve uma única vez",
+      "title": "Uma promise chama resolve, depois reject, depois resolve de novo",
       "why": "O executor roda de forma síncrona. Uma promise é concluída (settled) exatamente uma vez; chamadas posteriores a resolve/reject são ignoradas. Os callbacks de .then são sempre assíncronos, então \"c\" vem antes de \"then 1\"."
     },
     "el-4": {
@@ -30,15 +30,15 @@
       "why": "finally não recebe valor algum e seu valor de retorno é ignorado (a menos que lance um erro ou retorne uma promise rejeitada), então o 2 passa direto. O último .then recebe undefined porque o anterior não retornou nada."
     },
     "el-5": {
-      "title": "catch, relançar, recuperar",
+      "title": "Quais logs sobrevivem a um catch que relança o erro?",
       "why": "Um .then sem handler de rejeição é pulado enquanto a cadeia está rejeitada. Um catch que lança um erro deixa a cadeia rejeitada de novo; um catch que retorna normalmente a recupera, então t3 executa."
     },
     "el-6": {
-      "title": "Duas cadeias se intercalam",
+      "title": "Duas cadeias de promises: uma depois da outra ou intercaladas?",
       "why": "Cada .then só entra na fila quando a etapa anterior é resolvida, então as duas cadeias se revezam: a1 b1 a2 b2."
     },
     "q-async-1": {
-      "title": "Starvation de microtarefas",
+      "title": "Starvation de microtarefas: por que microtarefas infinitas congelam a página?",
       "prompt": "Por que uma cadeia infinita de microtarefas pode travar a página, enquanto uma cadeia infinita de `setTimeout(fn, 0)` não trava?",
       "why": "Depois de cada tarefa, o event loop esvazia a fila de microtarefas até ela ficar VAZIA, inclusive as microtarefas enfileiradas durante o esvaziamento; por isso uma cadeia infinita nunca deixa o loop chegar à renderização nem aos eventos de entrada. Cada callback de `setTimeout` é uma tarefa separada, e o navegador pode renderizar entre as tarefas. **Não é 'timers rodam em outra thread':** os callbacks dos timers também rodam na thread principal, só a contagem regressiva acontece em outro lugar. **Não é '1 chamada por segundo':** timers aninhados são limitados a cerca de 4ms (o limite de 1s só vale para abas em segundo plano). **Não é prioridade de CPU do SO:** é a ordem do event loop, o scheduler do SO não participa.",
       "options": [
@@ -60,13 +60,13 @@
       ]
     },
     "q-async-3": {
-      "title": "Escolhendo um combinador de Promise",
+      "title": "Cinco widgets, alguns falham: qual combinador de Promise usar?",
       "prompt": "Um dashboard carrega 5 widgets independentes. Se alguns falharem, os demais ainda devem renderizar, e cada falha mostra um erro. Qual combinador serve?",
       "why": "`Promise.allSettled` nunca rejeita e entrega um `{ status, value | reason }` para cada entrada, então você renderiza os sucessos e mostra um erro por falha. **Não é Promise.all:** rejeita na primeira falha e você perde os outros resultados. **Não é Promise.race:** resolve só com o primeiro a terminar. **Não é Promise.any:** resolve só com o primeiro sucesso (bom para mirrors e CDNs de fallback).",
       "options": ["`Promise.allSettled`", "`Promise.all`", "`Promise.race`", "`Promise.any`"]
     },
     "q-async-4": {
-      "title": "Promise.any",
+      "title": "Com o que Promise.any rejeita quando todas as entradas falham?",
       "prompt": "Com o que `Promise.any` rejeita quando todas as entradas rejeitam?",
       "why": "`Promise.any` só rejeita quando todas as entradas rejeitam, e então com um `AggregateError` cujo `.errors` lista todos os motivos na ordem de entrada (um iterável vazio rejeita imediatamente). **Não é o primeiro nem o último motivo:** um único motivo esconderia os outros, por isso ele os agrega. **Não é 'nunca rejeita':** isso é o `allSettled`.",
       "options": [
@@ -77,7 +77,7 @@
       ]
     },
     "q-async-5": {
-      "title": "Respostas de busca desatualizadas",
+      "title": "A busca ao digitar mostra resultados de uma consulta antiga",
       "prompt": "Busca enquanto digita: o usuário digita \"re\" e depois \"react\". A resposta de \"re\" chega DEPOIS da de \"react\" e sobrescreve os resultados. Qual a melhor correção?",
       "why": "O bug são respostas fora de ordem, então você precisa cancelar ou ignorar as requisições obsoletas: aborte o fetch anterior com `AbortController`, ou marque cada requisição com um id e descarte as respostas que não são da última. **Não é um debounce maior:** reduz as requisições, mas duas em andamento ainda podem voltar fora de ordem. **Não é throttle:** envia ainda mais requisições durante a digitação. **Não é Promise.race:** ele disputa as promises que você passa, não sabe qual resposta está obsoleta. React Query e SWR resolvem isso para você.",
       "options": [
@@ -88,7 +88,7 @@
       ]
     },
     "q-async-6": {
-      "title": "await dentro de um loop",
+      "title": "await em um loop for vs Promise.all",
       "prompt": "Qual a diferença entre estes dois?",
       "why": "Cada `await` dentro do loop pausa antes de iniciar a próxima requisição, então A é sequencial (≈ soma dos tempos), enquanto `ids.map(fetchUser)` inicia todas as requisições imediatamente e `Promise.all` espera todas (≈ a mais lenta). **Não são idênticos após a transpilação:** a semântica é diferente, os transpiladores a preservam. **Não é 'A concorrente, B sequencial':** é o contrário. **Não é 'B mantém a ordem e A não':** ambos preservam a ordem de entrada. Sequencial é o certo quando as requisições dependem umas das outras ou você precisa limitar a taxa.",
       "options": [
@@ -172,23 +172,23 @@
       "explanation": "Um closure é uma função junto com as variáveis que ela podia ver no lugar onde foi criada. Ele mantém uma referência viva a esses **bindings**, não uma cópia dos valores, então o que ele loga depende de quantos bindings existem e do que guardam quando ele finalmente roda.\n\nOs callbacks de `setTimeout` rodam depois, quando o loop já terminou e a call stack está vazia. Então a pergunta real é: quantos bindings de `i` o loop criou?\n\n- `var` tem escopo de função. O loop tem um único `i` compartilhado por todos os callbacks, e o loop o deixa com o valor que fez a condição falhar.\n- `let` no cabeçalho de um `for` é especial: a especificação cria um **novo binding por iteração** e copia o valor atual para ele, então cada callback fecha sobre o seu próprio `j`.\n\nErros comuns:\n\n- Achar que o atraso do timer importa. Até `setTimeout(fn, 0)` espera o loop terminar.\n- Achar que um closure \"captura o valor\". Ele captura a variável; por isso escritas posteriores ficam visíveis.\n- Corrigir com `const` em um `for` clássico: o `i++` lançaria um erro.\n\nSem `let`, dê a cada callback o seu próprio binding: envolva o corpo em uma IIFE que recebe `i` como parâmetro, use `.bind(null, i)`, ou passe `i` como argumento extra do `setTimeout`. Numa entrevista, diga \"um binding vs um por iteração\" e você explicou o quebra-cabeça inteiro."
     },
     "cl-2": {
-      "title": "Contadores independentes; método desestruturado",
+      "title": "Desestruturar um método baseado em closure o quebra?",
       "why": "Cada chamada de makeCounter cria o seu próprio `count`. inc é uma arrow que fecha sobre `count`, nunca usou `this`, então desestruturá-la NÃO a quebra (compare com os exercícios de this-binding)."
     },
     "cl-3": {
-      "title": "O closure captura a variável, não o valor",
+      "title": "Um closure enxerga uma mudança feita depois de ele ser criado?",
       "why": "Um closure guarda uma referência viva ao binding da variável. Quando o timer roda, x vale 2."
     },
     "cl-4": {
-      "title": "Array de funções construído com var",
+      "title": "Funções adicionadas dentro de um loop com var: o que elas retornam?",
       "why": "O mesmo `var i` único compartilhado pelas três arrows; depois do loop i === 3, então todas as funções retornam 30."
     },
     "cl-5": {
-      "title": "Escopo léxico, não dinâmico",
+      "title": "Qual `name` a função retornada enxerga?",
       "why": "Uma função enxerga as variáveis de onde foi ESCRITA (externo), não de onde foi CHAMADA (quem chama). JS tem escopo léxico."
     },
     "q-scope-1": {
-      "title": "Memory leak em closure",
+      "title": "Memory leaks em closures: qual padrão realmente vaza em uma SPA?",
       "prompt": "Qual padrão mais comumente causa vazamento de memória em uma SPA de longa duração?",
       "why": "Um closure mantém vivo tudo o que referencia; se um objeto de longa duração (`window`, `document`, um store, um interval) ainda guarda o listener depois do unmount, os dados do componente e o DOM desanexado nunca podem ser coletados. Faça a limpeza no retorno do effect ou com um signal de `AbortController`. **Não são arrows inline a cada render:** cada arrow antiga fica inalcançável no render seguinte e é coletada; custa alocações (e acertos de memo), não memória. **Não são funções aninhadas:** elas são coletadas normalmente quando nada as referencia. **Não é retornar arrows de hooks:** tudo bem, a menos que algo de longa duração continue segurando-as.",
       "options": [
@@ -199,13 +199,13 @@
       ]
     },
     "q-scope-4": {
-      "title": "TDZ",
+      "title": "TDZ: typeof pode lançar um erro?",
       "prompt": "Qual linha lança erro?",
       "why": "`typeof` em um nome que nunca foi declarado é seguro e dá `'undefined'`, mas `later` ESTÁ declarado: os bindings de `let` sofrem hoisting e ficam não inicializados até a declaração executar (a TDZ), então até `typeof later` lança ReferenceError. **Não é a linha 1:** nomes não declarados são o único caso que o typeof protege. **Não são as duas:** a linha 1 nunca lança. **Não é nenhuma:** o acesso na TDZ lança erro até com typeof.",
       "options": ["Linha 2 (ReferenceError: TDZ)", "Linha 1", "As duas", "Nenhuma, as duas imprimem \"undefined\""]
     },
     "q-scope-5": {
-      "title": "Escopo de módulo",
+      "title": "O que é o `this` de nível superior em um módulo ES?",
       "prompt": "Em um módulo ES (`type=\"module\"`), o que é o `this` de nível superior?",
       "why": "Módulos ES são sempre strict e seu código de nível superior não é chamado como método de nada, então o `this` de nível superior é `undefined`. **Não é window:** esse é um script clássico (não módulo) do navegador. **Não é module.exports:** esse é o `this` de nível superior do CommonJS. **Não é o objeto de namespace:** você o obtém com `import * as ns`, nunca via `this`.",
       "options": ["`undefined`", "`window`", "`module.exports`", "O objeto de namespace do módulo"]
@@ -223,19 +223,19 @@
       "why": "O const r interno faz shadowing do externo dentro da IIFE. typeof SEMPRE retorna uma string, então compará-lo com o valor undefined (não a string \"undefined\") é sempre falso: um bug clássico."
     },
     "cl-7": {
-      "title": "Escopo do parâmetro do catch",
+      "title": "Atribuir a um parâmetro de catch que faz shadowing de uma variável",
       "why": "O parâmetro x do catch é um binding NOVO com escopo no bloco catch, fazendo shadowing do x externo. Atribuir x = 1 muda só o x do bloco catch; y não tem shadowing, então o y externo vira 2."
     },
     "cl-8": {
-      "title": "Hoisting de var dentro de uma IIFE aninhada",
+      "title": "Três variáveis chamadas x: qual delas a IIFE interna loga?",
       "why": "A função mais interna tem o seu próprio `var x`, que sofre hoisting para o topo dessa função (inicializado com undefined). Ele faz shadowing dos dois x externos, então o log vê undefined, não 43 nem 23."
     },
     "cl-9": {
-      "title": "Closures leem o valor mais recente; var sofre hoisting",
+      "title": "Um timer lê um let e um var atribuídos depois dele",
       "why": "O timer roda depois de todo o código síncrono, e closures enxergam a variável, não um snapshot: x já vale 99 até lá. y é um var com hoisting que já recebeu 20 quando o timer dispara, então não há problema de TDZ."
     },
     "cl-10": {
-      "title": "Parâmetros padrão vs passar o objeto",
+      "title": "Parâmetros padrão e um objeto compartilhado: preveja cinco números",
       "why": "Um parâmetro padrão é avaliado em TODA chamada em que o argumento é undefined, então cada padrão é uma cópia nova de {number: 10} → 20, 20. Passar o próprio `value` muta o objeto compartilhado → 20, depois 40. A última chamada copia o valor agora mutado (40) → 80."
     },
     "cl-11": {
@@ -261,19 +261,19 @@
       "prompt": "`createCounter(init)` retorna `{ increment, decrement, reset }`.\n\n- `increment()` / `decrement()` retornam o novo valor; `reset()` retorna `init`\n- cada contador é independente e sua contagem é **privada** (não é uma propriedade)\n- os métodos devem funcionar mesmo desestruturados: `const { increment } = createCounter(1)`"
     },
     "th-1": {
-      "title": "Método, destacado, arrow, aninhado",
-      "why": "Função regular = QUEM ME CHAMOU; arrow = ONDE FUI ESCRITA. obj.regular() → obj. regular() → sem receiver → undefined. arrow é escrita em um object literal (que não é um escopo), então empresta o this do nível do módulo → undefined. inner empresta o this de nested (obj). legacy() é uma chamada simples → undefined; ela NÃO procura para fora."
+      "title": "Um objeto, quatro chamadas: qual é o `this` em cada uma?",
+      "why": "O `this` de uma função regular é decidido por **como ela é chamada**; o de uma arrow, por **onde ela foi escrita**.\n\n- `obj.regular()`: chamada de método → `obj` → `'outer'`.\n- `regular()`: sem receiver → `undefined` (modo estrito) → `undefined`.\n- `obj.arrow()`: um object literal não é um escopo, então a arrow empresta o `this` do entorno (nível do módulo) → `undefined`.\n- `inner()`: uma arrow dentro de `nested`, então empresta o `this` de `nested` (`obj`) → `'outer'`.\n- `legacy()`: uma chamada simples → `undefined`. Uma função regular nunca procura o `this` para fora."
     },
     "th-2": {
-      "title": "Métodos passados ao setTimeout",
-      "why": "Linha 1: user.greet() é uma chamada de método → this === user → true. Passar user.greet ao setTimeout o DESTACA: o timer o chama sem receiver: nos navegadores `this` é o objeto global (window, ou self em um worker), no Node um objeto Timeout; nunca user → false. Uma função regular dentro de greetLater: o mesmo → false. A arrow em greetLaterArrow empresta o this desse método → true. Correção para métodos destacados: um wrapper arrow, setTimeout(() => user.greet()), ou user.greet.bind(user)."
+      "title": "Um método passado ao setTimeout mantém o seu `this`?",
+      "why": "Passar um método ao `setTimeout` passa só a função solta: o objeto de onde ela veio é esquecido.\n\n- `user.greet()`: chamada de método → `true`.\n- `setTimeout(user.greet)`: o timer a chama sem receiver. Os navegadores passam o objeto global (`window`, ou `self` em um worker), o Node passa um objeto `Timeout`; nunca `user` → `false`.\n- `greetLater`: um callback de função regular, mesma história → `false`.\n- `greetLaterArrow`: a arrow empresta o `this` de `greetLaterArrow`, que é `user` → `true`.\n\nCorrija um método destacado com um wrapper arrow, `setTimeout(() => user.greet())`, ou com `user.greet.bind(user)`."
     },
     "th-3": {
-      "title": "bind vs call, bind duplo, new em uma função com bind",
+      "title": "call, um segundo bind ou new: quem sobrescreve o bind?",
       "why": "bind é permanente: call/apply e um segundo bind não conseguem sobrescrevê-lo → a a a. Mas `new` vence o bind: o this vinculado é ignorado e um objeto novo é criado, ainda instanceof Person."
     },
     "th-4": {
-      "title": "Método de classe vs arrow de class field, desestruturados",
+      "title": "Desestruturando uma classe: método vs arrow como class field",
       "why": "Corpos de classe são sempre strict, então um método destacado recebe this = undefined. Uma arrow de class field é criada por instância no constructor e captura essa instância; por isso os componentes de classe do React usavam `handleClick = () => {}`."
     },
     "th-5": {
@@ -285,7 +285,7 @@
       "why": "Retornar `this` permite o encadeamento → 2. O inc() destacado tem this = undefined, então this.count lança TypeError (ler uma propriedade de undefined)."
     },
     "q-scope-2": {
-      "title": "`this` de uma arrow function",
+      "title": "De onde uma arrow function tira o seu `this`?",
       "prompt": "Qual afirmação sobre arrow functions é VERDADEIRA?",
       "why": "Arrows não têm `this` próprio; elas o capturam lexicamente do escopo da função ou do módulo que as envolve, e `call`/`apply`/`bind` não conseguem mudá-lo. **Não é 'o objeto em que são definidas':** um object literal não é um escopo, então uma propriedade arrow recebe o `this` externo. **Não é 'definido por quem chama':** isso descreve funções regulares. **Não são construtores:** arrows não têm `prototype` nem `[[Construct]]`, então `new` lança TypeError.",
       "options": [
@@ -296,7 +296,7 @@
       ]
     },
     "q-scope-3": {
-      "title": "new vs bind",
+      "title": "new vs bind: qual vence?",
       "prompt": "`const B = A.bind(obj); const x = new B();` O que é `this` dentro de `A`?",
       "why": "`new` tem a maior precedência: construir uma função com bind ignora o `this` vinculado e cria um objeto novo ligado a `A.prototype` (os argumentos vinculados ainda se aplicam). Precedência: `new` > explícito (`bind`/`call`/`apply`) > chamada de método > chamada simples. **Não é obj:** bind perde para new. **Não é undefined:** essa é uma chamada simples em strict mode. **Não é 'lança erro':** funções regulares com bind são construíveis (arrows com bind não são, porque arrows nunca são).",
       "options": [
@@ -330,7 +330,7 @@
       "why": "typeof b lança ReferenceError porque b está na TDZ, então nada é impresso. A TDZ vale em modo sloppy E strict. A TDZ é o único caso em que `typeof` em um nome simples lança erro; typeof de um nome não declarado (d) é seguro e dá \"undefined\"."
     },
     "ho-2": {
-      "title": "O mesmo que ho-1 sem o let",
+      "title": "typeof antes da declaração: var, function e não declarada",
       "why": "var sofre hoisting e é inicializado com undefined; declarações de função sofrem hoisting com o corpo; d não declarado é seguro com typeof."
     },
     "ho-3": {
@@ -350,8 +350,8 @@
       "why": "var ignora blocos: `var v` dentro do if sofre hoisting para o topo de g e faz shadowing do v externo, mas a atribuição nunca executa → undefined, undefined."
     },
     "co-1": {
-      "title": "+, ==, comparações com null, Object.is",
-      "why": "\"+ com um objeto → strings\": [] → \"\", {} → \"[object Object]\". \"== com um booleano → números\": ![] é false, então [] == false → \"\" == 0 → 0 == 0. \"null só é igual a undefined\" com ==, mas os operadores relacionais CONVERTEM null → 0. NaN nunca é igual a si mesmo. Object.is distingue -0 de 0. Arrays viram string via join(\",\") → \"1,2\" + \"3\"."
+      "title": "[] == ![], null >= 0 e outras armadilhas de coerção",
+      "why": "Quatro regras explicam os sete resultados.\n\n- **`+` com um objeto transforma os dois lados em strings:** `[]` → `\"\"`, `{}` → `\"[object Object]\"`. Arrays são unidos por vírgulas, então `[1, 2] + [3]` vira `\"1,2\" + \"3\"`.\n- **`==` com um booleano converte para números:** `![]` é `false` (todo objeto é truthy), então `[] == false` → `\"\" == 0` → `0 == 0` → `true`.\n- **`null` só é igual a `undefined` com `==`,** então `null == 0` é `false`, mas operadores relacionais como `>=` CONVERTEM `null` em `0`, então `null >= 0` é `true`.\n- **`NaN` nunca é igual a si mesmo,** e `Object.is` é a única comparação que distingue `-0` de `0`."
     },
     "co-2": {
       "title": "Aritmética com strings, null, undefined",
@@ -382,19 +382,19 @@
       "why": "Reatribuir Animal.prototype não mexe no objeto antigo; o [[Prototype]] de dog ainda aponta para ele → \"Rex speaks\". cat se liga ao novo objeto → \"replaced\". instanceof pergunta \"o Animal.prototype ATUAL está na sua cadeia?\" → dog false, cat true. Mesma ideia de `let a = obj; obj = {}`."
     },
     "pr-2": {
-      "title": "MUTANDO o prototype em vez disso",
+      "title": "Mutar um prototype depois que as instâncias já existem",
       "why": "Mutar o objeto prototype compartilhado fica visível para todas as instâncias existentes. speak não é uma propriedade própria de dog (ela vive no prototype), mas o `in` percorre a cadeia."
     },
     "pr-3": {
-      "title": "Propriedade própria faz shadowing do prototype",
+      "title": "Apagar duas vezes uma propriedade que faz shadowing",
       "why": "A busca verifica primeiro o próprio objeto, depois sobe pela cadeia. delete só remove propriedades PRÓPRIAS, então o segundo delete não faz nada; o método do prototype permanece."
     },
     "pr-4": {
-      "title": "Array no prototype é compartilhado",
+      "title": "Um array no prototype: push vs atribuição",
       "why": "push MUTA o único array que vive no prototype (compartilhado por todas as instâncias). Atribuir t2.members cria uma propriedade própria que faz shadowing dele. Bug clássico: coloque o estado por instância no constructor."
     },
     "pr-5": {
-      "title": "Constructor que retorna algo",
+      "title": "O que new retorna quando o constructor retorna um valor?",
       "why": "Se um constructor retorna um OBJETO, `new` entrega esse objeto em vez de `this`. Retornar um primitivo é ignorado."
     },
     "pr-6": {
@@ -422,19 +422,19 @@
       "why": "Objetos são comparados por referência. includes usa SameValueZero (encontra NaN); indexOf usa === (não encontra). Set também usa SameValueZero: os NaN se juntam em um, 0 e -0 são o mesmo → size 2."
     },
     "q-obj-1": {
-      "title": "Limites do structuredClone",
+      "title": "Qual valor faz o structuredClone lançar um erro?",
       "prompt": "Qual valor faz o `structuredClone` LANÇAR erro?",
       "why": "`structuredClone` lança um `DataCloneError` para valores que não consegue serializar, notadamente funções (e nós do DOM, symbols). **Não é um Map de Dates:** Map e Date são ambos suportados. **Não é uma referência circular:** ciclos são preservados, diferente do JSON. **Não é um Set de NaN:** Set e NaN são clonados sem problema. Instâncias de classe não lançam erro, mas voltam como objetos simples (prototype perdido).",
       "options": ["Um objeto que contém uma função", "Um Map de Dates", "Um objeto com uma referência circular", "Um Set de NaN"]
     },
     "q-obj-2": {
-      "title": "Object.freeze",
+      "title": "Escrever em uma propriedade aninhada de um objeto congelado",
       "prompt": "`const cfg = Object.freeze({ a: { b: 1 } }); cfg.a.b = 2;` O que acontece?",
       "why": "`Object.freeze` é raso: ele trava as propriedades próprias de `cfg`, mas `cfg.a` é um objeto separado e não congelado, então escrever em `cfg.a.b` funciona. **Não é TypeError em strict mode:** só escritas nas propriedades próprias de um objeto congelado (por exemplo `cfg.a = {}`) lançam erro. **Não é 'continua 1 em silêncio':** esse é o comportamento do modo sloppy para escritas em propriedades congeladas, o que não é o caso. **Não é 'cfg é descongelado':** o congelamento é permanente. Use um deepFreeze recursivo para dados aninhados.",
       "options": ["cfg.a.b vira 2: freeze é raso", "TypeError em strict mode", "cfg.a.b continua 1 em silêncio", "cfg é descongelado"]
     },
     "q-obj-3": {
-      "title": "instanceof",
+      "title": "O que o instanceof realmente verifica?",
       "prompt": "O que `x instanceof F` realmente verifica?",
       "why": "`instanceof` percorre a cadeia de prototypes de `x` (`Object.getPrototypeOf` repetidamente) procurando o objeto `F.prototype` atual (customizável via `Symbol.hasInstance`). **Não é 'criado por new F':** reatribua `F.prototype` e as instâncias antigas falham; `Object.create(F.prototype)` passa sem `new`. **Não é x.constructor === F:** `constructor` é uma propriedade comum e sobrescrevível, e não é consultada. **Não é 'F tem a propriedade x':** esse é o operador `in`.",
       "options": [
@@ -445,7 +445,7 @@
       ]
     },
     "q-obj-4": {
-      "title": "Class fields e herança",
+      "title": "Quando os class fields de uma subclasse são inicializados?",
       "prompt": "Quando os class fields de uma subclasse são inicializados?",
       "why": "Em uma classe derivada, os fields são definidos em `this` logo depois de `super()` retornar, antes do resto do corpo do constructor da subclasse executar. **Não é antes do constructor do pai:** `this` não existe até o pai criá-lo, e por isso um pai que chama um método sobrescrito vê os fields como `undefined`. **Não é de forma lazy:** fields são eager por instância. **Não é depois do constructor inteiro:** o código depois de `super()` já pode lê-los.",
       "options": [
@@ -476,7 +476,7 @@
       "why": "O trap get intercepta apenas leituras. Chaves ausentes caem para 42, mas o alvo em si não é tocado (target.b é undefined). Sem trap set ou has, escritas e `in` vão direto para o alvo."
     },
     "ob-5": {
-      "title": "Métodos estáticos não ficam nas instâncias",
+      "title": "Chamar um método estático em uma instância",
       "why": "Métodos estáticos vivem na própria classe (constructor), não em Chameleon.prototype, então as instâncias não os enxergam: freddie.colorChange é undefined, e chamá-lo lança TypeError. Dentro de um método estático, this é a classe."
     },
     "ob-6": {
@@ -484,7 +484,7 @@
       "why": "Os #fields são realmente privados: não aparecem em Object.keys, não são acessíveis de fora, nem mesmo diretamente por subclasses (só via métodos do pai). `_power` é uma convenção: uma propriedade pública comum. `#x in obj` é a verificação de marca (brand check) para \"isto foi criado pela minha classe?\""
     },
     "ob-7": {
-      "title": "Object.assign é raso",
+      "title": "Object.assign e depois mutar a origem",
       "why": "Object.assign copia apenas as propriedades de nível superior, então obj2.b é o MESMO objeto que obj1.b e enxerga c = 8. Fontes posteriores vencem em chaves duplicadas; obj3 adiciona uma propriedade chamada literalmente obj1."
     },
     "ob-8": {
@@ -492,7 +492,7 @@
       "why": "push retorna o NOVO TAMANHO, não o array. parseInt lê dígitos até o primeiro caractere inválido (\"7*6\" → 7, \"12px\" → 12), enquanto Number() precisa da string inteira (NaN). Uma propriedade própria pode fazer shadowing de Object.prototype.hasOwnProperty; Object.hasOwn é a versão segura."
     },
     "ob-q1": {
-      "title": "Matriz de mutabilidade",
+      "title": "O que ainda dá para fazer com um objeto selado?",
       "prompt": "Depois de `Object.seal(obj)`, quais operações ainda funcionam?",
       "why": "`Object.seal` torna o objeto não extensível e cada propriedade não configurável, mas deixa os valores graváveis, então mudar um valor existente ainda funciona. **Não é adicionar:** objetos selados são não extensíveis. **Não é remover:** propriedades não configuráveis não podem ser removidas. **Não é redefinir como não enumerável:** mudar atributos exige configurable. `freeze` também torna os valores não graváveis; verifique com `Object.isSealed`/`isFrozen`.",
       "options": [
@@ -503,7 +503,7 @@
       ]
     },
     "ob-q2": {
-      "title": "Proxy vs defineProperty",
+      "title": "Proxy vs defineProperty: por que o Vue 3 enxerga chaves novas",
       "prompt": "Por que o Vue 3 consegue detectar `obj.newKey = 1` e o Vue 2 não?",
       "why": "Os traps de um Proxy (`get`, `set`, `has`, `deleteProperty`) enxergam operações em QUALQUER chave do objeto envolvido, incluindo chaves adicionadas depois; o Vue 2 usava getters/setters de `Object.defineProperty` por chave que existia na configuração inicial, então chaves novas precisavam de `Vue.set`. **Não é polling:** o Vue nunca faz polling. **Não são getters em Object.prototype:** isso afetaria todos os objetos e ainda perderia chaves próprias novas. **Não é dirty checking:** comparar snapshots era a abordagem do AngularJS 1; o Vue registra cada leitura e escrita no momento em que acontece.",
       "options": [
@@ -514,7 +514,7 @@
       ]
     },
     "ob-q3": {
-      "title": "super() em constructors",
+      "title": "Usar `this` antes de super(): o que acontece?",
       "prompt": "No constructor de uma subclasse, o que acontece se você usar `this` antes de chamar `super()`?",
       "why": "Em uma classe derivada, o constructor do pai aloca o objeto, então até `super()` retornar o `this` não está inicializado e tocar nele lança ReferenceError. **Não é 'um objeto vazio':** ainda não existe objeto. **Não é 'chama super() por você':** só um constructor omitido recebe um `super(...args)` implícito. **Não é 'TypeError só em strict mode':** corpos de classe são sempre strict, e o erro é um ReferenceError.",
       "options": [
@@ -562,7 +562,7 @@
       "prompt": "Construa um `NotesStore` com `addNote(state, name)` e `getNotes(state)`.\n\n- estados válidos: `completed`, `active`, `others`\n- `addNote` lança `Error('Name cannot be empty')` para um nome vazio\n- ambos os métodos lançam um `Error` com a mensagem `Invalid state <state>` (por exemplo `Invalid state done`) para estados desconhecidos\n- `getNotes` retorna os nomes na ordem de inserção; os stores não compartilham notas"
     },
     "gen-1": {
-      "title": "O primeiro argumento de next() é ignorado",
+      "title": "O que acontece com o argumento do primeiro next()?",
       "why": "Os argumentos de next() viram o valor da expressão yield PAUSADA. O primeiro next() inicia a função, sem nenhum yield esperando para recebê-lo, então o 3 é descartado. Aqui os resultados dos yields nunca são usados de qualquer forma, então ele só conta 10, 11, 12."
     },
     "gen-2": {
@@ -574,7 +574,7 @@
       "why": "O primeiro next() roda até o yield e entrega a pergunta. next(\"Yes\") retoma com answer = \"Yes\" e a função retorna. Um generator terminado produz undefined para sempre."
     },
     "gen-4": {
-      "title": "for...of ignora o valor de retorno",
+      "title": "O spread inclui o valor de retorno de um generator?",
       "why": "Spread e for...of param assim que done é true, e o valor que vem JUNTO com done: true (o valor de retorno) é descartado. yield* delega a outro iterável, um valor por vez."
     },
     "gen-5": {
@@ -586,7 +586,7 @@
       "why": "Qualquer coisa com um [Symbol.iterator]() que retorna { next() } é iterável, então spread, for...of, Array.from e destructuring funcionam nele. Como um novo iterator é criado a cada vez, o objeto pode ser iterado repetidamente."
     },
     "gen-q1": {
-      "title": "Bindings importados são somente leitura",
+      "title": "Dá para reatribuir um binding importado?",
       "prompt": "Em `index.js`: `import myCounter from './counter'; myCounter += 1;` O que acontece?",
       "why": "Bindings importados são somente leitura: atribuir a `myCounter` lança TypeError ('Assignment to constant variable'), tenha o exportador usado `let` ou não. **Não é 'vira 11 só no index.js':** quem importa não consegue criar uma cópia local atribuindo. **Não é 'counter.js muda também':** só o módulo exportador pode mudar suas próprias variáveis. **Não é 'funciona com um aviso':** código de módulo é strict, então lança erro. Bindings nomeados com `export let` são live; `export default counter` exporta o valor naquele momento.",
       "options": [
@@ -628,7 +628,7 @@
       ]
     },
     "q-perf-2": {
-      "title": "WeakMap",
+      "title": "Por que guardar em um WeakMap os dados por nó do DOM?",
       "prompt": "Por que usar um `WeakMap` para guardar dados em cache por nó do DOM?",
       "why": "As chaves do WeakMap são mantidas de forma fraca: quando o nó é removido e nada mais o referencia, o nó e sua entrada de cache podem ser coletados pelo garbage collector. **Não é 'mais rápido que Map':** não é significativamente mais rápido. **Não é iterável em ordem de inserção:** WeakMaps não são iteráveis de forma alguma (as entradas podem sumir a qualquer momento). **Não é 'apagada assim que sai do DOM':** um nó desanexado que alguma variável ainda referencia continua sendo uma chave viva, e mesmo um inalcançável só some quando o garbage collector roda. Um Map comum manteria os nós removidos vivos para sempre.",
       "options": [
@@ -639,7 +639,7 @@
       ]
     },
     "q-perf-3": {
-      "title": "Long tasks",
+      "title": "Um handler de clique de 400ms congela a UI: o que resolve?",
       "prompt": "Um click handler executa um cálculo de 400ms e a UI congela. Qual correção mantém a página responsiva?",
       "why": "Os 400ms de trabalho de CPU bloqueiam a thread principal onde quer que rodem, então ou você tira o trabalho da thread (Web Worker) ou o divide em pedaços que cedem a vez (`scheduler.yield()`, `setTimeout`) para que entrada e renderização possam rodar no meio. **Não é envolver em uma Promise:** o executor roda de forma síncrona na thread principal. **Não é async:** o corpo ainda roda de forma síncrona até um await, e o trabalho em si não tem await. **Não é rAF:** roda o trabalho inteiro logo antes do paint, atrasando aquele frame. Tarefas acima de 50ms prejudicam o INP.",
       "options": [
@@ -650,13 +650,13 @@
       ]
     },
     "q-perf-4": {
-      "title": "Core Web Vitals",
+      "title": "Qual Core Web Vital mede a responsividade?",
       "prompt": "Qual métrica mede a rapidez com que a página responde à interação do usuário ao longo de toda a visita?",
       "why": "INP (Interaction to Next Paint) mede a latência das interações ao longo de toda a visita e reporta mais ou menos a pior delas (bom: abaixo de 200ms); substituiu o FID em 2024. **Não é LCP:** carregamento, quando o maior elemento é renderizado (abaixo de 2,5s). **Não é CLS:** estabilidade visual, mudanças inesperadas de layout (abaixo de 0,1). **Não é TTFB:** tempo de resposta do servidor, não interação do usuário.",
       "options": ["INP (Interaction to Next Paint)", "LCP (Largest Contentful Paint)", "CLS (Cumulative Layout Shift)", "TTFB (Time to First Byte)"]
     },
     "q-perf-5": {
-      "title": "Code splitting",
+      "title": "O que um import() dinâmico traz?",
       "prompt": "O que um `import()` dinâmico oferece em relação a um import estático?",
       "why": "`import()` retorna uma promise e os bundlers emitem o módulo como um chunk separado, buscado sob demanda, então ele fica fora do bundle inicial (React.lazy se baseia nisso). **Não é execução mais rápida:** depois de carregado, o código roda igual. **Não é tree shaking:** imports estáticos é que permitem o tree shaking; imports dinâmicos o dificultam. **Não é síncrono:** é sempre assíncrono.",
       "options": [

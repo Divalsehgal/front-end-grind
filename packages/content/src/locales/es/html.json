@@ -11,7 +11,7 @@
     "doc-q1": {
       "title": "Qué hacen las etiquetas del esqueleto",
       "prompt": "¿Qué afirmaciones sobre el esqueleto HTML son verdaderas?",
-      "why": "El doctype activa el modo estándar, `lang` indica a los lectores de pantalla qué reglas de pronunciación usar (y activa la oferta de traducción y la división de palabras; Google lo ignora para detectar el idioma), y el meta viewport evita que los navegadores móviles rendericen una página de escritorio de ~980px con el zoom alejado. **No charset al final:** debe aparecer dentro de los primeros 1024 bytes, antes de cualquier texto que el navegador tenga que decodificar, así que va el primero en el head.",
+      "why": "El doctype activa el modo estándar, `lang` indica a los lectores de pantalla qué reglas de pronunciación usar (y activa la oferta de traducción y la división de palabras; Google lo ignora para detectar el idioma), y el meta viewport evita que los navegadores móviles muestren una página de escritorio de ~980 px alejada con zoom. **No charset al final:** debe aparecer dentro de los primeros 1024 bytes, antes de cualquier texto que el navegador tenga que decodificar, así que va lo primero en el head.",
       "options": [
         "`<!DOCTYPE html>` pone al navegador en modo estándar (sin quirks mode)",
         "`<html lang=\"en\">` permite a los lectores de pantalla elegir la pronunciación correcta y ayuda a la traducción del navegador y a la división de palabras",
@@ -275,7 +275,7 @@
       ]
     },
     "q-dom-3": {
-      "title": "Recálculos de layout forzados (layout thrashing)",
+      "title": "Layout thrashing: ¿por qué es lento este bucle?",
       "prompt": "¿Por qué esto es lento?",
       "why": "Cada lectura de `offsetHeight` tras una escritura de estilo obliga al navegador a calcular el layout de forma síncrona, así que el bucle alterna lectura/escritura y provoca un reflow en cada iteración (layout thrashing). Agrupa las lecturas y luego las escrituras (o escribe dentro de `requestAnimationFrame`). **No la aceleración por hardware:** el coste es el layout, no la composición. **No la concatenación de strings:** es baratísima. **No for...of:** la sobrecarga del bucle es despreciable frente a los layouts forzados.",
       "options": [
@@ -297,13 +297,13 @@
       ]
     },
     "q-dom-5": {
-      "title": "XSS",
+      "title": "XSS: mostrar un comentario de usuario de forma segura",
       "prompt": "¿Cuál es la forma más segura de mostrar un comentario aportado por un usuario?",
       "why": "`textContent` crea un nodo de texto y nunca parsea HTML, así que el marcado del comentario se muestra literalmente. **No innerHTML:** parsea la cadena, así que se ejecutan payloads como `<img onerror>`. **No document.write:** escribe HTML en bruto en el documento (y lo borra entero tras la carga). **No outerHTML:** parsea HTML igual que innerHTML. Si tienes que renderizar HTML, sanitízalo (DOMPurify) y añade una CSP.",
       "options": ["`element.textContent = comment`", "`element.innerHTML = comment`", "`document.write(comment)`", "`element.outerHTML = comment`"]
     },
     "q-dom-6": {
-      "title": "localStorage",
+      "title": "¿Tokens de autenticación en localStorage?",
       "prompt": "¿Por qué `localStorage` es un mal sitio para un token de autenticación?",
       "why": "localStorage es totalmente legible por cualquier script del origen, así que un solo payload XSS puede exfiltrar el token; una cookie `HttpOnly` no puede leerse desde JS en absoluto. **No «se borra al recargar»:** persiste hasta que se elimine (el ámbito de pestaña es de sessionStorage, y ni siquiera ese se pierde al recargar). **No 1KB:** son unos 5MB por origen. **No «se envía con cada petición»:** eso son las cookies; localStorage nunca se envía automáticamente.",
       "options": [

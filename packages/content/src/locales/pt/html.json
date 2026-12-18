@@ -275,7 +275,7 @@
       ]
     },
     "q-dom-3": {
-      "title": "Recálculos de layout forçados (layout thrashing)",
+      "title": "Layout thrashing: por que este loop é lento?",
       "prompt": "Por que isto é lento?",
       "why": "Cada leitura de `offsetHeight` depois de uma escrita de estilo força o navegador a calcular o layout de forma síncrona, então o loop alterna leitura/escrita e dispara um reflow a cada iteração (layout thrashing). Agrupe as leituras, depois as escritas (ou escreva dentro de `requestAnimationFrame`). **Não aceleração por hardware:** o custo é de layout, não de composição. **Não concatenação de strings:** é trivialmente barata. **Não for...of:** o overhead do loop é desprezível perto de layouts forçados.",
       "options": [
@@ -297,13 +297,13 @@
       ]
     },
     "q-dom-5": {
-      "title": "XSS",
+      "title": "XSS: exibindo um comentário de usuário com segurança",
       "prompt": "Qual é a forma mais segura de exibir um comentário enviado pelo usuário?",
       "why": "`textContent` cria um nó de texto e nunca interpreta HTML, então qualquer marcação no comentário é exibida literalmente. **Não innerHTML:** interpreta a string, então payloads como `<img onerror>` são executados. **Não document.write:** escreve HTML cru no documento (e o apaga depois do carregamento). **Não outerHTML:** interpreta HTML exatamente como o innerHTML. Se você precisar renderizar HTML, sanitize-o (DOMPurify) e adicione uma CSP.",
       "options": ["`element.textContent = comment`", "`element.innerHTML = comment`", "`document.write(comment)`", "`element.outerHTML = comment`"]
     },
     "q-dom-6": {
-      "title": "localStorage",
+      "title": "Tokens de autenticação no localStorage?",
       "prompt": "Por que o `localStorage` é um lugar ruim para um token de autenticação?",
       "why": "O localStorage é totalmente legível por qualquer script da origem, então um único payload de XSS pode exfiltrar o token; um cookie `HttpOnly` não pode ser lido por JS de jeito nenhum. **Não 'limpo ao recarregar':** ele persiste até ser removido (esse é o escopo de aba do sessionStorage, e até esse sobrevive a recarregamentos). **Não 1KB:** são cerca de 5MB por origem. **Não 'enviado em toda requisição':** isso são os cookies; o localStorage nunca é enviado automaticamente.",
       "options": [

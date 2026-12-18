@@ -17,7 +17,7 @@
       "options": ["Mostra `3`, loga duas vezes", "Mostra `1`, loga duas vezes", "Mostra `3`, loga 4 vezes", "Mostra `1`, loga 4 vezes"]
     },
     "h-2": {
-      "title": "Atualizações funcionais encadeiam",
+      "title": "Três atualizações funcionais em um clique",
       "prompt": "Depois de um clique, o que o botão mostra?",
       "why": "Um updater funcional recebe o estado mais recente da fila, então as três atualizações `c => c + 1` encadeiam: 0→1→2→3, em um único render agrupado. **Não 1:** esse é o padrão obsoleto (stale) `setCount(count + 1)`. **Não 2:** todos os updaters enfileirados são executados, nenhum é descartado. **Não 0:** as atualizações são aplicadas no próximo render.",
       "options": ["`1`", "`2`", "`3`", "`0`"]
@@ -29,7 +29,7 @@
       "options": ["`5`", "`1`", "Lança um erro", "`undefined`"]
     },
     "h-4": {
-      "title": "O inicializador lazy roda uma vez",
+      "title": "Com que frequência um inicializador lazy roda?",
       "prompt": "Clicando no botão 3 vezes, quantas vezes `'initializer ran'` é logado no total?",
       "why": "Passar uma função (`useState(() => ...)`) diz ao React para chamá-la apenas no render inicial; os renders seguintes a ignoram, então ela loga uma vez. **Não 0:** ela precisa rodar uma vez para produzir o valor inicial. **Não 3 ou 4:** isso aconteceria com `useState(compute())`, que é avaliado a cada render (o resultado é apenas ignorado).",
       "options": ["0", "1", "3", "4"]
@@ -47,7 +47,7 @@
       "options": ["`1`", "`0`", "`undefined`", "Nada é logado"]
     },
     "h-7": {
-      "title": "O inicializador lazy captura o primeiro valor",
+      "title": "Um inicializador lazy que lê outro state",
       "prompt": "O usuário digita `\"hello\"` no input ao longo de várias teclas. O que o `<p>` mostra?",
       "why": "O inicializador lazy `() => [text]` roda só na montagem, capturando `text` como `'hi'`; mudanças posteriores em `text` nunca tocam em `list`, então mostra `hi`. **Não hello:** `list` não é derivada de `text` a cada render. **Não hi,hello:** nada nunca adiciona itens a `list`. **Não vazio:** o inicializador rodou uma vez. Se você quer um valor derivado, calcule-o durante o render em vez de guardá-lo no state.",
       "options": ["`hi`", "`hello`", "`hi,hello`", "String vazia"]
@@ -77,7 +77,7 @@
       ]
     },
     "h-11": {
-      "title": "count obsoleto dentro de setInterval",
+      "title": "setCount(count + 1) dentro de um interval",
       "prompt": "Depois de 5 segundos, o que o `<div>` mostra?",
       "why": "O callback do intervalo é criado uma vez (deps `[]`) e captura o `count = 0` do render da montagem, então todo tick chama `setCount(0 + 1)`: o primeiro tick define 1, os seguintes definem o mesmo valor e abortam, e fica preso em `1`. **Não 5:** isso exigiria `c => c + 1` ou `count` nas deps. **Não 0:** o primeiro tick atualiza para 1. **Não \"continua incrementando\":** a closure obsoleta nunca enxerga um valor acima de 0.",
       "options": ["`5`", "`1`", "`0`", "Continua incrementando para sempre além de 5"]
@@ -119,12 +119,12 @@
       "options": ["Apenas `mount`", "Apenas `unmount`", "`mount` e depois `unmount`", "Nada"]
     },
     "h-18": {
-      "title": "Mutar uma ref não re-renderiza",
+      "title": "Mutar uma ref re-renderiza?",
       "prompt": "O clique no botão causa um re-render visível, e incrementar `renderCount.current` por si só dispara um re-render?",
       "why": "O clique chama `forceRender`, uma atualização de state, que re-renderiza; durante esse render, `.current` é incrementado. Mutar uma ref nunca agenda um render por conta própria. **Não \"mutar .current também re-renderiza\":** as refs são deliberadamente invisíveis ao sistema de atualização do React. **Não \"sem re-render\":** uma atualização de state com valor novo sempre re-renderiza. **Não \"refs resetam a cada render\":** `useRef` retorna o mesmo objeto durante toda a vida do componente.",
       "options": [
-        "O clique causa re-render (por causa do `forceRender`); mutar `.current` sozinho nunca dispara re-render",
-        "O clique causa re-render; mutar `.current` também dispara um re-render",
+        "O clique re-renderiza (via `forceRender`); mutar `.current` sozinho não",
+        "O clique causa re-render; mutar `.current` também causa um re-render",
         "O clique não causa re-render",
         "Os valores de `useRef` voltam para `0` a cada render"
       ]
@@ -156,15 +156,10 @@
       "title": "Valor mais recente via ref em um intervalo",
       "prompt": "Clique no botão duas vezes nos dois primeiros segundos. O log do intervalo mostra valores obsoletos ou atualizados?",
       "why": "Todo render executa `ref.current = count`, e o intervalo lê `ref.current` (uma propriedade de um objeto estável) em vez de uma variável capturada, então loga o valor mais recente. **Não \"sempre 0\":** é isso que ler `count` diretamente faria. **Não \"lança erro\" ou undefined:** a ref foi inicializada com `count`. Ressalva: escrever em refs durante o render é desaconselhado no rendering concorrente; atualize a ref em um effect ou use `useEffectEvent` (React 19.2).",
-      "options": [
-        "Sempre loga `0` (obsoleto)",
-        "Loga valores atualizados porque `ref.current` é reatribuída a cada render",
-        "Lança um erro",
-        "Loga `undefined`"
-      ]
+      "options": ["Sempre loga `0` (obsoleto)", "Loga o count mais recente", "Lança um erro", "Loga `undefined`"]
     },
     "h-23": {
-      "title": "A ref persiste entre renders",
+      "title": "Incrementando uma ref a cada clique",
       "prompt": "O botão é clicado 3 vezes seguidas. O que os três `alert` mostram?",
       "why": "Uma ref é o mesmo objeto durante toda a vida do componente, e mutar `.current` persiste, então os cliques mostram 1, 2, 3. **Não 1, 1, 1:** isso seria um `let` comum resetado a cada render (aqui nem sequer há re-render). **Não 0, 1, 2:** o incremento acontece antes do alert. **Não \"um alert\":** cada clique executa o handler.",
       "options": ["`1`, `1`, `1`", "`1`, `2`, `3`", "`0`, `1`, `2`", "Apenas um alert é disparado"]
@@ -179,12 +174,7 @@
       "title": "useMemo com um array novo a cada render",
       "prompt": "Clicando em \"new array\" uma vez, `'computing'` é logado de novo, já que `[...items]` cria um array novo com os mesmos valores?",
       "why": "`[...items]` é um array novo, e a comparação de dependências é `Object.is` (referência), então o memo enxerga uma mudança e recalcula mesmo com o conteúdo igual. **Não \"não, valores idênticos\":** o React nunca faz comparação profunda das dependências. **Não \"só se count mudar\":** `count` não é uma dependência. **Não \"lança erro\":** este é um código válido.",
-      "options": [
-        "Não, porque os valores são idênticos",
-        "Sim, porque `useMemo` compara por referência (`Object.is`), e o novo array é uma referência diferente",
-        "Só se `count` também mudar",
-        "Lança um erro"
-      ]
+      "options": ["Não, porque os valores são idênticos", "Sim: as dependências são comparadas por referência", "Só se `count` também mudar", "Lança um erro"]
     },
     "h-26": {
       "title": "React.memo sem useCallback",
@@ -216,7 +206,7 @@
       ]
     },
     "h-30": {
-      "title": "Dispatches sequenciais se acumulam",
+      "title": "Dois dispatches em um clique",
       "prompt": "Depois de um clique, o que o botão mostra?",
       "why": "Cada `dispatch` enfileira uma action, e o reducer recebe o state produzido pela action anterior da fila, exatamente como um updater funcional, então duas actions `inc` se acumulam: 0→1→2. **Não 1:** esse é o padrão obsoleto `setCount(count + 1)`; reducers não leem valores do momento do render. **Não 0:** os dois dispatches são aplicados no próximo render. **Não NaN:** `state.count` é um número.",
       "options": ["`1`", "`2`", "`0`", "`NaN`"]
@@ -227,7 +217,7 @@
       "why": "O React chama o reducer enquanto re-renderiza `App`, então ele loga; ele retorna a mesma referência de state, então o React aborta (bail out): nenhum filho re-renderiza e nada é commitado. **Não \"re-renderiza\":** uma referência de state idêntica significa nenhuma atualização commitada. **Não \"não loga\":** o reducer precisa rodar para saber que o resultado não mudou. **Não \"lança erro\":** `default` retorna o state, não lança nada.",
       "options": [
         "Loga, e o componente re-renderiza",
-        "Loga, mas o componente NÃO re-renderiza (retornou a mesma referência, aborta)",
+        "Loga, mas nada re-renderiza nem é commitado",
         "Não loga, sem re-render",
         "Lança um erro para tipo de action não tratado"
       ]
@@ -262,7 +252,7 @@
       "options": ["1", "2", "3", "0"]
     },
     "h-36": {
-      "title": "Providers aninhados: o mais interno vence",
+      "title": "Dois providers do mesmo context",
       "prompt": "Qual valor de theme o botão renderiza?",
       "why": "`useContext` lê o valor do Provider mais próximo acima do componente, então o provider interno `blue` vence. **Não light:** o valor default só é usado quando não há nenhum provider. **Não dark:** o provider externo fica sombreado (shadowed). **Não \"lança erro\":** aninhar providers do mesmo context é normal (por exemplo, seções com tema próprio).",
       "options": ["`light`", "`dark`", "`blue`", "Lança um erro por providers aninhados"]
@@ -271,7 +261,7 @@
       "title": "useContext sem provider e sem valor default",
       "prompt": "`Display` é renderizado sem nenhum `CountContext.Provider` acima dele, e `createContext()` foi chamado sem valor default. O que é renderizado?",
       "why": "Sem Provider acima, `useContext` retorna o default passado a `createContext()`; nada foi passado, então é `undefined`, e o React não renderiza nada para `undefined`: um `<p>` vazio. **Não \"lança erro\":** a ausência de um provider não é um erro (custom hooks costumam lançar de propósito). **Não null:** null também não renderiza nada, mas o valor é undefined. **Não 0:** isso exigiria `createContext(0)`.",
-      "options": ["Lança um erro", "`<p></p>` (renderiza `undefined`, ou seja, nada visível)", "`<p>null</p>`", "`<p>0</p>`"]
+      "options": ["Lança um erro", "Um `<p></p>` vazio", "`<p>null</p>`", "`<p>0</p>`"]
     },
     "h-38": {
       "title": "Ordem de render vs useLayoutEffect vs useEffect",
@@ -289,7 +279,7 @@
       "prompt": "Por que `useLayoutEffect` é usado aqui em vez de `useEffect`?",
       "why": "`useLayoutEffect` roda depois das mutações do DOM mas antes da pintura, então medir e chamar `setTop` re-renderiza de forma síncrona e o usuário nunca vê a caixa na posição errada. **Não \"roda antes do render\":** ele roda depois do commit, como todos os effects. **Não \"não há diferença\":** com `useEffect` a primeira pintura mostra `marginTop: 0`, e depois um salto visível. **Não \"obrigatório com useRef\":** refs funcionam com qualquer effect.",
       "options": [
-        "`useLayoutEffect` roda de forma síncrona depois das mutações do DOM mas antes de o navegador pintar, evitando um flicker visível ao ajustar o layout com base no tamanho medido do DOM",
+        "Roda depois das mutações do DOM e antes da pintura, então a posição medida nunca pisca",
         "`useLayoutEffect` roda antes do render, então é mais rápido",
         "Não há diferença, é puramente estilístico",
         "`useLayoutEffect` é obrigatório sempre que `useRef` é usado"
@@ -299,12 +289,7 @@
       "title": "setState dentro de useLayoutEffect",
       "prompt": "Que sequência de logs `'render'` aparece, e o usuário chega a ver `count = 0` pintado na tela?",
       "why": "A atualização agendada no `useLayoutEffect` é processada de forma síncrona antes de o navegador pintar, então `render 0` e `render 1` são logados, mas só o `1` chega à tela. **Não \"só render 0, o usuário vê 0\":** isso descreve o `useEffect`, que roda depois da pintura. **Não um loop infinito:** a guarda `count === 0` para depois de uma atualização. **Não \"só render 1\":** o render inicial com 0 ainda acontece.",
-      "options": [
-        "`render 0`, `render 1` — o usuário nunca vê `0` pintado (o layout effect atualiza antes da pintura)",
-        "Apenas `render 0` — o usuário vê `0` na tela",
-        "Loop infinito de renders",
-        "Apenas `render 1`"
-      ]
+      "options": ["`render 0`, `render 1`; o `0` nunca é pintado", "Só `render 0`; o usuário vê `0`", "Loop infinito de renders", "Só `render 1`"]
     },
     "h-41": {
       "title": "O que startTransition realmente faz",
@@ -323,8 +308,8 @@
       "why": "`useDeferredValue` retorna o valor anterior durante renders urgentes e agenda um re-render interrompível de menor prioridade com o novo valor, então o input continua responsivo enquanto `deferredQuery` fica atrasado e depois alcança. **Não \"pular até a digitação parar\":** ele re-renderiza assim que o React tem tempo livre, não depois de uma pausa. **Não um debounce de timer fixo:** não há atraso, o tempo se adapta ao dispositivo. **Não síncrono a cada tecla:** o oposto do seu propósito.",
       "options": [
         "Pular completamente o re-render de `List` até a digitação parar",
-        "Renderizar imediatamente com o `query` mais recente para as atualizações urgentes, enquanto `deferredQuery` pode ficar atrasado e \"alcançar\" em um render de menor prioridade, permitindo ao React manter o input responsivo",
-        "Aplicar debounce no valor de `query` usando um timer fixo (por exemplo, 300ms)",
+        "Deixar `deferredQuery` ficar atrás de `query` e alcançá-lo em um render interrompível de menor prioridade",
+        "Aplicar debounce no valor de `query` com um timer fixo (por exemplo, 300ms)",
         "Forçar a renderização síncrona de `List` a cada tecla"
       ]
     },
@@ -333,7 +318,7 @@
       "prompt": "A primeira chamada de `setCount` (fora de `startTransition`) é tratada como urgente ou não urgente, e envolver a segunda chamada em `startTransition` muda o valor final que acaba sendo renderizado?",
       "why": "O primeiro `setCount` é uma atualização normal (urgente); o de dentro de `startTransition` é uma transition interrompível de menor prioridade. Ambos ainda são aplicados, então o valor final é `count + 2` quando a transition se resolve. **Não \"idênticos\":** a prioridade é por atualização, não por event handler. **Não \"o primeiro é ignorado\":** transitions nunca descartam outras atualizações. **Não \"a transition bloqueia o primeiro\":** a atualização urgente renderiza primeiro, possivelmente antes da transition.",
       "options": [
-        "A primeira chamada é urgente (prioridade síncrona), a segunda é não urgente; o valor final exibido ainda é `count + 2` depois que a transition se resolve",
+        "A primeira é urgente, a segunda é uma transition; as duas valem, então termina em `count + 2`",
         "As duas chamadas são tratadas de forma idêntica porque estão no mesmo event handler",
         "Só a chamada em `startTransition` atualiza o state; a primeira é ignorada",
         "`startTransition` bloqueia a primeira atualização até terminar"
@@ -345,7 +330,7 @@
       "why": "Passar `deferredText` permite que o React renderize primeiro a atualização urgente do input e re-renderize `ExpensiveList` em uma passada interrompível de menor prioridade, então a digitação continua responsiva (envolva `ExpensiveList` em `memo` para que o render urgente possa pulá-lo). **Não \"nunca re-renderiza\":** ele re-renderiza, só que depois. **Não cachear saídas:** isso é `memo`/`useMemo`. **Não um Server Component:** hooks não mudam onde um componente roda.",
       "options": [
         "Garante que `ExpensiveList` nunca re-renderize",
-        "Mantém o `<input>` responsivo à digitação ao deixar o re-render da lista cara ficar atrasado e ser interrompido, em vez de bloquear a atualização disparada pela tecla",
+        "A digitação continua responsiva porque a lista re-renderiza depois, em uma passada interrompível",
         "Faz cache automático das saídas anteriores de `ExpensiveList`",
         "Converte `ExpensiveList` em um Server Component"
       ]
@@ -356,7 +341,7 @@
       "why": "`useId` gera um id único por instância de componente (e estável entre servidor e cliente), então os dois `Field`s recebem ids diferentes. **Não \"mesmo id\":** evitar colisões é o ponto principal. **Não \"undefined\":** ele sempre retorna uma string. **Não \"lança erro\":** chamar o mesmo hook em duas instâncias é normal.",
       "options": [
         "Mesmo valor de `id` para os dois",
-        "Valores de `id` diferentes e únicos para cada instância",
+        "Um `id` diferente para cada instância",
         "Ambos têm `id=\"undefined\"`",
         "Lança um erro por chamadas duplicadas de hook"
       ]
@@ -378,7 +363,7 @@
       "why": "`useSyncExternalStore` assina via `store.subscribe`; quando `increment()` notifica os listeners, o React relê `getSnapshot()`, vê um valor novo e re-renderiza, venha a mutação de onde vier, de forma consistente no rendering concorrente. **Não \"invisível ao React\":** a subscription é o que o torna visível. **Não \"só depois de um re-render não relacionado\":** o próprio listener agenda a atualização. **Não \"só React 19\":** o hook veio no React 18 (com um shim para versões antigas).",
       "options": [
         "Não, mutações externas são invisíveis ao React",
-        "Sim — `useSyncExternalStore` foi projetado especificamente para assinar stores mutáveis externos com segurança e re-renderizar na notificação",
+        "Sim, a cada notificação dos listeners",
         "Só depois do próximo re-render não relacionado",
         "Só no React 19+, não no React 18"
       ]
@@ -389,7 +374,7 @@
       "why": "Os hooks são associados ao seu state pela ordem de chamada; quando `showExtra` vira false, a segunda chamada de `useState` passa a pegar o slot de `b` e o React detecta a mudança na quantidade de hooks (ele lança \"Rendered fewer hooks than expected\"), então isso viola as Rules of Hooks. **Não \"o React lida com isso\":** o React não tem nomes para hooks, apenas posições. **Não \"b se mistura em c\" nem \"c congela\":** a falha é um erro de ordem de hooks (ou slots de state corrompidos), não uma mistura definida. Mova a condição para dentro do hook ou para um componente filho.",
       "options": [
         "Funciona bem, o React lida com hooks condicionais automaticamente",
-        "Viola as Rules of Hooks — chamar hooks condicionalmente quebra a ordem de chamada dos hooks, fazendo o React lançar um erro ou produzir state inconsistente",
+        "O React lança um erro de ordem de hooks quando a quantidade de hooks muda",
         "O state de `b` se mistura em silêncio com o de `c`",
         "Só `a` atualiza; `c` fica congelado"
       ]
@@ -399,22 +384,17 @@
       "prompt": "Clicando no primeiro botão duas vezes e no segundo uma vez, o que os dois botões mostram? `useCounter(0)` e `useCounter(100)` compartilham algum state?",
       "why": "Cada chamada de custom hook roda seu próprio `useState`, então cada chamada recebe um slot de state independente: A vai de 0→2, B vai de 100→101. **Não 2 e 102:** hooks compartilham lógica, nunca state (use context ou um store para compartilhar state). **Não 0 e 100:** os setters atualizam. **Não \"lança erro\":** chamar o mesmo hook duas vezes é normal.",
       "options": [
-        "`2` e `101` — cada chamada de um custom hook recebe sua própria instância independente de state",
-        "`2` e `102` — custom hooks compartilham uma única instância de state entre as chamadas",
-        "`0` e `100` — custom hooks não conseguem atualizar state",
+        "`2` e `101`: cada chamada tem seu próprio state",
+        "`2` e `102`: as duas chamadas compartilham um state",
+        "`0` e `100`: custom hooks não conseguem atualizar state",
         "Lança um erro por chamar o mesmo hook duas vezes"
       ]
     },
     "h-50": {
-      "title": "Closure obsoleta em um log adiado",
+      "title": "Um log adiado depois de dois cliques rápidos",
       "prompt": "Clique no botão e clique de novo 1 segundo depois (antes de o primeiro `setTimeout` disparar). O que o log do console do primeiro `setTimeout` imprime após 3 segundos — o valor \"obsoleto\" da closure ou o state mais recente?",
       "why": "O `increment` de cada render captura o `count` daquele render; o primeiro clique rodou no render em que `count = 0`, então seu timeout loga `0` três segundos depois, independentemente de renders posteriores. **Não 2:** o timeout lê sua própria variável capturada, não o state vivo. **Não 1:** 1 é o valor do segundo render, capturado pelo timeout do segundo clique. **Não um ReferenceError:** `count` está no escopo via closure. Use uma ref para ler o valor mais recente.",
-      "options": [
-        "`after 3s, count is: 0` — a closure obsoleta capturou `count` como estava quando `increment` foi chamado (o primeiro clique), demonstrando a clássica armadilha da closure obsoleta (stale closure)",
-        "`after 3s, count is: 2` — ela sempre lê o state mais recente",
-        "`after 3s, count is: 1`",
-        "Lança um erro de referência"
-      ]
+      "options": ["`after 3s, count is: 0`", "`after 3s, count is: 2`", "`after 3s, count is: 1`", "Lança um erro de referência"]
     },
     "r-o1": {
       "title": "Do setState aos pixels",
@@ -503,7 +483,7 @@
       ]
     },
     "sm-q3": {
-      "title": "Por que imutabilidade",
+      "title": "Mutar e depois setState: por que nada atualiza",
       "prompt": "Por que `obj.count = 1; setState(obj)` não re-renderiza?",
       "why": "O React decide se o state mudou com `Object.is`; depois de mutar, `obj` é a mesma referência, então `setState(obj)` aborta (bail out). Crie um objeto novo: `setState({ ...obj, count: 1 })`. **Não \"só primitivos\":** o state pode ser qualquer valor. **Não \"lança erro no strict mode\":** o JS permite mutar um objeto não congelado, e o StrictMode não congela o state. **Não \"re-render atrasado\":** não há re-render nenhum. A mutação também quebra o memo e a depuração com viagem no tempo.",
       "options": [

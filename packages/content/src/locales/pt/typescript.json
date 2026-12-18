@@ -9,7 +9,7 @@
   },
   "questions": {
     "q-ts-1": {
-      "title": "unknown vs any",
+      "title": "unknown vs any: o que é permitido antes de refinar o tipo?",
       "prompt": "O que você pode fazer com um valor do tipo `unknown` sem fazer o narrowing antes?",
       "why": "`unknown` é o tipo topo seguro (top type): qualquer coisa pode ser atribuída A ele, mas ele só pode ser atribuído a `unknown`/`any` e aceita comparações de igualdade; acessar propriedades, chamar e fazer aritmética são erros até você fazer o narrowing (`typeof`, `instanceof`, `in`, um type guard). **Não 'qualquer coisa, como any':** isso é o `any`, que desliga a checagem e vaza. **Não 'chamar, mas não ler':** chamar também é erro. **Não 'nada':** você ainda pode passá-lo onde `unknown` é esperado e compará-lo.",
       "options": [
@@ -20,13 +20,13 @@
       ]
     },
     "q-ts-2": {
-      "title": "Onde never aparece",
+      "title": "Qual tipo sobra no branch default?",
       "prompt": "Em um switch exaustivo sobre uma união discriminada, qual é o tipo do valor no ramo `default`?",
       "why": "Cada `case` faz o narrowing de `s` pelo seu `kind`; quando os dois membros da união são tratados, não sobra nada, então no `default` o tipo é `never`. Escrever `const _exhaustive: never = s` transforma 'alguém adicionou um kind' em erro de compilação. **Não Shape:** o narrowing já removeu os dois membros. **Não unknown:** o narrowing remove tipos, nunca alarga até o tipo topo. **Não { kind: string }:** o TS não inventa um formato alargado para os casos não tratados.",
       "options": ["`never`", "`Shape`", "`unknown`", "`{ kind: string }`"]
     },
     "q-ts-3": {
-      "title": "interface vs type",
+      "title": "interface vs type: o que só uma interface consegue fazer?",
       "prompt": "O que SOMENTE uma interface consegue fazer?",
       "why": "Só interfaces se mesclam: duas declarações `interface Window {}` se combinam, que é como as bibliotecas deixam você estender globais e módulos; um `type` duplicado é erro. **Não uniões:** só type aliases podem ser uniões. **Não mapped/conditional types:** também são exclusivos de type alias. **Não 'ser estendida por uma classe':** uma classe pode fazer `implements` de uma interface ou de um type alias com formato de objeto.",
       "options": [
@@ -37,7 +37,7 @@
       ]
     },
     "q-ts-4": {
-      "title": "A surpresa da tipagem estrutural",
+      "title": "Por que uma propriedade extra compila e a outra não?",
       "prompt": "Isto compila?",
       "why": "O TS é estrutural, então `raw` (que tem pelo menos `name: string`) é um `User` válido em (1); a checagem de propriedades em excesso só roda em object literals novos escritos diretamente na atribuição, então `password` dá erro em (2). **Não 'ambos compilam':** ignora a checagem de propriedades em excesso. **Não 'ambos dão erro':** propriedades extras em algo que não é literal são aceitas. **Não '(1) dá erro, (2) compila':** exatamente ao contrário.",
       "options": [
@@ -48,7 +48,7 @@
       ]
     },
     "q-ts-10": {
-      "title": "Enums vs uniões",
+      "title": "Por que muitos times preferem uniões de strings a enums?",
       "prompt": "Por que muitos times preferem `type Status = \"idle\" | \"loading\"` (ou um objeto `as const`) a `enum Status`?",
       "why": "Uma união de string literals é apagada em tempo de compilação (zero código em runtime) e aceita strings simples, enquanto um `enum` emite um objeto em runtime, não funciona com a remoção de tipos que só apaga sintaxe (o type stripping nativo do Node, `--erasableSyntaxOnly`), e enums numéricos aceitam qualquer valor do tipo `number` (desde o TS 5.0 só literais fora do intervalo, como `99`, são rejeitados). **Não 'está obsoleto':** enums continuam suportados. **Não 'é mais rápido em runtime':** ambos comparam strings ou números; a diferença é o código emitido. **Não 'não dá para usar em switch':** enums funcionam bem em switch. Um objeto const mais `typeof obj[keyof typeof obj]` entrega um valor e um tipo.",
       "options": [
@@ -59,11 +59,11 @@
       ]
     },
     "ts-o1": {
-      "title": "Enums numéricos têm mapeamento reverso",
+      "title": "Para o que um enum do TypeScript é compilado?",
       "why": "Enums numéricos se autoincrementam a partir do primeiro valor E compilam para um objeto com mapeamento reverso (valor → nome), por isso Object.keys mostra os números também. Enums de string não têm mapeamento reverso. Enums são um dos poucos recursos do TS que emitem código em runtime."
     },
     "ts-o2": {
-      "title": "Type assertions não fazem nada em runtime",
+      "title": "`as User` verifica alguma coisa em runtime?",
       "why": "Tipos são apagados: `as User` é uma promessa ao compilador, não uma checagem. age não existe em runtime, então .toFixed lança TypeError. Use um type guard ou um validador de schema (zod) para dados vindos da rede."
     },
     "ts-o3": {
@@ -109,7 +109,7 @@
       "options": ["`string[] | number[]`", "`(string | number)[]`", "`never`", "`any[]`"]
     },
     "q-ts-6": {
-      "title": "satisfies",
+      "title": "satisfies vs uma anotação de tipo",
       "prompt": "O que `satisfies` oferece a mais que uma anotação de tipo?",
       "why": "`satisfies` checa o valor contra o tipo, mas mantém o tipo inferido mais estreito, então `routes.home` continua sendo uma chave conhecida e `routes.nope` é erro. **Não 'faz cast como as':** `as` pula a checagem, `satisfies` a aplica. **Não readonly:** isso é `as const` ou `Readonly<>`. **Não 'um alias de :':** uma anotação alarga para `Record<string, string>`, perdendo as chaves literais.",
       "options": [
@@ -120,13 +120,13 @@
       ]
     },
     "q-ts-8": {
-      "title": "Tipos utilitários",
+      "title": "O tipo resolvido de uma função async",
       "prompt": "Qual deles dá o tipo do valor com o qual uma função que retorna Promise é resolvida?",
       "why": "`ReturnType<typeof getUser>` é `Promise<{ id: number; name: string }>`, e `Awaited<>` desembrulha a promise (recursivamente) até o valor resolvido. **Não ReturnType sozinho:** continua envolto em `Promise`. **Não Parameters:** dá a tupla de argumentos (`[]` aqui). **Não InstanceType:** só funciona em tipos de construtor.",
       "options": ["`Awaited<ReturnType<typeof getUser>>`", "`ReturnType<typeof getUser>`", "`Parameters<typeof getUser>`", "`InstanceType<typeof getUser>`"]
     },
     "q-ts-9": {
-      "title": "Constraints de generics",
+      "title": "Por que uma função genérica não consegue ler obj[key]?",
       "prompt": "Por que isto dá erro e qual é a correção?",
       "why": "`key: string` pode ser qualquer string, então não se sabe se `obj[key]` existe em `T`; restringir com `K extends keyof T` torna o acesso seguro e dá um retorno preciso `T[K]`. **Não 'use any':** generics conseguem indexar objetos depois de restringidos, e `any` descarta a segurança. **Não 'declare como object':** `object` também não tem chaves conhecidas. **Não obj.key:** isso lê uma propriedade literal chamada `key`.",
       "options": [
@@ -179,7 +179,7 @@
       "options": ["`a: 'hello'`, `b: string`, `c: string`", "Os três são `string`", "Os três são `'hello'`", "`a: 'hello'`, `b: 'hello'`, `c: string`"]
     },
     "q-ts-7": {
-      "title": "Type guards",
+      "title": "O que `x is User` oferece a mais que boolean?",
       "prompt": "O que faz `function isUser(x: unknown): x is User` ser diferente de retornar `boolean`?",
       "why": "Um type predicate `x is User` diz ao compilador para fazer o narrowing de `x` para `User` no ramo verdadeiro, no ponto da chamada; um retorno `boolean` simples não dá narrowing. **Não é uma checagem em runtime:** o TS confia na sua implementação e não emite nada, então um guard errado mente em silêncio. **Não lança erro:** ele retorna true/false; lançar erro é uma assertion function (`asserts x is User`). **Não 'nada':** o narrowing é o ponto principal. Valide dados não confiáveis com um schema (zod).",
       "options": [
@@ -328,7 +328,7 @@
       "options": ["(1)", "(2)", "(3)", "(4)"]
     },
     "tsr-q8": {
-      "title": "Props mutuamente exclusivas precisam de never",
+      "title": "Uma união simples consegue proibir duas props \"exclusivas\" juntas?",
       "prompt": "Sem nenhum membro `?: never`, isto compila?",
       "why": "O literal é atribuível ao primeiro membro estruturalmente, e a checagem de propriedades em excesso contra uma união só sinaliza chaves que não aparecem em nenhum dos membros, então `zero` passa; dar a cada membro as outras flags como `?: never` faz qualquer segunda flag ser erro de tipo, que é como se codifica 'exatamente um de'. **Não 'precisa casar com exatamente um membro':** uniões não são exclusivas. **Não 'zero é uma propriedade em excesso':** `zero` existe em um membro, então não é excesso. **Não 'literais true resolveriam':** o tipo da flag é irrelevante; o problema são as chaves `never` ausentes.",
       "options": [
@@ -339,7 +339,7 @@
       ]
     },
     "tsr-q9": {
-      "title": "List genérica infere T a partir dos items",
+      "title": "Que tipo uma List genérica infere para item?",
       "prompt": "Qual é o tipo de `item` dentro de `onClick`?",
       "why": "Props de JSX são inferidas como argumentos de função: `items` dá `T = { id: number; first: string }` e o parâmetro de `onClick` é então tipado contextualmente a partir de `T`, então um único componente genérico serve para strings, números e objetos. **Não unknown:** isso só acontece quando nada restringe `T`. **Não any:** generics mantêm o tipo. **Não o tipo literal:** propriedades de object literals são alargadas (`1` para `number`) a menos que você use `as const`.",
       "options": ["`{ id: number; first: string }`", "`unknown`", "`any`", "`{ id: 1; first: \"Bruce\" }`"]
